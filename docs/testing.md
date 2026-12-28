@@ -87,67 +87,7 @@ since only Chromium grants automation clipboard access.
 | `load-error.spec.ts`               | LoadError shows the code, "unreachable" reads network, a missing code reads unknown, Try again fires, Copy details copies title, code, and message, reverts after 1.5 seconds, and reverts when the failure changes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `code-block.spec.ts`               | CodeBlock's copy button takes the localized copy and copied labels                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
-| `shadow-root.spec.ts` | Representative components inside an open shadow root: Menu outside-click/keyboard/Tab, SelectDropdown/Typeahead scrolling and focus, FilterDropdown submenu/escape, Modal/DetailDrawer focus trap/escape stack/backdrop, Tooltip, CommandPalette scroll/focus, DatePicker month drill-down focus, AppSidebar shortcut guard, AdaptiveActionGrid close focus return, overlay scrollbars/list position, nested PierreFileDiff annotation focus, ImagePreview -> MediaViewer body portal |
-
 The AppSidebar spec also covers row-height defaults, overrides, and touch minimums.
-
-## Docs preview tests
-
-`bun run test:docs` runs the Playwright suite against the built documentation
-site (`playwright.docs.config.ts`, `tests/docs/`). The web server
-(`scripts/serve-docs-tests.ts`) builds the production artifacts with
-`bun run build:vercel`, serves `dist/` (demo gallery at `/`, docs at `/docs/`),
-and the suite checks pre-rendered Declarative Shadow DOM previews with
-JavaScript disabled, fresh client mounts in shadow roots, interactive Menu,
-SelectDropdown, Modal focus trap, Tooltip, CommandPalette and DatePicker
-scenarios, kit theme sync with Zensical's light/dark toggle, `ssr: false`
-placeholders, instant navigation and the demo gallery route. It also covers the
-generated all-components index (`docs/components/index.md`): every component is
-listed as light-DOM Markdown with a working detail link, Zensical's
-`search.json` indexes the component sections, SSR previews only mount as they
-are scrolled near, and gated `ssr: false` scenarios load no chunks and keep
-their "Load live preview" buttons until clicked (`tests/docs/all-components.spec.ts`).
-The generator is also checked for freshness in `tests/unit/previews.test.ts`.
-The build needs `uv` and Bun only (no browser in the build); Playwright Chromium
-is used only by the test suite.
-
-## SSR smoke test
-
-`tests/unit/ssr-smoke.test.ts` compiles every `src/lib/components/*.svelte`
-file (and `*.svelte.ts` rune modules) with Svelte's server compiler and renders
-it through `render()` from `svelte/server`, using the per-component props and
-snippets in `tests/unit/ssr-fixtures.ts`. Each test names its component and
-reports the failing access with its source line. The coverage test fails when a
-new component is added without a fixture. `Menu*` and `Table`/`TableHeaderCell`
-are rendered through small context-providing wrapper fixtures.
-
-Components that are safe to render on the server but intentionally stay
-client-only for docs previews (`ssr: false`), with reasons:
-
-- **Markdown** — `renderMarkdown` throws without a DOM because DOMPurify needs
-  one; the component renders content asynchronously in an effect, so the server
-  output is an empty `.kit-markdown` shell.
-- **MarkdownDiff** — builds its diff with `document`/`template` and DOM
-  diffing; `renderMarkdownDiff` and `buildMarkdownRichPreview` throw without a
-  DOM.
-- **PierreFileDiff** — `@pierre/diffs` renders into the host after mount via
-  effects, observers, and worker highlighting; the server output is only the
-  loading shell.
-- **DiffViewer** / **PierreDiffViewer** — surrounding toolbar/sidebar chrome
-  renders, but the diff body depends on the client-only Pierre/Markdown
-  renderers and heavy `@pierre/diffs` peer.
-- **VideoPlayer** — statically imports `@videojs/html/*` custom-element
-  definitions; server HTML contains unupgraded custom elements and playback is
-  browser-only.
-- **Mermaid diagrams** (`utils/markdown-mermaid`) — browser-only mermaid and
-  DOMPurify pipeline; no Svelte component.
-
-No init or `$derived` guards were needed beyond the existing `typeof window`
-guards in `Button`/`IconButton` and the DOM guards in `theme.svelte.ts`,
-`focus-trap.ts`, and the markdown helpers: all 96 components render with
-representative props on the server. `VideoPlayer` and the barrel `src/lib/index.ts`
-still pull heavy browser-only peers when imported; preview scenarios should
-deep-import component modules rather than the barrel.
 
 Conventions: specs drive the gallery pages (`/#page-id`) through
 `helpers.ts` (`gotoPage`, `setSlider`, `setTheme`, `useTheme`, `contrastOf`, `resolvedStyle`) —
