@@ -15,6 +15,7 @@
     "src/**/*.svelte",
     "vite.config.ts",
     "playwright.config.ts",
-    "vite.previews.config.ts"
+    "vite.previews.config.ts",
+    "vite.previews.ssr.config.ts"
   ]
 }

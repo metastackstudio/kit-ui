@@ -119,10 +119,23 @@ function whenLinkReady(link: HTMLLinkElement): Promise<void> {
   });
 }
 
+function upgradeDeclarativeShadow(host: HTMLElement): void {
+  if (host.shadowRoot) return;
+  const template = host.querySelector<HTMLTemplateElement>('template[shadowrootmode="open"]');
+  if (!template) return;
+  const shadow = host.attachShadow({ mode: "open" });
+  shadow.append(template.content);
+  template.remove();
+}
+
 function prepareHost(host: HTMLElement): PreviewState | null {
   const id = host.dataset["kitPreview"];
   if (!id) return null;
   const spec = catalog.get(id);
+  // Browsers parse DSD on a full page load; instant navigation sets innerHTML
+  // and leaves the template in the light DOM, so upgrade it manually.
+  upgradeDeclarativeShadow(host);
+  if (host.shadowRoot) host.querySelector("template[shadowrootmode]")?.remove();
   const shadow = host.shadowRoot ?? host.attachShadow({ mode: "open" });
   let link = shadow.querySelector<HTMLLinkElement>("link[data-kit-preview-css]");
   if (!link) {

@@ -169,7 +169,8 @@
   "scripts": {
     "dev": "vp dev",
     "build:demo": "vp build",
-    "docs:build": "bun run previews:build && uv run --frozen --no-dev zensical build --config-file zensical.toml && bun scripts/postprocess-docs.ts",
+    "previews:ssr": "bun scripts/build-previews-ssr.ts",
+    "docs:build": "bun run previews:build && bun run previews:ssr && uv run --frozen --no-dev zensical build --config-file zensical.toml && bun scripts/postprocess-docs.ts",
     "previews:build": "vp build --config vite.previews.config.ts",
     "previews:watch": "vp build --config vite.previews.config.ts --watch",
     "docs:dev": "bun scripts/docs-dev.ts",

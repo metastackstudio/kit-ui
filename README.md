@@ -14,18 +14,22 @@ The Python toolchain is pinned in `pyproject.toml`/`uv.lock` and run through
 ```bash
 uv sync --frozen --no-dev   # once: create .venv with pinned zensical
 bun run docs:dev            # serve docs at http://localhost:8000 (previews watch-built)
-bun run docs:build          # build previews + docs into dist/docs
+bun run docs:build          # client previews -> SSR previews -> Zensical -> inject
 bun run previews:build      # only the live-preview client bundle
+bun run previews:ssr        # only the scenario SSR bundle (svelte/server)
 ```
 
 `bun run build:vercel` builds the demo gallery into `dist/` and the docs site
 into `dist/docs/`, so the deployed site serves the gallery at `/` and the docs
-at `/docs/`. The docs build first emits the client preview bundle into the
-gitignored `docs/assets/previews/` (`previews.js`, `previews.css`, and lazy
-per-component chunks), then Zensical copies it into `dist/docs/assets/previews`
-and the post-processor replaces `kit-demo` fences with preview hosts. Vercel
-runs that command with `uv` installed in its build step; no browser is needed
-for the docs build.
+at `/docs/`. The docs build emits the client preview bundle into the gitignored
+`docs/assets/previews/` (`previews.js`, `previews.css`, and lazy per-component
+chunks), builds a server bundle of non-`ssr: false` scenarios with
+`svelte/server`, runs Zensical, then the injector replaces `kit-demo` fences
+with hosts containing pre-rendered Declarative Shadow DOM templates and the
+previews CSS link. `ssr: false` scenarios emit a placeholder host instead.
+Unknown scenario names and SSR errors fail the build. Vercel runs that command
+with `uv` installed in its build step; no browser is needed for the docs
+build.
 
 ### Live previews
 
