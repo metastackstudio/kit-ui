@@ -13,7 +13,3 @@ Plain CSS with design tokens, runes-mode Svelte, TypeScript strict.
 - [Checker](checking.md) — `kit-ui-check` for consuming projects
 - [Browser tests](testing.md) — Playwright suite driving the demo gallery
 - [Migration](migration.md) — converting Forge and agentsview to kit-ui
-
-## Demo gallery
-
-The live component gallery ships alongside these docs at the deployment root.
