@@ -37,8 +37,13 @@ build.
 
 Live component examples are scenario components under
 `src/previews/scenarios/<component>/` with a `meta.ts` metadata file and an
-`index.ts` lazy module. A Markdown fence references a scenario by
-`<component>/<scenario>`:
+`index.ts` lazy module. Component changes ship with their docs: update
+`docs/components/<slug>.md` and its scenario in the same change; a new
+component also needs its docs page in the `zensical.toml` navigation. After
+changing scenario metadata, run `bun run generate:previews-index` to regenerate
+`docs/components/index.md`.
+
+A Markdown fence references a scenario by `<component>/<scenario>`:
 
 ````markdown
 ```kit-demo
