@@ -9,10 +9,6 @@
   --md-hue: 225;
 }
 
-.kit-discord-link {
-  color: var(--md-primary-bg-color);
-}
-
 .kit-discord-link:hover,
 .kit-discord-link:focus-visible {
   color: var(--md-accent-fg-color);

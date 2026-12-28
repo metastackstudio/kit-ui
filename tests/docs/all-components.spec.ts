@@ -91,6 +91,26 @@ test("header links to Discord beside search and repository", async ({ page }) =>
   });
   expect(positions.discordLeft).toBeGreaterThanOrEqual(positions.searchRight - 1);
   expect(positions.discordRight).toBeLessThanOrEqual(positions.sourceLeft + 1);
+
+  const colors: Record<string, string> = {};
+  for (const scheme of ["default", "slate"]) {
+    if (scheme === "slate") await page.locator('label[for="__palette_1"]').click();
+    await expect
+      .poll(() => page.evaluate(() => document.body.getAttribute("data-md-color-scheme")))
+      .toBe(scheme);
+    const color = await link.evaluate((el) => getComputedStyle(el).color);
+    const headerColor = await page
+      .locator(".md-header")
+      .evaluate((el) => getComputedStyle(el).color);
+    expect(color).toBe(headerColor);
+    colors[scheme] = color;
+  }
+  expect(colors["default"]).not.toBe(colors["slate"]);
+
+  await link.hover();
+  await expect
+    .poll(() => link.evaluate((el) => getComputedStyle(el).color))
+    .not.toBe(colors["slate"]);
 });
 
 test("heavy scenarios are gated and do not load before interaction or scroll", async ({
