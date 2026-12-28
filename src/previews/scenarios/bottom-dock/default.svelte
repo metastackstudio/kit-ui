@@ -35,6 +35,7 @@
     {/if}
   </main>
   <BottomDock
+    class="preview-dock"
     {open}
     ariaLabel="Review details"
     initialHeight="260px"
@@ -82,6 +83,13 @@
     border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
     background: var(--bg-primary);
+  }
+
+  .workspace :global(.preview-dock) {
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
   }
 
   .workspace > main {
