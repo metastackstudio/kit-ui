@@ -121,8 +121,55 @@ jobs:
             test-results/
           retention-days: 7
 
+  # Decide whether a pull request can affect the built docs site. Changes
+  # outside the skip list in the filter step run docs-browser; pushes to main
+  # and manual runs always run it.
+  changes:
+    name: Classify changes
+    runs-on: namespace-profile-linux-4cpu
+    timeout-minutes: 3
+    outputs:
+      docs: ${{ steps.filter.outputs.docs }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          # The PR merge commit's parents include the base, so a depth of 2
+          # is enough to diff the PR against its base.
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Filter docs preview changes
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "docs=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          changed="$(git diff --name-only --no-renames "$BASE_SHA" HEAD)"
+          while IFS= read -r path; do
+            [ -n "$path" ] || continue
+            case "$path" in
+              # Files that cannot affect the docs preview build or runtime.
+              # Anything else runs the docs preview suite.
+              tests/unit/*|tests/browser/*|checks/*|bin/*|types/*|README.md|AGENTS.md|CLAUDE.md|skills/*|docs/superpowers/*|src/demo/*)
+                ;;
+              *)
+                echo "docs=true" >> "$GITHUB_OUTPUT"
+                exit 0
+                ;;
+            esac
+          done <<< "$changed"
+          echo "docs=false" >> "$GITHUB_OUTPUT"
+
   docs-browser:
     name: Docs preview tests
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
     runs-on: namespace-profile-linux-4cpu
     timeout-minutes: 15
     steps:

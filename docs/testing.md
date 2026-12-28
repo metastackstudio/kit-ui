@@ -111,6 +111,12 @@ The generator is also checked for freshness in `tests/unit/previews.test.ts`.
 The build needs `uv` and Bun only (no browser in the build); Playwright Chromium
 is used only by the test suite.
 
+CI runs the suite on pushes to main, manual runs, and pull requests that touch
+anything outside the non-docs paths skipped by the `changes` job in
+`.github/workflows/ci.yml` (`tests/unit`, `tests/browser`, `checks`, `bin`,
+`types`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `skills`, `docs/superpowers`,
+and `src/demo`). A pull request confined to those paths skips `docs-browser`.
+
 ## SSR smoke test
 
 `tests/unit/ssr-smoke.test.ts` compiles every `src/lib/components/*.svelte`
