@@ -147,6 +147,24 @@ test("previews mount fresh in shadow roots and interactive previews work", async
   expect(errors).toEqual([]);
 });
 
+test("AppSidebar preview links are stubbed", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await gotoDocs(page, "/docs/components/app-sidebar/");
+  await waitForMounted(page);
+  const host = previewHost(page);
+  const menu = host.getByRole("button", { name: "Open navigation" });
+  await menu.click();
+  await host.getByRole("link", { name: "History", exact: true }).click();
+  await expect(host.locator("main")).toContainText("Viewing History.");
+  await expect(page).toHaveURL(/\/docs\/components\/app-sidebar\/$/);
+  await menu.click();
+  await host.getByRole("link", { name: "Home", exact: true }).click();
+  await expect(host.locator("main")).toContainText("Sample home page.");
+  await expect(page).toHaveURL(/\/docs\/components\/app-sidebar\/$/);
+  expect(errors).toEqual([]);
+});
+
 test("theme toggle syncs kit tokens inside shadow previews", async ({ page }) => {
   await gotoDocs(page, "/docs/components/button/");
   await waitForMounted(page);
