@@ -7,6 +7,10 @@ follows [Checkbox](checkbox.md)'s recipe (16px, same edge, fill, hover,
 press, focus ring, and disabled dimming), drawn round with a
 surface-colored centre dot when chosen.
 
+```kit-demo
+radio-group/default
+```
+
 ```svelte
 <script lang="ts">
   import { RadioGroup } from "@kenn-io/kit-ui";

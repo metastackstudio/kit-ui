@@ -4,6 +4,10 @@ A person's or account's picture, or their initials when there is no picture.
 Without a picture the initials sit on a light tint of an accent picked from a
 stable key, so the same person keeps the same color in every list.
 
+```kit-demo
+avatar/default
+```
+
 ```svelte
 <script lang="ts">
   import { Avatar } from "@kenn-io/kit-ui";

@@ -12,6 +12,10 @@ narrows. On a narrow screen the columns stack.
 
 Render it conditionally, as with `Modal`; the parent owns the open state:
 
+```kit-demo
+shortcut-sheet/default
+```
+
 ```svelte
 <script lang="ts">
   import { ShortcutSheet } from "@kenn-io/kit-ui";

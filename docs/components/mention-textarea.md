@@ -7,6 +7,10 @@ selecting a result inserts `trigger + insert + " "` in place of the query.
 Extracted from Forge's `TaskReferenceTextarea` (`#ref` issue completion),
 generalized to any trigger/search/row-rendering.
 
+```kit-demo
+mention-textarea/default
+```
+
 ```svelte
 <script lang="ts">
   import { MentionTextarea, type MentionOption } from "@kenn-io/kit-ui";

@@ -7,6 +7,10 @@ This is the calendar surface
 `DateRangePicker` embeds in its Calendar tab; use it standalone for any
 pick-a-date UI.
 
+```kit-demo
+calendar/default
+```
+
 ```svelte
 <script lang="ts">
   import { Calendar, periodBounds, todayStr } from "@kenn-io/kit-ui";

@@ -10,6 +10,10 @@ The windowing math itself is exported as pure functions (`virtualSlice`,
 custom virtualized surfaces (LogViewer-style scrollback). For table rows,
 use [VirtualTable](virtual-table.md).
 
+```kit-demo
+virtual-list/default
+```
+
 ```svelte
 <script lang="ts">
   import { VirtualList } from "@kenn-io/kit-ui";

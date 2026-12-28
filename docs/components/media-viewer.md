@@ -20,6 +20,10 @@ wrapping at the ends, and a `2 / 5` counter shows the position. Paging,
 or a different item taking the current index, resets pan and zoom. Escape, a backdrop click, or the close button closes
 the viewer, and focus returns to the control that opened it.
 
+```kit-demo
+media-viewer/default
+```
+
 ```svelte
 <script lang="ts">
   import { MediaViewer, type MediaViewerItem } from "@kenn-io/kit-ui";

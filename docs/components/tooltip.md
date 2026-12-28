@@ -26,6 +26,10 @@ no action, so pressing it does not hide the tooltip, and a tap opens it.
 
 ## Text tooltip
 
+```kit-demo
+tooltip/default
+```
+
 ```svelte
 <Tooltip text="Rebases and fast-forwards the branch">
   <Button size="sm" label="Update branch" />

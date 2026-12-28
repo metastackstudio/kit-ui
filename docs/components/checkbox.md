@@ -6,6 +6,10 @@ surface-colored SVG check (the solid-button ink discipline, so it clears
 contrast in both modes). Unlike the original, the input is keyboard
 focusable and carries the shared focus ring on the drawn box.
 
+```kit-demo
+checkbox/default
+```
+
 ```svelte
 <script lang="ts">
   import { Checkbox } from "@kenn-io/kit-ui";

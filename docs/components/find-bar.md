@@ -14,6 +14,10 @@ For a nonempty query with `resultsComplete={false}`, the total is a floor (`2 of
 or `0 of 0+` before any match) and the border stays neutral. A `matchCountLabel`
 without `{total}` gets the floor appended (`Match 2 (3+)`). Mount it conditionally; it autofocuses on mount by default.
 
+```kit-demo
+find-bar/default
+```
+
 ```svelte
 <script lang="ts">
   import { FindBar } from "@kenn-io/kit-ui";

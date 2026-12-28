@@ -11,6 +11,10 @@ Extracted from the TopBar tab-collapse pattern so any squeezed toolbar can
 use it: PR-detail action panes, search fields that degrade to an icon,
 button rows next to a resizable sidebar.
 
+```kit-demo
+fit-stages/default
+```
+
 ```svelte
 <script lang="ts">
   import { FitStages } from "@kenn-io/kit-ui";

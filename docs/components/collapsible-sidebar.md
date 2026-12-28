@@ -4,6 +4,10 @@ Sidebar-plus-main layout from Forge: resizable via a `SplitResizeHandle`
 divider, collapsible to a thin strip with an expand toggle. The parent owns the
 collapse state and the persisted width.
 
+```kit-demo
+collapsible-sidebar/default
+```
+
 ```svelte
 <script lang="ts">
   import { CollapsibleSidebar, SidebarToggle } from "@kenn-io/kit-ui";

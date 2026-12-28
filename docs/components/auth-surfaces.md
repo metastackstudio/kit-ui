@@ -5,6 +5,10 @@ application-owned account pages and hosted authentication screens. They only
 render data and forward callbacks. Authentication, routing, permissions,
 validation policy, and submission stay in the consuming application.
 
+```kit-demo
+auth-surfaces/default
+```
+
 ```svelte
 <script lang="ts">
   import { FormField, Notice, PageFrame, type FieldState } from "@kenn-io/kit-ui";

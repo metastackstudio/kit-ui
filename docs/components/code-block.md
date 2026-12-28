@@ -16,6 +16,10 @@ the client. The pure planner/validator exports are environment-agnostic.
 
 ## CodeBlock
 
+```kit-demo
+code-block/default
+```
+
 ```svelte
 <script lang="ts">
   import { CodeBlock } from "@kenn-io/kit-ui";
@@ -54,6 +58,10 @@ Shiki emits `--shiki-light`/`--shiki-dark` custom properties per token
 `github-light-default` / `github-dark-default`.
 
 ## Markdown
+
+```kit-demo
+code-block/markdown
+```
 
 ```svelte
 <script lang="ts">

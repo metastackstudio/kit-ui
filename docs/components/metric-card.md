@@ -4,6 +4,10 @@ Dashboard metric surface with a deliberate vertical hierarchy. Use it when a
 small summary needs a label, a prominent value, supporting detail, and quiet
 source metadata without compressing them into one header line.
 
+```kit-demo
+metric-card/default
+```
+
 ```svelte
 <script lang="ts">
   import { MetricCard } from "@kenn-io/kit-ui";

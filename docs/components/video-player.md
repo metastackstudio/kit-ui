@@ -7,6 +7,10 @@ page's other images, diagrams, and videos. The browser's built-in
 controls can't take an extra button, which is why kit-ui has its own
 player.
 
+```kit-demo
+video-player/default
+```
+
 ```svelte
 <script lang="ts">
   import { VideoPlayer } from "@kenn-io/kit-ui";

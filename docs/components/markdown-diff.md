@@ -6,6 +6,10 @@ split views over rendered Markdown blocks, preserving list and table structure.
 Extracted from Forge's rich diff preview and decoupled for shared use across
 consuming apps.
 
+```kit-demo
+markdown-diff/default
+```
+
 ```svelte
 <script lang="ts">
   import { MarkdownDiff } from "@kenn-io/kit-ui";

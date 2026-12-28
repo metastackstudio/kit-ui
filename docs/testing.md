@@ -91,6 +91,20 @@ since only Chromium grants automation clipboard access.
 
 The AppSidebar spec also covers row-height defaults, overrides, and touch minimums.
 
+## Docs preview tests
+
+`bun run test:docs` runs the Playwright suite against the built documentation
+site (`playwright.docs.config.ts`, `tests/docs/`). The web server
+(`scripts/serve-docs-tests.ts`) builds the production artifacts with
+`bun run build:vercel`, serves `dist/` (demo gallery at `/`, docs at `/docs/`),
+and the suite checks pre-rendered Declarative Shadow DOM previews with
+JavaScript disabled, fresh client mounts in shadow roots, interactive Menu,
+SelectDropdown, Modal focus trap, Tooltip, CommandPalette and DatePicker
+scenarios, kit theme sync with Zensical's light/dark toggle, `ssr: false`
+placeholders, instant navigation and the demo gallery route. The build needs
+`uv` and Bun only (no browser in the build); Playwright Chromium is used only
+by the test suite.
+
 ## SSR smoke test
 
 `tests/unit/ssr-smoke.test.ts` compiles every `src/lib/components/*.svelte`

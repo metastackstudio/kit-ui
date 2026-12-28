@@ -4,6 +4,10 @@ A numeric field built on `TextInput`, so it has the same sizes, border,
 sunken fill, focus ring, and invalid and disabled states. The bound value
 is a `number`, or `null` while the field is empty; it is never a string.
 
+```kit-demo
+number-input/default
+```
+
 ```svelte
 <script lang="ts">
   import { NumberInput } from "@kenn-io/kit-ui";

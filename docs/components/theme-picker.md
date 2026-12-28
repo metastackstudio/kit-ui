@@ -6,6 +6,10 @@ mode, above its name. By default the picker offers the
 [workspace family](../theming.md#the-workspace-family) and writes the choice
 to the [theme store](../theming.md#theme-store), which persists it.
 
+```kit-demo
+theme-picker/default
+```
+
 ```svelte
 <script lang="ts">
   import "@kenn-io/kit-ui/theme.css";

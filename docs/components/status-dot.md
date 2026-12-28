@@ -10,6 +10,10 @@ agentsview and decoupled from its session store — you pass the computed status
 - `unclean` — orange (`--accent-orange`): a warning, not a failure
 - `quiet` — invisible placeholder (keeps row alignment)
 
+```kit-demo
+status-dot/default
+```
+
 ```svelte
 <script lang="ts">
   import { StatusDot, type StatusDotStatus } from "@kenn-io/kit-ui";

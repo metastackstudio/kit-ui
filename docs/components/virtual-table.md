@@ -10,6 +10,10 @@ header, and links or buttons inside cells behave as they do in `Table`.
 Use [VirtualList](virtual-list.md) instead for a keyboard-navigated list
 whose rows are options, not cells.
 
+```kit-demo
+virtual-table/default
+```
+
 ```svelte
 <script lang="ts">
   import { TableHeaderCell, TableSort, VirtualTable } from "@kenn-io/kit-ui";

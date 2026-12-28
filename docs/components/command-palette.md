@@ -76,6 +76,10 @@ const off = appShortcuts.register("mod+k", openPalette, {
 
 ## CommandPalette
 
+```kit-demo
+command-palette/default
+```
+
 ```svelte
 <script lang="ts">
   import { appShortcuts, CommandPalette, type PaletteCommand } from "@kenn-io/kit-ui";

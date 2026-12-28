@@ -17,6 +17,7 @@ bun run docs:dev            # serve docs at http://localhost:8000 (previews watc
 bun run docs:build          # client previews -> SSR previews -> Zensical -> inject
 bun run previews:build      # only the live-preview client bundle
 bun run previews:ssr        # only the scenario SSR bundle (svelte/server)
+bun run test:docs           # build docs+demo and run Playwright docs preview suite
 ```
 
 `bun run build:vercel` builds the demo gallery into `dist/` and the docs site

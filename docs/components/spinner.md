@@ -3,6 +3,10 @@
 Simple loading spinner (`role="status"`). Extracted from agentsview's modal
 spinner.
 
+```kit-demo
+spinner/default
+```
+
 ```svelte
 <Spinner />
 <Spinner size={16} />

@@ -6,6 +6,10 @@
 
 `problem` is null or a `ListProblem` with a `detail` string and a `retryable` boolean.
 
+```kit-demo
+list-end/default
+```
+
 ```svelte
 <script lang="ts">
   import { ListEnd, MoreRows, Table, TableHeaderCell, appendBatch } from "@kenn-io/kit-ui";

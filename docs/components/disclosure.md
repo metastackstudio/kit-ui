@@ -5,6 +5,10 @@ element. Forge and agentsview hand-roll this pattern for tool calls,
 thinking blocks, settings groups, and context cards. `Accordion` frames a
 group of disclosures and can keep only one open.
 
+```kit-demo
+disclosure/default
+```
+
 ```svelte
 <script lang="ts">
   import { Accordion, Disclosure } from "@kenn-io/kit-ui";

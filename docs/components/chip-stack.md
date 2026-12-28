@@ -5,6 +5,10 @@ fold behind a "+N" expander chip that toggles them open. Formalizes the ad-hoc
 `slice(0, n)` truncation Forge's compact label rows and mobile views do —
 but reversible, keyboard-accessible, and reusable for building denser panels.
 
+```kit-demo
+chip-stack/default
+```
+
 ```svelte
 <script lang="ts">
   import { Chip, ChipStack } from "@kenn-io/kit-ui";

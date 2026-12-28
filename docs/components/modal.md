@@ -5,6 +5,10 @@ Consolidates the `.modal-overlay`/`.modal-panel` pattern shared by both apps.
 
 Render it conditionally — the parent owns the open state:
 
+```kit-demo
+modal/default
+```
+
 ```svelte
 <script lang="ts">
   import { Button, Modal } from "@kenn-io/kit-ui";

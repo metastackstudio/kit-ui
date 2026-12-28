@@ -6,6 +6,10 @@ wheel, trackpad, touch, keyboard, scroll-anchoring, and programmatic scrolling.
 The viewport is a labelled focusable `role="region"`, so keyboard users can tab
 to it and scroll with arrow keys.
 
+```kit-demo
+scroll-box/default
+```
+
 ```svelte
 <script lang="ts">
   import { ScrollBox } from "@kenn-io/kit-ui";

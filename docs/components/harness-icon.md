@@ -4,6 +4,10 @@
 the OpenAI mark, Gemini, …) as a square, monochrome icon. The artwork is
 bundled into the component so an icon never costs an extra asset request.
 
+```kit-demo
+harness-icon/default
+```
+
 ```svelte
 <script lang="ts">
   import { HARNESS_ICONS, HarnessIcon, isHarnessIconId } from "@kenn-io/kit-ui";

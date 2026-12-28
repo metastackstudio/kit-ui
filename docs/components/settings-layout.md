@@ -19,6 +19,10 @@ box or a back-to-app button (the host owns filtering: derive a filtered
 
 Pairs with [SettingsSection](#settingssection) for the content cards.
 
+```kit-demo
+settings-layout/default
+```
+
 ```svelte
 <script lang="ts">
   import { Button, SearchInput, SettingsLayout, SettingsSection } from "@kenn-io/kit-ui";

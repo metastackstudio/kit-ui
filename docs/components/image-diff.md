@@ -4,6 +4,10 @@ GitHub-style visual diff viewer for comparing a before image against an after
 image across four modes: **2-up**, **Swipe**, **Onion skin**, and
 **Difference**.
 
+```kit-demo
+image-diff/default
+```
+
 ```svelte
 <script lang="ts">
   import { ImageDiff, type ImageDiffMode } from "@kenn-io/kit-ui";

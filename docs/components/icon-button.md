@@ -3,6 +3,10 @@
 Square button for a lone icon. The ghost surface suits toolbars and headers;
 the outlined surface suits row actions. An accessible name is required.
 
+```kit-demo
+icon-button/default
+```
+
 ```svelte
 <script lang="ts">
   import { IconButton } from "@kenn-io/kit-ui";

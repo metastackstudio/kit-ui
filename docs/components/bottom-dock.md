@@ -4,6 +4,10 @@ Controlled inline bottom panel for detail, log, terminal, and review surfaces.
 Unlike `DetailDrawer`, it occupies layout space and does not render an overlay,
 trap focus, lock body scrolling, or listen for Escape.
 
+```kit-demo
+bottom-dock/default
+```
+
 ```svelte
 <script lang="ts">
   import { BottomDock, Button, SegmentedControl } from "@kenn-io/kit-ui";

@@ -16,6 +16,10 @@ All four arrow keys move the selection and focus together, stepping from the
 focused segment. Up and Left go to the previous enabled segment, Down and
 Right to the next. Disabled segments are skipped and the ends wrap.
 
+```kit-demo
+segmented-control/default
+```
+
 ```svelte
 <script lang="ts">
   import { SegmentedControl } from "@kenn-io/kit-ui";

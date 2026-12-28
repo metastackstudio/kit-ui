@@ -6,6 +6,10 @@ The presentational compound behind PR/issue conversation views
 connector by a halo of the canvas color — and `CommentCard` carries the
 comment-card anatomy on top of `Card`.
 
+```kit-demo
+timeline/default
+```
+
 ```svelte
 <script lang="ts">
   import { CommentCard, Timeline, TimelineItem } from "@kenn-io/kit-ui";

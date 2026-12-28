@@ -6,6 +6,10 @@ choose a color, instead of a bare `<input type="color">`, which renders
 unthemed platform chrome and offers no hex entry (`kit-ui-check` flags it as
 `hand-rolled-color-input`).
 
+```kit-demo
+color-input/default
+```
+
 ```svelte
 <script lang="ts">
   import { ColorInput } from "@kenn-io/kit-ui";

@@ -10,6 +10,10 @@ A responsive application sidebar. `CollapsibleSidebar` is a layout for any sideb
 
 `drawerWidth` moves the first edge. A host with little room beside the sidebar, such as a page that shares its window with other panels, can set it lower, for example `600`, so the rail stays on screen down to 601px and the top bar and drawer take over only below that. The other widths on this page assume the default 900px.
 
+```kit-demo
+app-sidebar/default
+```
+
 ```svelte
 <script lang="ts">
   import FileTextIcon from "@lucide/svelte/icons/file-text";

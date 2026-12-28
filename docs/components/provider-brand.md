@@ -4,6 +4,10 @@
 `ProviderButton` combines that mark with a native action surface while leaving
 the action, state, and copy with the caller.
 
+```kit-demo
+provider-brand/default
+```
+
 ```svelte
 <script lang="ts">
   import { ProviderBrandMark, ProviderButton } from "@kenn-io/kit-ui";

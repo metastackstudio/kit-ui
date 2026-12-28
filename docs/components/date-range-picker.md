@@ -73,6 +73,10 @@ maps to instants (e.g. `to` + one day, exclusive, in its own timezone
 handling). Date strings are trusted input: feed the helpers valid
 `YYYY-MM-DD` only.
 
+```kit-demo
+date-range-picker/default
+```
+
 ```svelte
 <script lang="ts">
   import { DateRangePicker, resolveRange, type RangeSelection } from "@kenn-io/kit-ui";

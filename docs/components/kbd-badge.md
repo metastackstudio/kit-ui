@@ -6,6 +6,10 @@ version — it takes plain glyph strings.
 
 `KbdBadge` defaults to `joiner="keys"` for separate keycaps; `joiner="compact"` joins the glyphs in one cap.
 
+```kit-demo
+kbd-badge/default
+```
+
 ```svelte
 <KbdBadge keys={["⌘", "K"]} />
 <KbdBadge keys={["Ctrl", "⇧", "P"]} />

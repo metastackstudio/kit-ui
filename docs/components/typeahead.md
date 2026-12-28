@@ -29,6 +29,10 @@ app CSS. Arrow keys navigate, Enter selects, Escape closes. Extracted from agent
 extended with Forge's `TypeaheadTrigger` features (clear row, custom
 values, veto, meta text) and grouped options.
 
+```kit-demo
+typeahead/default
+```
+
 ```svelte
 <script lang="ts">
   import { Typeahead, type TypeaheadOption } from "@kenn-io/kit-ui";

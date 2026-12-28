@@ -8,6 +8,10 @@ review-thread services so multiple frontends can share one implementation.
 peer dependency (like `mermaid`); importing from `@kenn-io/kit-ui/pierre-diff`
 opts in explicitly without adding `@pierre/diffs` to apps that do not use it.
 
+```kit-demo
+pierre-file-diff/default
+```
+
 ```svelte
 <script lang="ts">
   import { PierreFileDiff } from "@kenn-io/kit-ui/pierre-diff";

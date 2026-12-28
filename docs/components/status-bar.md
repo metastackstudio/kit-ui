@@ -6,6 +6,10 @@ background, top border, muted `--font-size-2xs` text. Consolidates the
 entirely snippet-driven — counts, sync state, separators (`·`), and accent
 colors stay in the app.
 
+```kit-demo
+status-bar/default
+```
+
 ```svelte
 <script lang="ts">
   import { StatusBar } from "@kenn-io/kit-ui";

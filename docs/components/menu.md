@@ -6,6 +6,10 @@ fixed positioning, outside dismissal, focus restoration, roving DOM focus,
 Home/End, wrapping arrow navigation, and prefix typeahead that ignores case and
 accents.
 
+```kit-demo
+menu/default
+```
+
 ```svelte
 <script lang="ts">
   import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@kenn-io/kit-ui";

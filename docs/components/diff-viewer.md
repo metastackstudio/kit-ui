@@ -5,6 +5,10 @@ Reusable multi-file diff viewer shell for reviewing code and documentation chang
 - **`DiffViewer`** (`@kenn-io/kit-ui`) — complete multi-file shell (toolbar, `CollapsibleSidebar` with directory-grouped file tree, sticky file header, and `MarkdownDiff`) with zero dependency on `@pierre/diffs`.
 - **`PierreDiffViewer`** (`@kenn-io/kit-ui/pierre-diff`) — wraps `DiffViewer` and wires `PierreFileDiff` as the default source-diff surface, keeping `@pierre/diffs` isolated under the optional subpath export.
 
+```kit-demo
+diff-viewer/default
+```
+
 ```svelte
 <script lang="ts">
   import { PierreDiffViewer } from "@kenn-io/kit-ui/pierre-diff";

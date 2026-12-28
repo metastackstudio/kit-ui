@@ -5,6 +5,10 @@ dark or white text by WCAG contrast ratio. Extracted from Forge's
 `GitHubLabels`, reduced to a single label — compose rows with
 [ChipStack](chip-stack.md).
 
+```kit-demo
+color-label/default
+```
+
 ```svelte
 <script lang="ts">
   import { ColorLabel } from "@kenn-io/kit-ui";

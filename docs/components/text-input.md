@@ -7,6 +7,10 @@ preconfigured for filtering: search-icon prefix, a clear button that appears
 with content, and an optional shortcut hint while empty. For numbers, use
 [`NumberInput`](number-input.md), another TextInput preset.
 
+```kit-demo
+text-input/default
+```
+
 ```svelte
 <script lang="ts">
   import { SearchInput, TextInput } from "@kenn-io/kit-ui";

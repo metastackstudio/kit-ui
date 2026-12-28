@@ -23,6 +23,10 @@ and row headers (`<th scope="row">`) need no sorting.
 Declare each column's sort value once, pass the sorter to every header, and
 render `sorter.sort(rows)`:
 
+```kit-demo
+table/default
+```
+
 ```svelte
 <script lang="ts">
   import { Table, TableHeaderCell, TableSort } from "@kenn-io/kit-ui";

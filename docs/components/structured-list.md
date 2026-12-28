@@ -2,6 +2,10 @@
 
 `StructuredList` presents dense, comparable records in a card surface. Use it when rows share a stable primary, secondary, description, and status anatomy but may need expandable supporting detail.
 
+```kit-demo
+structured-list/default
+```
+
 ```svelte
 <script lang="ts">
   import { Chip, StructuredList, StructuredListRow } from "@kenn-io/kit-ui";

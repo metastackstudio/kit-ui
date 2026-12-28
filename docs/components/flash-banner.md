@@ -5,6 +5,10 @@ Forge.
 
 Mount the banner once near the app root, then call `showFlash` from anywhere:
 
+```kit-demo
+flash-banner/default
+```
+
 ```svelte
 <!-- App.svelte -->
 <script lang="ts">

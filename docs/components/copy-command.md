@@ -8,6 +8,10 @@ fails, the row shows an alert icon and selects its text for a manual copy. Copy 
 
 The box inherits the surrounding text size. A single command fits its text by default; use `width="fill"` when the command changes in place, such as a shell switch.
 
+```kit-demo
+copy-command/default
+```
+
 ```svelte
 <CopyCommand command={["git status", "git log"]} />
 ```

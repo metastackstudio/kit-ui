@@ -8,6 +8,10 @@ about documents, messages or people.
 
 Not to be confused with `Timeline`, the vertical comment rail.
 
+```kit-demo
+day-lane/default
+```
+
 ```svelte
 <script lang="ts">
   import { DayLane, type DayLaneItem } from "@kenn-io/kit-ui";

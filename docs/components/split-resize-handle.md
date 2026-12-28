@@ -37,6 +37,10 @@ when the pane follows the handle or the handle is the last child of its pane, so
 it spills into the preceding pane instead. Horizontal edges follow the writing
 direction; a vertical handle's line spills into the pane below.
 
+```kit-demo
+split-resize-handle/default
+```
+
 ```svelte
 <script lang="ts">
   import { SplitResizeHandle, type SplitResizeEvent } from "@kenn-io/kit-ui";

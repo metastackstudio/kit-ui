@@ -4,6 +4,10 @@ An outlined value inside a sentence that copies when clicked, or with Enter or S
 
 With `wrap`, a long value wraps anywhere and the icon stays beside its first line. Feedback works the same as without `wrap`, so a short wrapped value is as wide as an unwrapped one.
 
+```kit-demo
+copy-value/default
+```
+
 ```svelte
 Project <CopyValue value="project-a" label="project" /> is ready.
 ```

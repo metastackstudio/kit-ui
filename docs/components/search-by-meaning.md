@@ -2,6 +2,10 @@
 
 `SearchByMeaningRow` shows search setup in Settings. `SearchByMeaningHint` offers the same Turn on action under keyword-only results. Apps map kit's search setup status to the row's `state` prop and handle both callbacks.
 
+```kit-demo
+search-by-meaning/default
+```
+
 ```svelte
 <script lang="ts">
   import {

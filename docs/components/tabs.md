@@ -4,6 +4,10 @@ A tab list for switching between views of one subject, such as a pull
 request's conversation, commits, and files. Forge hand-rolls this as
 `role="tablist"` markup in its detail views and repo browser.
 
+```kit-demo
+tabs/default
+```
+
 ```svelte
 <script lang="ts">
   import { Tabs, type TabItem } from "@kenn-io/kit-ui";

@@ -3,6 +3,10 @@
 The `+N −M` added/removed line counts, tabular-nums in the mono font, with
 compact formatting past 1k (`+12.3k`). From Forge.
 
+```kit-demo
+diff-stats/default
+```
+
 ```svelte
 <DiffStats additions={1480} deletions={322} />
 <DiffStats additions={0} deletions={12} dimZeros />

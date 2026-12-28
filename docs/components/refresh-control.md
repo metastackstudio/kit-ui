@@ -13,6 +13,10 @@ tick. Use the reason when automatic refreshes need a different policy, such as
 waiting for pending edits. Callbacks that ignore the argument still work.
 Import `RefreshReason` to annotate handlers with the shared reason type.
 
+```kit-demo
+refresh-control/default
+```
+
 ```svelte
 <script lang="ts">
   import { RefreshControl } from "@kenn-io/kit-ui";

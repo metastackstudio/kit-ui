@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Glob } from "bun";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import {
   loadPreviewCatalog,
@@ -111,5 +111,69 @@ describe("kit-demo preview coordinate", () => {
         },
       }),
     ).toThrow(/SSR render failed for preview scenario "button\/variants": window is not defined/);
+  });
+
+  test("component docs pages, scenarios, and nav stay in sync", async () => {
+    const catalog = await loadPreviewCatalog();
+    const docsDir = path.join(ROOT, "docs/components");
+    const docsPages = readdirSync(docsDir)
+      .filter((file) => file.endsWith(".md"))
+      .map((file) => `components/${file}`)
+      .sort();
+    const zensical = readFileSync(path.join(ROOT, "zensical.toml"), "utf8");
+    const navPages = new Set(
+      [...zensical.matchAll(/"(components\/[^"]+\.md)"/g)].map((match) => match[1]!),
+    );
+
+    expect(docsPages.filter((page) => !navPages.has(page))).toEqual([]);
+    expect([...navPages].filter((page) => !docsPages.includes(page))).toEqual([]);
+
+    const scenariosDir = path.join(ROOT, "src/previews/scenarios");
+    const slugDirs = readdirSync(scenariosDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+    const pageSlugs = docsPages.map((page) => path.basename(page, ".md"));
+    expect(pageSlugs.filter((slug) => !slugDirs.includes(slug))).toEqual([]);
+    expect(slugDirs.filter((slug) => !pageSlugs.includes(slug))).toEqual([]);
+
+    const problems: string[] = [];
+    for (const slug of slugDirs) {
+      const dir = path.join(scenariosDir, slug);
+      if (!existsSync(path.join(dir, "index.ts"))) problems.push(`${slug}: missing index.ts`);
+      if (!existsSync(path.join(dir, "meta.ts"))) problems.push(`${slug}: missing meta.ts`);
+      const entries = [...catalog.values()].filter((entry) => entry.slug === slug);
+      expect(entries.length).toBeGreaterThan(0);
+      for (const entry of entries) {
+        if (!existsSync(path.join(dir, `${entry.name}.svelte`))) {
+          problems.push(`${entry.id}: missing ${entry.name}.svelte`);
+        }
+        if (!entry.component.docs || !docsPages.includes(entry.component.docs)) {
+          problems.push(`${entry.id}: meta.docs must name a component docs page`);
+        }
+      }
+      const files = readdirSync(dir)
+        .filter((file) => file.endsWith(".svelte"))
+        .map((file) => path.basename(file, ".svelte"))
+        .sort();
+      const keys = entries.map((entry) => entry.name).sort();
+      if (JSON.stringify(files) !== JSON.stringify(keys)) {
+        problems.push(
+          `${slug}: scenario files ${files.join(",")} do not match meta keys ${keys.join(",")}`,
+        );
+      }
+      if (!existsSync(path.join(dir, "meta.ts"))) continue;
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test("every component docs page has at least one kit-demo reference", () => {
+    const docsDir = path.join(ROOT, "docs/components");
+    const missing: string[] = [];
+    for (const file of readdirSync(docsDir).filter((name) => name.endsWith(".md"))) {
+      const source = readFileSync(path.join(docsDir, file), "utf8");
+      if (!/^```kit-demo\n[^\n]+\n```$/m.test(source)) missing.push(file);
+    }
+    expect(missing).toEqual([]);
   });
 });

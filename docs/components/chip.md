@@ -3,6 +3,10 @@
 Small status/label badge. Renders a `<span>`, or a `<button>` when
 `interactive`. Extracted from Forge.
 
+```kit-demo
+chip/default
+```
+
 ```svelte
 <script lang="ts">
   import { Chip } from "@kenn-io/kit-ui";

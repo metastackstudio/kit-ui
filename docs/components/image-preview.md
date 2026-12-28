@@ -5,6 +5,10 @@ backdrop, with click-to-expand into [MediaViewer](media-viewer.md) and a
 built-in failure state. Extracted from Forge's diff rich preview
 (`.diff-image-preview`).
 
+```kit-demo
+image-preview/default
+```
+
 ```svelte
 <script lang="ts">
   import { ImagePreview } from "@kenn-io/kit-ui";

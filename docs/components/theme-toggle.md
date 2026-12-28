@@ -11,6 +11,10 @@ Every instance reads the store reactively, so multiple toggles (header +
 settings) stay in sync, and the mode persists via the store's localStorage
 key.
 
+```kit-demo
+theme-toggle/default
+```
+
 ```svelte
 <script lang="ts">
   import { initTheme, ThemeToggle } from "@kenn-io/kit-ui";

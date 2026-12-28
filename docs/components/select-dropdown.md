@@ -10,6 +10,10 @@ counted in M's (the widest letter) plus a little padding, so choosing an
 option never resizes it. `--kit-select-dropdown-max-width` (300px) caps it; a
 longer label ellipsizes, and the open list can be wider than the trigger.
 
+```kit-demo
+select-dropdown/default
+```
+
 ```svelte
 <script lang="ts">
   import { SelectDropdown, type SelectDropdownOption } from "@kenn-io/kit-ui";

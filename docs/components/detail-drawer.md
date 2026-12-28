@@ -11,6 +11,10 @@ the drawer only when nothing opened after it is still open: a modal or menu
 over the drawer closes first, one per press. Mount it
 conditionally — rendering it means it is open:
 
+```kit-demo
+detail-drawer/default
+```
+
 ```svelte
 <script lang="ts">
   import { DetailDrawer } from "@kenn-io/kit-ui";

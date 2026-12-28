@@ -8,6 +8,10 @@ agentsview.
 Pass `text`; the component copies it (with a legacy fallback for non-secure
 contexts) and shows the check for 1.5 s:
 
+```kit-demo
+copy-button/default
+```
+
 ```svelte
 <CopyButton text={sessionId} />
 ```

@@ -5,6 +5,10 @@ content with a warning icon, what failed, the error code, a blue Try again
 button, and Copy details, which copies the code and message for a bug report.
 It composes [EmptyState](empty-state.md), so it has no frame or fill.
 
+```kit-demo
+load-error/default
+```
+
 ```svelte
 <script lang="ts">
   import { LoadError } from "@kenn-io/kit-ui";

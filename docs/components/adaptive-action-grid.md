@@ -9,6 +9,10 @@ Each item snippet renders once. Stateful children such as
 `SegmentedControl`, `FilterDropdown`, and inputs keep their DOM, value, and
 focus behavior while the layout changes.
 
+```kit-demo
+adaptive-action-grid/default
+```
+
 ```svelte
 <script lang="ts">
   import { AdaptiveActionGrid, Button, SegmentedControl } from "@kenn-io/kit-ui";

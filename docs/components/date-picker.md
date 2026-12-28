@@ -13,6 +13,10 @@ moves to the chosen day (or today). The
 [calendar keys](calendar.md#keyboard) then move between days, and Enter
 picks one.
 
+```kit-demo
+date-picker/default
+```
+
 ```svelte
 <script lang="ts">
   import { DatePicker } from "@kenn-io/kit-ui";

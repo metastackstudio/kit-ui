@@ -6,6 +6,10 @@ on. Built on a real `<input type="checkbox" role="switch">` so it carries
 form semantics, `bind:checked`, and the shared focus ring (drawn on the
 track).
 
+```kit-demo
+toggle/default
+```
+
 ```svelte
 <script lang="ts">
   import { Toggle } from "@kenn-io/kit-ui";

@@ -14,6 +14,10 @@ optional peer dependency loaded via dynamic `import("mermaid")`; a barrel
 export would put that import in every consumer's module graph and fail
 builds for apps that don't install it. Opt in explicitly:
 
+```kit-demo
+mermaid/default
+```
+
 ```ts
 // app entry
 import "@kenn-io/kit-ui/theme.css";

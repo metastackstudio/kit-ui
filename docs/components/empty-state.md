@@ -5,6 +5,10 @@ saved yet, no rows for these filters, nothing selected, or a feature this
 server does not offer. It has an icon, a title, an optional description, and
 optional actions. It has no frame or fill, so it never reads as an alert.
 
+```kit-demo
+empty-state/default
+```
+
 ```svelte
 <script lang="ts">
   import InboxIcon from "@lucide/svelte/icons/inbox";
