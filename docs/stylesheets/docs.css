@@ -13,3 +13,9 @@
 .kit-discord-link:focus-visible {
   color: var(--md-accent-fg-color);
 }
+
+/* Keep the GitHub source link close to the header controls instead of
+   inheriting the theme's 1.4rem gap from the last control. */
+.kit-discord-link + .md-header__source {
+  margin-left: 0;
+}

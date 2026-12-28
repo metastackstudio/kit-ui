@@ -92,6 +92,21 @@ test("header links to Discord beside search and repository", async ({ page }) =>
   expect(positions.discordLeft).toBeGreaterThanOrEqual(positions.searchRight - 1);
   expect(positions.discordRight).toBeLessThanOrEqual(positions.sourceLeft + 1);
 
+  const gaps = await page.locator(".md-header").evaluate((header) => {
+    const rect = (selector: string) =>
+      header.querySelector(selector)?.getBoundingClientRect() ?? new DOMRect();
+    const search = rect(".md-search__button");
+    const discord = rect(".kit-discord-link svg");
+    const source = rect(".md-source__icon svg");
+    return {
+      searchToDiscord: discord.left - search.right,
+      discordToSource: source.left - discord.right,
+    };
+  });
+  expect(gaps.searchToDiscord).toBeGreaterThan(0);
+  expect(gaps.discordToSource).toBeGreaterThanOrEqual(gaps.searchToDiscord);
+  expect(gaps.discordToSource).toBeLessThanOrEqual(gaps.searchToDiscord * 2.5);
+
   const colors: Record<string, string> = {};
   for (const scheme of ["default", "slate"]) {
     if (scheme === "slate") await page.locator('label[for="__palette_1"]').click();
