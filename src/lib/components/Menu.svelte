@@ -10,6 +10,7 @@
   } from "./menu.js";
   import { endKeyPress } from "../utils/held-key.js";
   import { foldText } from "../utils/text-match.js";
+  import { deepActiveElement } from "../utils/shadow-dom.js";
 
   interface Props {
     open?: boolean;
@@ -116,7 +117,7 @@
     focusRelativeItem(direction) {
       const ordered = orderedItems();
       if (ordered.length === 0) return;
-      const current = ordered.findIndex((item) => item.element() === document.activeElement);
+      const current = ordered.findIndex((item) => item.element() === deepActiveElement());
       const next = current < 0 ? (direction === 1 ? 0 : ordered.length - 1) : current + direction;
       focusItem(ordered[(next + ordered.length) % ordered.length]);
     },
@@ -127,7 +128,7 @@
     focusItemByPrefix(prefix) {
       const ordered = orderedItems();
       if (ordered.length === 0) return;
-      const current = ordered.findIndex((item) => item.element() === document.activeElement);
+      const current = ordered.findIndex((item) => item.element() === deepActiveElement());
       const needle = foldText(prefix);
       for (let offset = 1; offset <= ordered.length; offset += 1) {
         const item = ordered[(Math.max(current, -1) + offset) % ordered.length];

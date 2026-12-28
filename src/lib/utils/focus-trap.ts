@@ -17,6 +17,13 @@
  *   it was. Focus the app already moved somewhere else stays put.
  */
 
+import {
+  composedContains,
+  composedParentElement,
+  deepActiveElement,
+  eventOrigin,
+} from "./shadow-dom.js";
+
 export const TABBABLE_SELECTOR = [
   "a[href]",
   "button:not([disabled])",
@@ -37,24 +44,30 @@ export const TABBABLE_SELECTOR = [
 let lastPressed: WeakRef<HTMLElement> | null = null;
 
 // Where focus came from when it moved onto each element, so a surface whose
-// own field took focus while it mounted still finds the trigger.
+// own field took focus while it mounted still finds the trigger. Also keep
+// the last focused origin seen at the document, which a focus move inside a
+// shadow root does not report to document listeners.
 const focusedFrom = new WeakMap<EventTarget, EventTarget>();
+let lastFocusedOrigin: WeakRef<Element> | null = null;
 
 // Kept at startup by "sideEffects" in package.json, so a lazy dialog still sees its opening press.
 if (typeof document !== "undefined") {
   document.addEventListener(
     "focusin",
-    ({ target, relatedTarget }) => {
+    (event) => {
+      const target = eventOrigin(event);
       if (!target) return;
-      if (relatedTarget) focusedFrom.set(target, relatedTarget);
+      if (event.relatedTarget) focusedFrom.set(target, event.relatedTarget);
       else focusedFrom.delete(target);
+      if (target instanceof HTMLElement) lastFocusedOrigin = new WeakRef(target);
     },
     true,
   );
   document.addEventListener(
     "pointerdown",
     (event) => {
-      const target = event.target instanceof Element ? event.target : null;
+      const origin = eventOrigin(event);
+      const target = origin instanceof Element ? origin : null;
       const control = target?.closest<HTMLElement>(TABBABLE_SELECTOR);
       lastPressed = control ? new WeakRef(control) : null;
     },
@@ -64,6 +77,8 @@ if (typeof document !== "undefined") {
     "keydown",
     () => {
       lastPressed = null;
+      const active = deepActiveElement();
+      if (active instanceof HTMLElement) lastFocusedOrigin = new WeakRef(active);
     },
     true,
   );
@@ -73,19 +88,28 @@ if (typeof document !== "undefined") {
 // while it mounts, before the surface's attachment runs. Follow focus back to
 // where it was before it entered the surface.
 function focusTrigger(surface: HTMLElement): HTMLElement | null {
-  let origin: EventTarget | null | undefined = document.activeElement;
+  let origin: EventTarget | null | undefined = deepActiveElement();
   const inside = new Set<EventTarget>();
-  while (origin instanceof Element && surface.contains(origin)) {
+  while (origin instanceof Element && composedContains(surface, origin)) {
     inside.add(origin);
     origin = focusedFrom.get(origin);
     // Focus went round in a circle inside the surface, which hides its start.
     if (origin && inside.has(origin)) origin = null;
   }
-  if (origin instanceof HTMLElement && origin !== document.body && origin.isConnected) {
+  if (!(origin instanceof Element)) {
+    const last = lastFocusedOrigin?.deref();
+    if (last && !composedContains(surface, last)) origin = last;
+  }
+  if (
+    origin instanceof HTMLElement &&
+    origin !== document.body &&
+    origin !== document.documentElement &&
+    origin.isConnected
+  ) {
     return origin;
   }
   const pressed = lastPressed?.deref();
-  return pressed?.isConnected && !surface.contains(pressed) ? pressed : null;
+  return pressed?.isConnected && !composedContains(surface, pressed) ? pressed : null;
 }
 
 let scrollLocks = 0;
@@ -119,7 +143,7 @@ function isShown(el: HTMLElement): boolean {
   }
   // Older engines and DOMs without layout (jsdom): computed styles only.
   if (getComputedStyle(el).visibility === "hidden") return false;
-  for (let node: Element | null = el; node; node = node.parentElement) {
+  for (let node: Element | null = el; node; node = composedParentElement(node)) {
     if (getComputedStyle(node).display === "none") return false;
     // A closed <details> shows only its summary.
     if (node !== el && node instanceof HTMLDetailsElement && !node.open) {
@@ -129,12 +153,19 @@ function isShown(el: HTMLElement): boolean {
   return true;
 }
 
+function hasInertAncestor(el: Element): boolean {
+  for (let node: Element | null = el; node; node = composedParentElement(node)) {
+    if (node.hasAttribute("inert")) return true;
+  }
+  return false;
+}
+
 /** A tab stop the browser could land on: not inert, disabled, hidden, or
  * removed from the tab order with tabindex="-1". */
 function isTabStop(el: HTMLElement): boolean {
   return (
     (el.tabIndex >= 0 || (!el.hasAttribute("tabindex") && el.isContentEditable)) &&
-    !el.closest("[inert]") &&
+    !hasInertAncestor(el) &&
     // Also catches controls inside a disabled fieldset.
     !el.matches(":disabled") &&
     isShown(el)
@@ -184,12 +215,13 @@ const openSurfaces = new Set<HTMLElement>();
 /** Focus is on nothing a person can use: the page itself, an element that
  * left, or something inside the surface that is closing. */
 function focusIsLost(surface: HTMLElement): boolean {
-  const active = document.activeElement;
+  const active = deepActiveElement();
   return (
     !(active instanceof HTMLElement) ||
     active === document.body ||
+    active === document.documentElement ||
     !active.isConnected ||
-    surface.contains(active)
+    composedContains(surface, active)
   );
 }
 
@@ -200,7 +232,11 @@ type Step = { node: Element; after: Element[]; before: Element[] };
 
 function pathTo(el: HTMLElement | null): Step[] {
   const path: Step[] = [];
-  for (let node: Element | null = el; node && node !== document.body; node = node.parentElement) {
+  for (
+    let node: Element | null = el;
+    node && node !== document.body;
+    node = composedParentElement(node)
+  ) {
     const after: Element[] = [];
     const before: Element[] = [];
     for (let s = node.nextElementSibling; s; s = s.nextElementSibling) after.push(s);
@@ -216,14 +252,27 @@ const follows = (a: Node, b: Node) =>
 /** The tab stop nearest where the trigger was: the first one after that
  * spot, else the last one before it, searching outward from the closest
  * ancestor still on the page. */
+type SearchScope = Element | ShadowRoot;
+
+function parentScope(node: Element): SearchScope | null {
+  const parent = node.parentNode;
+  if (typeof ShadowRoot !== "undefined" && parent instanceof ShadowRoot) return parent;
+  return parent instanceof Element ? parent : null;
+}
+
+function outerScope(scope: SearchScope): SearchScope | null {
+  if (typeof ShadowRoot !== "undefined" && scope instanceof ShadowRoot) return scope.host;
+  return parentScope(scope as Element);
+}
+
 function nearestStop(path: Step[], surface: HTMLElement): HTMLElement | null {
   const trigger = path[0]?.node;
   if (!trigger) return null;
-  let scope: Element | null;
+  let scope: SearchScope | null;
   let isAfter: (el: Element) => boolean;
   if (trigger.isConnected) {
     // Still on the page but disabled, hidden or inert.
-    scope = trigger.parentElement;
+    scope = parentScope(trigger);
     isAfter = (el) => follows(trigger, el) && !trigger.contains(el);
   } else {
     const kept = path.findIndex((step) => step.node.isConnected);
@@ -241,9 +290,10 @@ function nearestStop(path: Step[], surface: HTMLElement): HTMLElement | null {
       isAfter = (el) => follows(parent, el);
     }
   }
-  for (; scope; scope = scope.parentElement) {
+  for (; scope; scope = outerScope(scope)) {
     const stops = Array.from(scope.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR)).filter(
-      (el) => isTabStop(el) && !surface.contains(el) && !el.hasAttribute("data-kit-focus-guard"),
+      (el) =>
+        isTabStop(el) && !composedContains(surface, el) && !el.hasAttribute("data-kit-focus-guard"),
     );
     const found = stops.find(isAfter) ?? stops.filter((el) => !isAfter(el)).pop();
     if (found) return found;
@@ -256,7 +306,7 @@ function nearestStop(path: Step[], surface: HTMLElement): HTMLElement | null {
 /** Focus the trigger, or the nearest tab stop when it cannot take focus. */
 function restoreFocus(previous: HTMLElement | null, path: Step[], surface: HTMLElement): void {
   previous?.focus();
-  if (previous && document.activeElement === previous) return;
+  if (previous && deepActiveElement() === previous) return;
   nearestStop(path, surface)?.focus();
 }
 
@@ -272,7 +322,7 @@ export function trapFocus(surface: HTMLElement): () => void {
     (el) => el.offsetParent !== null && !(el as HTMLElement & { disabled?: boolean }).disabled,
   );
   autofocusTarget?.focus();
-  if (!surface.contains(document.activeElement)) {
+  if (!composedContains(surface, deepActiveElement())) {
     surface.focus();
   }
 
@@ -282,7 +332,7 @@ export function trapFocus(surface: HTMLElement): () => void {
   const wrapTo = (last: boolean) => {
     const stop = edgeStop(surface, last);
     stop?.focus();
-    if (!stop || !surface.contains(document.activeElement)) surface.focus();
+    if (!stop || !composedContains(surface, deepActiveElement())) surface.focus();
   };
   const startGuard = focusGuard(() => wrapTo(true));
   const endGuard = focusGuard(() => wrapTo(false));

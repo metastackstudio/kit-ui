@@ -5,6 +5,12 @@
   import { scrollFade } from "../utils/scroll-fade.js";
   import { floatingPopoverStyle } from "../utils/floating-position.js";
   import { menuContextKey, type MenuContext } from "./menu.js";
+  import {
+    addComposedScrollListener,
+    composedContains,
+    eventOrigin,
+    rootOf,
+  } from "../utils/shadow-dom.js";
 
   interface Props {
     ariaLabel: string;
@@ -58,11 +64,11 @@
 
   function dismissOnOutsideScroll(): () => void {
     function handleScroll(event: Event): void {
-      if (event.target instanceof Node && element?.contains(event.target)) return;
+      const origin = eventOrigin(event);
+      if (origin && element && composedContains(element, origin)) return;
       menu.closeMenu(false);
     }
-    window.addEventListener("scroll", handleScroll, true);
-    return () => window.removeEventListener("scroll", handleScroll, true);
+    return addComposedScrollListener(element ?? document.documentElement, handleScroll);
   }
 
   function positionContent(): void {
@@ -118,11 +124,12 @@
   }
 
   function leaveMenu(event: KeyboardEvent): void {
+    const root = rootOf(element ?? document.documentElement);
     const trigger =
       menu.focusReturnElement() ??
-      document.querySelector<HTMLElement>(`[aria-controls="${menu.id}-content"]`);
+      root.querySelector<HTMLElement>(`[aria-controls="${menu.id}-content"]`);
     const focusable = Array.from(
-      document.querySelectorAll<HTMLElement>(
+      root.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
       ),
     ).filter(

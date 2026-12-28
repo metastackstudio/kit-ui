@@ -11,6 +11,7 @@
   import { highlightSegments } from "../utils/highlight.js";
   import { isComposingKey } from "../utils/ime.js";
   import { trapFocus } from "../utils/focus-trap.js";
+  import { rootOf } from "../utils/shadow-dom.js";
   import { backdropCloses } from "../utils/overlay.js";
   import { overlayScrollbars } from "../utils/overlay-scrollbars.js";
   import { scrollFade } from "../utils/scroll-fade.js";
@@ -202,7 +203,9 @@
     if (listEl) listEl.scrollTop = 0;
     inputEl?.focus();
     await tick();
-    document.getElementById(`${uid}-option-${highlighted}`)?.scrollIntoView({ block: "nearest" });
+    rootOf(paletteEl ?? document.documentElement)
+      .getElementById(`${uid}-option-${highlighted}`)
+      ?.scrollIntoView({ block: "nearest" });
   }
 
   function close(): void {
@@ -230,7 +233,9 @@
       if (!flat[next]?.disabled) break;
     }
     markedId = flat[next]!.id;
-    document.getElementById(`${uid}-option-${next}`)?.scrollIntoView({ block: "nearest" });
+    rootOf(paletteEl ?? document.documentElement)
+      .getElementById(`${uid}-option-${next}`)
+      ?.scrollIntoView({ block: "nearest" });
   }
 
   function handleKeydown(event: KeyboardEvent): void {

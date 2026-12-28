@@ -53,6 +53,7 @@
   import { overlayScrollbars } from "../utils/overlay-scrollbars.js";
   import { autoReposition } from "../utils/popover.js";
   import { scrollFade } from "../utils/scroll-fade.js";
+  import { rootOf } from "../utils/shadow-dom.js";
 
   interface Props {
     options: TypeaheadOption[];
@@ -843,7 +844,9 @@
   }
 
   function scrollToMarked(): void {
-    document.getElementById(`${listId}-row-${activeIndex}`)?.scrollIntoView?.({ block: "nearest" });
+    if (activeIndex < 0) return;
+    const root = rootOf(containerEl ?? panelEl ?? document.documentElement);
+    root.getElementById(`${listId}-row-${activeIndex}`)?.scrollIntoView?.({ block: "nearest" });
   }
 
   function moveMark(index: number): void {

@@ -18,6 +18,12 @@
   import { MediaQuery } from "svelte/reactivity";
   import { tick } from "svelte";
   import { innerHeight } from "svelte/reactivity/window";
+  import {
+    addComposedScrollListener,
+    composedContains,
+    deepActiveElement,
+    eventOrigin,
+  } from "../utils/shadow-dom.js";
   import { BREAKPOINTS, MEDIA } from "../breakpoints.js";
   import { trapFocus } from "../utils/focus-trap.js";
   import { backdropCloses } from "../utils/overlay.js";
@@ -230,7 +236,7 @@
   // The edge is disabled in the rail, so focus on it goes to the expand
   // button. Call it as the choice changes, from this tab or another.
   async function rescueFocus(choice: boolean): Promise<void> {
-    const active = document.activeElement;
+    const active = deepActiveElement();
     const next = active?.closest(".kit-app-sidebar__views")
       ? active
           .closest("li:has(> .kit-app-sidebar__section)")
@@ -354,7 +360,7 @@
 
   function keyPressed(event: KeyboardEvent): void {
     if (narrow || event.defaultPrevented || event.repeat) return;
-    if (!shortcutMatches(TOGGLE_SHORTCUT, event, isMac) || isEditable(event.target)) return;
+    if (!shortcutMatches(TOGGLE_SHORTCUT, event, isMac) || isEditable(eventOrigin(event))) return;
     event.preventDefault();
     void toggleCollapsed();
   }
@@ -384,8 +390,13 @@
     drawerOpen = false;
     // A browser that never focused the menu button on click hands focus to
     // the body when the dialog closes; send it back to the button.
-    const active = document.activeElement;
-    if (active === null || active === document.body || drawer?.contains(active)) {
+    const active = deepActiveElement();
+    if (
+      active === null ||
+      active === document.body ||
+      active === document.documentElement ||
+      drawer?.contains(active)
+    ) {
       bar?.querySelector<HTMLButtonElement>(".kit-app-sidebar__menu")?.focus();
     }
   }
@@ -512,14 +523,16 @@
   $effect(() => {
     if (openSection === null) return;
     function scrolled(event: Event): void {
-      const target = event.target;
-      if (target === document) {
+      const target = eventOrigin(event);
+      if (target === document || target === document.documentElement) {
         // A page scroll moves the rail unless it is already stuck at the top.
         if (openItem) place(openItem);
       } else if (
         target instanceof Element &&
         panel &&
-        (target === scroller || target.contains(panel))
+        (target === scroller ||
+          composedContains(target, panel) ||
+          (scroller !== null && composedContains(scroller, target)))
       ) {
         if (openItem && hasKeyboardFocus(openItem)) place(openItem);
         else closeFlyout();
@@ -537,19 +550,23 @@
     function keyPressed(event: KeyboardEvent): void {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       const item = openItem;
-      if (item?.contains(document.activeElement)) {
+      const active = deepActiveElement();
+      if (item && active && composedContains(item, active)) {
         event.preventDefault();
         item.querySelector<HTMLElement>(".kit-app-sidebar__section")?.focus();
       }
       closeFlyout();
     }
-    window.addEventListener("scroll", scrolled, { capture: true, passive: true });
+    const stopScroll = addComposedScrollListener(
+      panel ?? scroller ?? inline ?? bar ?? document.documentElement,
+      scrolled,
+    );
     window.addEventListener("resize", resized);
     document.addEventListener("keydown", keyPressed);
     // Runs when the flyout closes or switches for any reason, and on unmount.
     return () => {
       endGrace();
-      window.removeEventListener("scroll", scrolled, { capture: true });
+      stopScroll();
       window.removeEventListener("resize", resized);
       document.removeEventListener("keydown", keyPressed);
     };

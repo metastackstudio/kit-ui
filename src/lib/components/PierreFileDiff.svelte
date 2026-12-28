@@ -36,6 +36,7 @@
   } from "@pierre/diffs";
   import type { WorkerPoolManager } from "@pierre/diffs/worker";
   import { onMount, untrack, type Snippet } from "svelte";
+  import { deepActiveElement } from "../utils/shadow-dom.js";
   import Button from "./Button.svelte";
   import Spinner from "./Spinner.svelte";
   import { beginCapturePending } from "../utils/capture.js";
@@ -779,7 +780,7 @@
       if (!target.isConnected || host?.contains(target) !== true) return;
       // Firefox sends keys to the page until a field in a new slot has a layout.
       target.getClientRects();
-      const activeEl = document.activeElement;
+      const activeEl = deepActiveElement();
       if (activeEl === target) return;
       if (
         activeEl !== null &&
@@ -800,7 +801,7 @@
     const target = annotationFocusTarget;
     if (!target) return;
     if (!target.isConnected || host?.contains(target) !== true) return;
-    const activeEl = document.activeElement;
+    const activeEl = deepActiveElement();
     if (activeEl === target) return;
     if (activeEl !== null && activeEl !== document.body && activeEl !== document.documentElement) {
       return;
@@ -1129,7 +1130,8 @@
   function restoreKeyboardPlace(): void {
     const root = host?.shadowRoot;
     if (!root || !keyboardPlace) return;
-    if (document.activeElement !== document.body && document.activeElement !== null) return;
+    const active = deepActiveElement();
+    if (active !== document.body && active !== null && active !== document.documentElement) return;
     const { gap, line } = keyboardPlace;
     const buttons = gap
       ? Array.from(
@@ -1785,7 +1787,8 @@
     // one takes its focus, so the others move around the one that has it.
     const order = [...activeKeys].map((key) => lineAnnotationWrappers.get(key)!);
     if (transientAnnotationRow) order.push(transientAnnotationRow.wrapper);
-    const focused = order.findIndex((wrapper) => wrapper.contains(document.activeElement));
+    const active = deepActiveElement();
+    const focused = order.findIndex((wrapper) => wrapper.contains(active));
     const fixed = focused === -1 ? order.length - 1 : focused;
     if (order[fixed]?.isConnected === false) host.append(order[fixed]);
     for (let index = fixed - 1; index >= 0; index -= 1) {

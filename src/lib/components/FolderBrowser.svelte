@@ -10,6 +10,7 @@
   import FolderIcon from "@lucide/svelte/icons/folder";
   import RefreshCw from "@lucide/svelte/icons/refresh-cw";
   import { isComposingKey } from "../utils/ime.js";
+  import { deepActiveElement } from "../utils/shadow-dom.js";
   import Button from "./Button.svelte";
   import Checkbox from "./Checkbox.svelte";
   import IconButton from "./IconButton.svelte";
@@ -98,18 +99,24 @@
   $effect.pre(() => {
     void visible;
     void error;
-    hadFocus = !!root?.contains(document.activeElement);
+    hadFocus = !!root?.contains(deepActiveElement());
   });
   $effect(() => {
     void visible;
     void error;
-    if (hadFocus && document.activeElement === document.body) viewport?.focus();
+    const active = deepActiveElement();
+    if (
+      hadFocus &&
+      (active === null || active === document.body || active === document.documentElement)
+    ) {
+      viewport?.focus();
+    }
   });
 
   // Up disables at the root; move focus off the dead control.
   $effect(() => {
     if (parent) return;
-    const active = document.activeElement;
+    const active = deepActiveElement();
     if (active instanceof HTMLButtonElement && active.disabled && root?.contains(active)) {
       inputEl?.focus();
     }

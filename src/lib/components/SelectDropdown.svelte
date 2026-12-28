@@ -17,6 +17,7 @@
   import { autoReposition, dismissable } from "../utils/popover.js";
   import { overlayScrollbars } from "../utils/overlay-scrollbars.js";
   import { scrollFade } from "../utils/scroll-fade.js";
+  import { rootOf } from "../utils/shadow-dom.js";
 
   interface Props {
     value: string;
@@ -109,7 +110,7 @@
       const moved = values.indexOf(highlightedValue!) !== shownValues.indexOf(highlightedValue!);
       shownValues = values;
       if (!open || !moved) return;
-      document.getElementById(optionID(highlightedIndex))?.scrollIntoView({ block: "nearest" });
+      scrollToOption(highlightedIndex);
     });
   });
 
@@ -150,7 +151,7 @@
       await tick();
       positionList();
       // Long lists scroll internally — bring the selected option into view.
-      document.getElementById(optionID(highlightedIndex))?.scrollIntoView({ block: "nearest" });
+      scrollToOption(highlightedIndex);
     }
   }
 
@@ -171,7 +172,7 @@
         highlightedValue = options[next]!.value;
         // The list scrolls internally when it caps out; keep the
         // highlighted option in view during keyboard navigation.
-        document.getElementById(optionID(next))?.scrollIntoView({ block: "nearest" });
+        scrollToOption(next);
         return;
       }
     }
@@ -179,6 +180,12 @@
 
   function optionID(index: number): string {
     return `${dropdownID}-option-${index}`;
+  }
+
+  function scrollToOption(index: number): void {
+    if (index < 0 || !listEl) return;
+    const root = rootOf(listEl);
+    root.getElementById(optionID(index))?.scrollIntoView({ block: "nearest" });
   }
 
   function onFocusout(event: FocusEvent): void {

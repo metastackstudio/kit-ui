@@ -3,6 +3,7 @@
   import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
   import { tick, untrack } from "svelte";
   import { overlayScrollbars } from "../utils/overlay-scrollbars.js";
+  import { deepActiveElement } from "../utils/shadow-dom.js";
   import { endKeyPress } from "../utils/held-key.js";
   import {
     dayGridKeyTarget,
@@ -161,10 +162,19 @@
   // such as a tap while the user types elsewhere, leaves it where it is.
   let rootEl = $state<HTMLDivElement>();
   async function keepFocus(): Promise<void> {
-    if (!rootEl?.contains(document.activeElement)) return;
+    if (!rootEl?.contains(deepActiveElement())) return;
     await tick();
     // The app may have closed the calendar, or moved focus to its next field.
-    if (!rootEl || (document.activeElement ?? document.body) !== document.body) return;
+    const active = deepActiveElement();
+    if (
+      !rootEl ||
+      (active !== null &&
+        active !== document.body &&
+        active !== document.documentElement &&
+        active.isConnected)
+    ) {
+      return;
+    }
     if (dayView) {
       focus();
       return;
@@ -295,7 +305,7 @@
     void [monthPrefix, clampedSelected?.from, clampedSelected?.to];
     if (track == null) return;
     // A focused day keeps its place, such as day 28 after it ends a range.
-    const active = document.activeElement;
+    const active = deepActiveElement();
     if (active instanceof HTMLElement && track.contains(active)) {
       reveal(active);
       return;
@@ -325,7 +335,7 @@
   const selectedDays = $derived(selected && `${selected.from} ${selected.to}`);
   $effect(() => {
     void selectedDays;
-    if (!untrack(() => gridEl)?.contains(document.activeElement)) focusedDate = null;
+    if (!untrack(() => gridEl)?.contains(deepActiveElement())) focusedDate = null;
   });
 
   const weeks = $derived(Array.from({ length: 6 }, (_, w) => cells.slice(w * 7, w * 7 + 7)));

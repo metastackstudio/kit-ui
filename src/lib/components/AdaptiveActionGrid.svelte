@@ -42,6 +42,7 @@
   import type { Snippet } from "svelte";
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
   import { flushSync, tick, untrack } from "svelte";
+  import { deepActiveElement } from "../utils/shadow-dom.js";
 
   interface Props {
     /** Atomic top-level controls, in visual and keyboard order. */
@@ -186,8 +187,9 @@
   function setMode(next: AdaptiveActionGridMode): void {
     if (next === mode) return;
     const previous = mode;
-    const focusInsideItems = !!itemsEl?.contains(document.activeElement);
-    const focusOnTrigger = triggerEl === document.activeElement;
+    const active = deepActiveElement();
+    const focusInsideItems = !!itemsEl && active !== null && itemsEl.contains(active);
+    const focusOnTrigger = triggerEl !== undefined && triggerEl === active;
 
     if (next === "compact" && focusInsideItems) setOpen(true);
     mode = next;
@@ -314,7 +316,7 @@
   // A bound `open` value can close the disclosure while a child owns focus.
   // Return focus before inert removes the item region from keyboard access.
   $effect(() => {
-    if (mode !== "compact" || open || !itemsEl?.contains(document.activeElement)) return;
+    if (mode !== "compact" || open || !itemsEl?.contains(deepActiveElement())) return;
     triggerEl?.focus();
   });
 </script>

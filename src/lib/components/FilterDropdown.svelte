@@ -15,6 +15,7 @@
   import FunnelIcon from "@lucide/svelte/icons/funnel";
   import { flushSync, onDestroy, tick, untrack } from "svelte";
   import { TABBABLE_SELECTOR } from "../utils/focus-trap.js";
+  import { deepActiveElement } from "../utils/shadow-dom.js";
   import { uniqueKeys } from "../utils/each-keys.js";
   import { autoReposition, dismissable } from "../utils/popover.js";
   import { overlayScrollbars } from "../utils/overlay-scrollbars.js";
@@ -266,7 +267,7 @@
     );
     first?.focus();
     // Focus must land in the flyout, or Escape would close the whole dropdown.
-    if (!submenuRef.contains(document.activeElement)) submenuRef.focus();
+    if (!submenuRef.contains(deepActiveElement())) submenuRef.focus();
   }
 
   function closeSubmenu(): void {
@@ -326,7 +327,7 @@
     if (item.closeOnSelect) {
       // The chosen row goes away with the panel. Focus that onSelect moved
       // somewhere else stays there.
-      const focusInPanel = dropdownRef?.contains(document.activeElement);
+      const focusInPanel = dropdownRef?.contains(deepActiveElement());
       closeDropdown();
       if (focusInPanel) buttonRef?.focus({ preventScroll: true });
       return;

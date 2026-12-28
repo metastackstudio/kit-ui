@@ -2,6 +2,7 @@ import type { Attachment } from "svelte/attachments";
 import { scrollerOf } from "../components/virtual.js";
 import { debounce } from "./debounce.js";
 import { tick } from "svelte";
+import { addComposedScrollListener, composedContains, eventOrigin } from "./shadow-dom.js";
 
 /**
  * Where the reader was in a list that loads more rows as they scroll. The
@@ -128,9 +129,11 @@ export function keepListPosition(list: string, rows: () => number): Attachment<H
     // scroll writes once it pauses.
     const saveScroll = debounce(() => save(), 150);
     const onscroll = (event: Event) => {
+      const target = eventOrigin(event);
       if (
-        event.target === document ||
-        (event.target instanceof Element && event.target.contains(node))
+        target === document ||
+        target === document.documentElement ||
+        (target instanceof Element && composedContains(target, node))
       )
         saveScroll();
     };
@@ -138,11 +141,11 @@ export function keepListPosition(list: string, rows: () => number): Attachment<H
       saveScroll.cancel();
       save();
     };
-    document.addEventListener("scroll", onscroll, { capture: true, passive: true });
+    const stopScroll = addComposedScrollListener(node, onscroll);
     node.addEventListener("click", onclick, { capture: true });
     return () => {
       saveScroll.cancel();
-      document.removeEventListener("scroll", onscroll, { capture: true });
+      stopScroll();
       node.removeEventListener("click", onclick, { capture: true });
     };
   };

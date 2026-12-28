@@ -10,6 +10,7 @@
  */
 
 import { escapeLayer } from "./overlay.js";
+import { addComposedScrollListener, eventPathContains } from "./shadow-dom.js";
 
 export interface DismissableOptions {
   /** Elements that count as "inside"; a pointer-down outside them all dismisses. */
@@ -38,8 +39,7 @@ export function dismissable({ owners, dismiss, escapeFocus }: DismissableOptions
   );
 
   function handleMousedown(event: MouseEvent): void {
-    const target = event.target as Node;
-    if (owners().some((el) => el?.contains(target))) return;
+    if (owners().some((el) => el && eventPathContains(event, el))) return;
     dismiss();
   }
 
@@ -74,16 +74,17 @@ export function autoReposition(
   }
 
   const observer = new ResizeObserver(schedule);
-  for (const element of observedElements()) {
-    if (element) observer.observe(element);
+  const elements = observedElements().filter((element): element is Element => element != null);
+  for (const element of elements) {
+    observer.observe(element);
   }
 
   window.addEventListener("resize", schedule);
-  window.addEventListener("scroll", schedule, true);
+  const stopScroll = elements.map((element) => addComposedScrollListener(element, schedule));
   return () => {
     if (frame) cancelAnimationFrame(frame);
     observer.disconnect();
     window.removeEventListener("resize", schedule);
-    window.removeEventListener("scroll", schedule, true);
+    for (const stop of stopScroll) stop();
   };
 }

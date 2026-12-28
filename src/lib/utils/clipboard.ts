@@ -1,3 +1,5 @@
+import { deepActiveElement } from "./shadow-dom.js";
+
 export async function copyToClipboard(text: string): Promise<boolean> {
   // Try the modern Clipboard API first (requires secure context).
   if (navigator.clipboard?.writeText) {
@@ -10,7 +12,8 @@ export async function copyToClipboard(text: string): Promise<boolean> {
   }
 
   // Legacy fallback for non-secure contexts (HTTP over LAN, SSH tunnels).
-  const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const active = deepActiveElement();
+  const focused = active instanceof HTMLElement ? active : null;
   const textarea = document.createElement("textarea");
   try {
     textarea.value = text;

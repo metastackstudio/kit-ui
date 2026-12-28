@@ -15,6 +15,7 @@
  */
 
 import type { ImageDiffLabels, ImageDiffMode, ImageDiffSide } from "../components/image-diff.js";
+import { rootOf } from "./shadow-dom.js";
 
 export type MediaViewerItem =
   | {
@@ -152,7 +153,8 @@ export function unregisterMediaViewerItem(element: Element): void {
  * opened from `origin`. `origin` itself is always included. */
 export function collectMediaViewerGallery(origin: Element): Element[] {
   const layer = origin.closest(MODAL_LAYER_SELECTOR);
-  return Array.from(origin.ownerDocument.querySelectorAll(`[${ITEM_ATTRIBUTE}]`)).filter(
+  const root = rootOf(origin);
+  return Array.from(root.querySelectorAll(`[${ITEM_ATTRIBUTE}]`)).filter(
     (element) =>
       registeredItems.has(element) &&
       (element === origin ||

@@ -4,6 +4,8 @@
  * popovers. Positioning/chrome stay with the components.
  */
 
+import { composedContains, elementFromPointDeep, eventOrigin, rootOf } from "./shadow-dom.js";
+
 /**
  * Close on a press that starts and ends on the backdrop element itself
  * (not a child). An attachment: `{@attach backdropCloses(close)}`.
@@ -27,7 +29,7 @@ export function backdropCloses(close: () => void): (backdrop: HTMLElement) => ()
     const onPointerUp = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return;
       pointerId = null;
-      released = releaseTarget(event) === backdrop;
+      released = releaseTarget(event, backdrop) === backdrop;
     };
     const onPointerCancel = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return;
@@ -58,12 +60,14 @@ export function backdropCloses(close: () => void): (backdrop: HTMLElement) => ()
  * API is missing, or a test stub returns null for every point. A browser
  * returns null only outside the viewport, so a null inside it means no
  * layout, and the event target is the best answer. */
-function releaseTarget(event: PointerEvent): EventTarget | null {
-  if (typeof document.elementFromPoint !== "function") return event.target;
+function releaseTarget(event: PointerEvent, backdrop: HTMLElement): EventTarget | null {
+  if (typeof document.elementFromPoint !== "function") return eventOrigin(event);
   const { clientX: x, clientY: y } = event;
-  const hit = document.elementFromPoint(x, y);
+  // Hit-test in the backdrop's tree so a shadow-root backdrop resolves to
+  // itself rather than to its shadow host.
+  const hit = elementFromPointDeep(x, y, rootOf(backdrop));
   const inViewport = x >= 0 && y >= 0 && x < window.innerWidth && y < window.innerHeight;
-  return hit === null && inViewport ? event.target : hit;
+  return hit === null && inViewport ? eventOrigin(event) : hit;
 }
 
 // Every open layer, oldest first: overlays (Modal, DetailDrawer) and
@@ -118,7 +122,7 @@ export function escapeLayer(onEscape: () => void, element: Element | null = null
   const layer = { onEscape, element };
   if (layers.length === 0) document.addEventListener("keydown", handleEscape);
   const inside = element
-    ? layers.findIndex((other) => other.element && element.contains(other.element))
+    ? layers.findIndex((other) => other.element && composedContains(element, other.element))
     : -1;
   if (inside === -1) layers.push(layer);
   else layers.splice(inside, 0, layer);
