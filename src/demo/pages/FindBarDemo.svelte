@@ -135,7 +135,7 @@
 
 <DemoSection
   title="Floating (IDE style)"
-  description="variant=&quot;floating&quot; insets a shadowed card at the top-right of the searched region (the container needs position: relative) — the editor find-widget pattern. The card overlays content without shifting it; this demo reserves top padding only so the first lines stay readable, which real integrations don't need. This is the variant that carries the popover shadow chrome."
+  description="variant=&quot;floating&quot; insets a shadowed card at the top-right of the searched region (the container needs position: relative) — the editor find-widget pattern. The card overlays content without shifting it, so the first lines run behind it; reserve top padding in the container only if covering them is unacceptable."
   code={`<div class="content-card" style="position: relative">
   <FindBar variant="floating" bind:query … />
   <!-- searched content -->
@@ -144,7 +144,7 @@
   <div class="find-demo__controls">
     <Checkbox bind:checked={complete} label="Results complete" />
   </div>
-  <div class="find-demo find-demo--positioned" class:find-demo--bar-open={floating.visible}>
+  <div class="find-demo find-demo--positioned">
     {#if floating.visible}
       <FindBar
         variant="floating"
@@ -200,12 +200,6 @@
 
   .find-demo--positioned {
     position: relative;
-  }
-
-  .find-demo--positioned.find-demo--bar-open {
-    /* Demo-only: keeps the sample lines readable under the overlay.
-     * Real integrations let the card cover content (see find-bar.md). */
-    padding-top: 44px;
   }
 
   .find-demo__reopen {

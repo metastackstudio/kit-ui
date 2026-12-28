@@ -103,7 +103,7 @@
 
   <div class="example">
     <span class="example__label">Floating card over content</span>
-    <div class="pane pane--floating" class:pane--bar-open={floating.visible}>
+    <div class="pane pane--floating">
       {#if floating.visible}
         <FindBar
           variant="floating"
@@ -168,10 +168,6 @@
     border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
     background: var(--bg-surface);
-  }
-
-  .pane--floating.pane--bar-open {
-    padding-top: 52px;
   }
 
   .reopen {
