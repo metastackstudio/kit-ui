@@ -89,6 +89,44 @@ since only Chromium grants automation clipboard access.
 
 The AppSidebar spec also covers row-height defaults, overrides, and touch minimums.
 
+## SSR smoke test
+
+`tests/unit/ssr-smoke.test.ts` compiles every `src/lib/components/*.svelte`
+file (and `*.svelte.ts` rune modules) with Svelte's server compiler and renders
+it through `render()` from `svelte/server`, using the per-component props and
+snippets in `tests/unit/ssr-fixtures.ts`. Each test names its component and
+reports the failing access with its source line. The coverage test fails when a
+new component is added without a fixture. `Menu*` and `Table`/`TableHeaderCell`
+are rendered through small context-providing wrapper fixtures.
+
+Components that are safe to render on the server but intentionally stay
+client-only for docs previews (`ssr: false`), with reasons:
+
+- **Markdown** — `renderMarkdown` throws without a DOM because DOMPurify needs
+  one; the component renders content asynchronously in an effect, so the server
+  output is an empty `.kit-markdown` shell.
+- **MarkdownDiff** — builds its diff with `document`/`template` and DOM
+  diffing; `renderMarkdownDiff` and `buildMarkdownRichPreview` throw without a
+  DOM.
+- **PierreFileDiff** — `@pierre/diffs` renders into the host after mount via
+  effects, observers, and worker highlighting; the server output is only the
+  loading shell.
+- **DiffViewer** / **PierreDiffViewer** — surrounding toolbar/sidebar chrome
+  renders, but the diff body depends on the client-only Pierre/Markdown
+  renderers and heavy `@pierre/diffs` peer.
+- **VideoPlayer** — statically imports `@videojs/html/*` custom-element
+  definitions; server HTML contains unupgraded custom elements and playback is
+  browser-only.
+- **Mermaid diagrams** (`utils/markdown-mermaid`) — browser-only mermaid and
+  DOMPurify pipeline; no Svelte component.
+
+No init or `$derived` guards were needed beyond the existing `typeof window`
+guards in `Button`/`IconButton` and the DOM guards in `theme.svelte.ts`,
+`focus-trap.ts`, and the markdown helpers: all 96 components render with
+representative props on the server. `VideoPlayer` and the barrel `src/lib/index.ts`
+still pull heavy browser-only peers when imported; preview scenarios should
+deep-import component modules rather than the barrel.
+
 Conventions: specs drive the gallery pages (`/#page-id`) through
 `helpers.ts` (`gotoPage`, `setSlider`, `setTheme`, `useTheme`, `contrastOf`, `resolvedStyle`) —
 when a component's demo changes its hooks (labels, classes), the spec is
