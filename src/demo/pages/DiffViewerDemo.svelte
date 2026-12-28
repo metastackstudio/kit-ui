@@ -119,6 +119,7 @@ export function queueStatus(n: number): string {
   <div class="demo-frame" data-testid="diff-viewer-demo">
     <PierreDiffViewer
       files={demoFiles}
+      sidebarWidth={200}
       bind:selectedPath
       showCustomPane={showOverview}
       onSelectFile={() => (showOverview = false)}

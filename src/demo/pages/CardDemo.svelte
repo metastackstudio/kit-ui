@@ -48,7 +48,7 @@
   {#snippet footer()}Observed 2 minutes ago{/snippet}
 </MetricCard>`}
 >
-  <div class="grid">
+  <div class="metric-grid">
     <MetricCard label="Build health" value="98% successful" meta="24 hours">
       One check failed in the last 24 hours.
       {#snippet footer()}Observed 2 minutes ago{/snippet}
@@ -56,6 +56,10 @@
     <MetricCard label="Published version" value="v2.8.0" meta="3 days ago" tone="success">
       Available from every required channel.
       {#snippet footer()}Registry data is current{/snippet}
+    </MetricCard>
+    <MetricCard label="Open reviews" value="12 pending" meta="4 repos" tone="info">
+      3 reviews are waiting on your approval.
+      {#snippet footer()}Updated 5 minutes ago{/snippet}
     </MetricCard>
   </div>
 </DemoSection>
@@ -182,6 +186,14 @@
   /* Cards keep their own height so each table ends at its card's bottom edge. */
   .grid--top {
     align-items: start;
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: var(--space-5);
+    align-items: stretch;
+    width: 100%;
   }
 
   .table-note {

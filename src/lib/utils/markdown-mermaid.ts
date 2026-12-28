@@ -242,6 +242,10 @@ function assertSupportedMermaidVersion(mermaid: MarkdownMermaidAPI): void {
   }
 }
 
+function isInsideShadowRoot(node: Node): boolean {
+  return typeof ShadowRoot !== "undefined" && node.getRootNode() instanceof ShadowRoot;
+}
+
 export function renderMarkdownMermaidDiagrams(
   root: ParentNode,
   options: MarkdownMermaidOptions = {},
@@ -281,12 +285,46 @@ async function renderDiagrams(root: ParentNode, options: MarkdownMermaidOptions)
     throw error;
   }
 
+  // Mermaid finds each diagram through document.body (`selectSvgElement`),
+  // which cannot see into a shadow root. Render those diagrams in an
+  // offscreen light-DOM scratch node and copy the resulting SVG back.
+  const renderNodes: HTMLElement[] = [];
+  const staged = new Map<HTMLElement, HTMLElement>();
+  let scratchRoot: HTMLDivElement | null = null;
+  for (const node of nodes) {
+    if (!isInsideShadowRoot(node)) {
+      renderNodes.push(node);
+      continue;
+    }
+    if (!scratchRoot) {
+      scratchRoot = document.createElement("div");
+      scratchRoot.setAttribute("aria-hidden", "true");
+      scratchRoot.dataset["kitMermaidScratch"] = "";
+      scratchRoot.style.cssText = "position: fixed; left: -100000px; top: 0; pointer-events: none;";
+      document.body.append(scratchRoot);
+    }
+    const scratch = document.createElement("pre");
+    scratch.className = "mermaid";
+    scratch.style.width = `${Math.max(1, Math.round(node.getBoundingClientRect().width))}px`;
+    scratch.style.fontFamily = node.style.fontFamily;
+    scratch.style.fontSize = node.style.fontSize;
+    scratch.textContent = node.textContent ?? "";
+    scratchRoot.append(scratch);
+    staged.set(node, scratch);
+    renderNodes.push(scratch);
+  }
+
   try {
-    await mermaid.run({ nodes, suppressErrors: true });
+    await mermaid.run({ nodes: renderNodes, suppressErrors: true });
   } catch (error: unknown) {
+    scratchRoot?.remove();
     restoreMermaidSourcesAndClearRenderState(nodes);
     throw error;
   }
+  for (const [node, scratch] of staged) {
+    node.innerHTML = scratch.innerHTML;
+  }
+  scratchRoot?.remove();
 
   let renderedCount = 0;
   for (const node of nodes) {

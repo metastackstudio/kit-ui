@@ -6,5 +6,16 @@
   let query = $state("");
 </script>
 
-<TextInput bind:value={name} placeholder="Display name" />
-<SearchInput bind:value={query} keys={["⌘", "K"]} block />
+<div class="stack">
+  <TextInput bind:value={name} placeholder="Display name" ariaLabel="Display name" />
+  <SearchInput bind:value={query} keys={["⌘", "K"]} block />
+</div>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: min(100%, 420px);
+  }
+</style>

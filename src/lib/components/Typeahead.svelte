@@ -1137,6 +1137,7 @@
                 class:highlighted={activeIndex === 0}
                 class:selected={nothingChosen}
                 id={`${listId}-row-0`}
+                tabindex="-1"
                 role={grouped ? "treeitem" : "option"}
                 aria-selected={nothingChosen}
                 aria-level={grouped ? 1 : undefined}
@@ -1160,6 +1161,7 @@
                 class:highlighted={i + clearOffset === activeIndex}
                 class:selected={!row.group && isChosen(row.option.name)}
                 id={`${listId}-row-${i + clearOffset}`}
+                tabindex="-1"
                 role={grouped ? "treeitem" : "option"}
                 aria-selected={row.group ? undefined : isChosen(row.option.name)}
                 aria-expanded={row.group ? row.expanded : undefined}

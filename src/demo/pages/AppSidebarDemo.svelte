@@ -53,7 +53,7 @@
   }
 
   .frame__window {
-    height: 480px;
+    height: 320px;
     border: var(--border-width) solid var(--border-default);
     border-radius: var(--radius-md);
     background: var(--bg-primary);

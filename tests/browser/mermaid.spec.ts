@@ -27,6 +27,38 @@ test("renders mermaid fences into pan/zoom viewers", async ({ page }) => {
   await expect(viewer.locator(".kit-mermaid-viewer__button svg.lucide")).toHaveCount(3);
 });
 
+test("renders mermaid fences inside a shadow root", async ({ page }) => {
+  await gotoPage(page, "mermaid");
+  const result = await page.evaluate(async () => {
+    const { initMarkdownMermaidRendering } = await import("/src/lib/utils/markdown-mermaid.ts");
+    const host = document.createElement("div");
+    document.body.append(host);
+    const shadow = host.attachShadow({ mode: "open" });
+    const markdown = document.createElement("div");
+    markdown.innerHTML = '<pre class="mermaid">graph LR\n  A[Shadow] --> B[Root]</pre>';
+    shadow.append(markdown);
+    const controller = initMarkdownMermaidRendering(markdown);
+    try {
+      const pre = markdown.querySelector<HTMLElement>("pre.mermaid")!;
+      const started = performance.now();
+      while (pre.dataset["mermaidRendered"] !== "true") {
+        if (pre.dataset["mermaidRendered"] === "failed") throw new Error("render failed");
+        if (performance.now() - started > 15_000) throw new Error("timed out");
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      return {
+        nodes: pre.querySelectorAll(".node").length,
+        viewBox: pre.querySelector("svg")?.getAttribute("viewBox") ?? null,
+      };
+    } finally {
+      controller.disconnect();
+      host.remove();
+    }
+  });
+  expect(result.nodes).toBeGreaterThan(0);
+  expect(result.viewBox).toBeTruthy();
+});
+
 test("wheel zoom stays vector-backed; drag pans and Reset restores identity", async ({ page }) => {
   const viewport = firstViewer(page).locator(".kit-mermaid-viewer__viewport");
   const pan = firstViewer(page).locator(".kit-mermaid-viewer__pan");

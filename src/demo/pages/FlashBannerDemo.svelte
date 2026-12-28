@@ -4,8 +4,9 @@
   let archived = $state(0);
   import DemoSection from "../DemoSection.svelte";
 
-  const tones: FlashTone[] = ["info", "success", "warning", "danger"];
+  const tones: FlashTone[] = ["neutral", "info", "success", "warning", "danger"];
   const toneMessages: Record<string, string> = {
+    neutral: "Changes saved",
     info: "Rebase started in the background",
     success: "Merge complete",
     warning: "2 sessions need your attention",
@@ -55,7 +56,11 @@ showFlash("2 sessions need your attention", 6000);`}
 showFlash("Deploy failed — rolling back", { tone: "danger", durationMs: 8000 });`}
 >
   {#each tones as tone (tone)}
-    <Button label={tone} onclick={() => showFlash(toneMessages[tone] ?? tone, { tone })} />
+    <Button
+      label={tone}
+      onclick={() =>
+        showFlash(toneMessages[tone] ?? tone, tone === "neutral" ? undefined : { tone })}
+    />
   {/each}
 </DemoSection>
 

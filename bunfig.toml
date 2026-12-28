@@ -1,7 +1,8 @@
-# Scope `bun test` discovery to the unit tests; tests/browser/*.spec.ts are
-# Playwright specs (run via `bun run test:browser`) and crash under bun's runner.
+# Scope `bun test` discovery to the unit tests; tests/browser/*.spec.ts and
+# tests/docs/*.spec.ts are Playwright specs (run via `bun run test:browser`
+# and `bun run test:docs`) and crash under bun's runner.
 [test]
-pathIgnorePatterns = ["tests/browser/**"]
+pathIgnorePatterns = ["tests/browser/**", "tests/docs/**"]
 
 [install]
 # Bun installs only versions published at least 7 days ago (604800 seconds),

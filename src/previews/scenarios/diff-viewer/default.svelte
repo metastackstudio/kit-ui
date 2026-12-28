@@ -14,4 +14,9 @@
   const files = [{ path: "src/app.ts", status: "modified", patch, additions: 2, deletions: 1 }];
 </script>
 
-<PierreDiffViewer {files} pierreProps={() => ({ workerPool: null })} showViewedControls />
+<PierreDiffViewer
+  {files}
+  sidebarWidth={200}
+  pierreProps={() => ({ workerPool: null })}
+  showViewedControls
+/>

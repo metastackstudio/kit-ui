@@ -44,23 +44,29 @@
     {#snippet narrowBar()}<span>Reports</span>{/snippet}
     {#snippet footer({ rail })}<ThemeToggle size={rail ? "md" : "sm"} />{/snippet}
   </AppSidebar>
-  <main>…</main>
+  <main>
+    <h3>Reports</h3>
+    <p>Choose a view from the navigation.</p>
+  </main>
 </div>
 
 <style>
   .app {
     display: flex;
-    min-height: 100vh;
+    flex-direction: column;
+    height: 360px;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
   }
 
   .app > main {
     flex: 1;
     min-width: 0;
-  }
-
-  @media (max-width: 900px) {
-    .app {
-      flex-direction: column;
-    }
+    min-height: 0;
+    padding: var(--space-7);
+    overflow: auto;
   }
 </style>

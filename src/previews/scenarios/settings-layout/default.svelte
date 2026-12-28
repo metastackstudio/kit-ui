@@ -21,7 +21,7 @@
   }
 </script>
 
-<div style="height: 320px;">
+<div class="host">
   <SettingsLayout categories={visibleCategories} bind:active>
     {#snippet sidebarHeader()}
       <SearchInput bind:value={query} size="sm" block placeholder="Search settings…" />
@@ -45,3 +45,22 @@
     {/snippet}
   </SettingsLayout>
 </div>
+
+<style>
+  .host {
+    display: flex;
+    flex-direction: column;
+    height: 360px;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-md);
+  }
+
+  .empty {
+    margin: 0;
+    padding: 0 var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+  }
+</style>

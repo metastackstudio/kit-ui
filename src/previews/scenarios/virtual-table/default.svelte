@@ -19,7 +19,7 @@
   );
 </script>
 
-<div style="height: 240px;">
+<div class="host">
   <VirtualTable items={sorter.sort(reviews)} rowKey={(r) => r.id} aria-label="Reviews">
     {#snippet header()}
       <TableHeaderCell label="Project" sort={sorter} column="project" />
@@ -33,3 +33,16 @@
     {/snippet}
   </VirtualTable>
 </div>
+
+<style>
+  .host {
+    display: flex;
+    flex-direction: column;
+    height: 260px;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+  }
+</style>

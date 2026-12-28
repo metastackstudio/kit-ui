@@ -25,6 +25,14 @@
   {#if basicOpen}
     <DetailDrawer title="acme/widgets#128" onclose={() => (basicOpen = false)}>
       <div class="drawer-demo-body">
+        <div class="drawer-skeleton" aria-hidden="true">
+          <span class="sk sk--thumb"></span>
+          <div class="sk-lines">
+            <span class="sk sk--title"></span>
+            <span class="sk sk--line"></span>
+            <span class="sk sk--line sk--short"></span>
+          </div>
+        </div>
         <h4>Fix flaky range picker test</h4>
         <p>
           The calendar stepper test assumed the local week starts on Sunday. Pin the anchor date
@@ -59,6 +67,14 @@
         <span class="drawer-demo-meta">updated 4m ago</span>
       {/snippet}
       <div class="drawer-demo-body">
+        <div class="drawer-skeleton" aria-hidden="true">
+          <span class="sk sk--thumb"></span>
+          <div class="sk-lines">
+            <span class="sk sk--title"></span>
+            <span class="sk sk--line"></span>
+            <span class="sk sk--line sk--short"></span>
+          </div>
+        </div>
         <p>
           This drawer has no default close button — the header snippet owns the whole row — but
           Escape and the overlay click still dismiss it.
@@ -136,6 +152,51 @@
     margin: 0;
     color: var(--text-primary);
     font-size: var(--font-size-lg);
+  }
+
+  .drawer-skeleton {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--border-muted);
+    border-radius: var(--radius-md);
+    background: var(--bg-inset);
+  }
+
+  .sk {
+    display: block;
+    height: 8px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  }
+
+  .sk--thumb {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+  }
+
+  .sk-lines {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .sk--title {
+    width: 48%;
+    height: 10px;
+  }
+
+  .sk--line {
+    width: 100%;
+  }
+
+  .sk--short {
+    width: 68%;
   }
 
   .drawer-demo-body p {

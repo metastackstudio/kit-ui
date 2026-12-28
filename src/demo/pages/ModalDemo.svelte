@@ -9,6 +9,10 @@
   let toneOpen = $state<ModalTone | null>(null);
   let tallOpen = $state(false);
   let statusOpen = $state(false);
+  let sizeOpen = $state<{ label: string; width: string } | null>(null);
+  let footerSlotOpen = $state(false);
+  let noCloseOpen = $state(false);
+  let headerlessOpen = $state(false);
 
   const allRows = ["alpha", "beta", "gamma", "delta", "epsilon"];
   let rows = $state([...allRows]);
@@ -107,6 +111,62 @@
           />
         </div>
       {/snippet}
+    </Modal>
+  {/if}
+</DemoSection>
+
+<DemoSection
+  title="Widths and optional slots"
+  description="width sets the panel width while maxWidth clamps it on small screens. Optional slots add a footer, hide the close button, or omit the header entirely."
+  code={`<Modal title="Small" width="360px" onclose={close}>…</Modal>
+<Modal title="Large" width="720px" maxWidth="calc(100vw - 32px)" onclose={close}>…</Modal>
+<Modal title="With footer" onclose={close}>
+  …
+  {#snippet footer()}<Button label="Save" />{/snippet}
+</Modal>`}
+>
+  <Button
+    label="Small (360px)"
+    onclick={() => (sizeOpen = { label: "Small dialog", width: "360px" })}
+  />
+  <Button
+    label="Medium (480px)"
+    onclick={() => (sizeOpen = { label: "Medium dialog", width: "480px" })}
+  />
+  <Button
+    label="Large (720px)"
+    onclick={() => (sizeOpen = { label: "Large dialog", width: "720px" })}
+  />
+  <Button label="With footer" onclick={() => (footerSlotOpen = true)} />
+  <Button label="No close button" onclick={() => (noCloseOpen = true)} />
+  <Button label="Headerless" onclick={() => (headerlessOpen = true)} />
+  {#if sizeOpen}
+    <Modal
+      title={sizeOpen.label}
+      width={sizeOpen.width}
+      maxWidth="calc(100vw - 32px)"
+      onclose={() => (sizeOpen = null)}
+    >
+      <p>Modal width is set with the width prop and clamped by maxWidth on narrow screens.</p>
+    </Modal>
+  {/if}
+  {#if footerSlotOpen}
+    <Modal title="Rename workspace" onclose={() => (footerSlotOpen = false)}>
+      <p>The footer snippet pins follow-up actions below the scrollable body.</p>
+      {#snippet footer()}
+        <Button label="Cancel" onclick={() => (footerSlotOpen = false)} />
+        <Button label="Save" surface="solid" tone="info" onclick={() => (footerSlotOpen = false)} />
+      {/snippet}
+    </Modal>
+  {/if}
+  {#if noCloseOpen}
+    <Modal title="No close button" closable={false} onclose={() => (noCloseOpen = false)}>
+      <p>Escape and the backdrop still dismiss the dialog.</p>
+    </Modal>
+  {/if}
+  {#if headerlessOpen}
+    <Modal ariaLabel="Headerless dialog" closable={false} onclose={() => (headerlessOpen = false)}>
+      <p>Omit the title and close button for a lightweight confirmation surface.</p>
     </Modal>
   {/if}
 </DemoSection>

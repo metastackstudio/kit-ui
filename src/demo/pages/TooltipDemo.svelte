@@ -56,6 +56,28 @@
 </DemoSection>
 
 <DemoSection
+  title="Directions"
+  description="Each alignment anchors the bubble to a different edge of its trigger; side=&quot;right&quot; places it beside the trigger for narrow columns."
+  code={`<Tooltip text="…" align="start"><Button label="align=start" /></Tooltip>
+<Tooltip text="…" align="center"><Button label="align=center" /></Tooltip>
+<Tooltip text="…" align="end"><Button label="align=end" /></Tooltip>
+<Tooltip text="…" side="right"><Button label="side=right" /></Tooltip>`}
+>
+  <Tooltip text="Aligned to the trigger's left edge" align="start" openDelayMs={0}>
+    <Button size="sm" label="align=start" />
+  </Tooltip>
+  <Tooltip text="Centered under the trigger" align="center" openDelayMs={0}>
+    <Button size="sm" label="align=center" />
+  </Tooltip>
+  <Tooltip text="Aligned to the trigger's right edge" align="end" openDelayMs={0}>
+    <Button size="sm" label="align=end" />
+  </Tooltip>
+  <Tooltip text="Beside the trigger, on the right" side="right" openDelayMs={0}>
+    <Button size="sm" label="side=right" />
+  </Tooltip>
+</DemoSection>
+
+<DemoSection
   title="Rich content — the PR diff-stats case"
   description="The content snippet takes arbitrary markup. This recreates Forge's diff-summary popover: a stats chip whose tooltip breaks the counts down by file kind."
   code={`<Tooltip>
