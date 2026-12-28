@@ -11,6 +11,7 @@ export default {
       description: "Live preview for PierreFileDiff (@kenn-io/kit-ui/pierre-diff).",
       interactive: true,
       ssr: false,
+      flush: true,
       placeholderHeight: "260px",
     },
   },
