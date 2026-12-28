@@ -44,10 +44,11 @@ Bun.serve({
     }
     if (!(await file.exists())) return new Response("Not found", { status: 404 });
     const ext = path.extname(file.name ?? filePath);
-    const headers = {
+    const headers: Record<string, string> = {
       "content-type": MIME[ext] ?? file.type ?? "application/octet-stream",
       "cache-control": "no-store",
     };
+    if (ext === ".md" || ext === ".txt") headers["content-disposition"] = "inline";
     return request.method === "HEAD"
       ? new Response(null, { headers })
       : new Response(file, { headers });

@@ -107,6 +107,7 @@ test("document header offers Markdown twins, llms.txt, and source links", async 
   const markdown = await request.get("/docs/components/button.md");
   expect(markdown.ok()).toBe(true);
   expect(markdown.headers()["content-type"]).toContain("text/markdown");
+  expect(markdown.headers()["content-disposition"]).toBe("inline");
   expect(await markdown.text()).toContain("```kit-demo\nbutton/variants\n```");
   const llms = await request.get("/llms.txt");
   expect(llms.ok()).toBe(true);
@@ -128,6 +129,10 @@ test("document header offers Markdown twins, llms.txt, and source links", async 
   await expect(copyMarkdown).toHaveText("Copied");
   await expect(copyMarkdown).toBeEnabled();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("# Button");
+
+  await viewMarkdown.click();
+  await expect(page).toHaveURL(/\/docs\/components\/button\.md$/);
+  await expect(page.locator("body")).toContainText("# Button");
 
   await page.goto("/docs/components/", { waitUntil: "domcontentloaded" });
   const indexHeader = page.locator(".md-content .kit-page-actions");

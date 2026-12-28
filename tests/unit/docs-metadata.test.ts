@@ -99,6 +99,20 @@ describe("docs metadata", () => {
     }
   });
 
+  test("Vercel serves Markdown twins and llms.txt inline", () => {
+    const config = JSON.parse(readFileSync(path.join(ROOT, "vercel.json"), "utf8")) as {
+      headers?: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    };
+    const findHeader = (source: string, key: string) =>
+      config.headers
+        ?.find((rule) => rule.source === source)
+        ?.headers.find((header) => header.key.toLowerCase() === key.toLowerCase())?.value;
+    expect(findHeader("/(.*)\\.md", "Content-Type")).toBe("text/markdown; charset=utf-8");
+    expect(findHeader("/(.*)\\.md", "Content-Disposition")).toBe("inline");
+    expect(findHeader("/llms\\.txt", "Content-Type")).toBe("text/plain; charset=utf-8");
+    expect(findHeader("/llms\\.txt", "Content-Disposition")).toBe("inline");
+  });
+
   test("every nav source has a published twin and llms entry in the built config", () => {
     const sources = navMarkdownSources(CONFIG);
     const text = generateLlmsTxt(CONFIG, path.join(ROOT, "docs"));
