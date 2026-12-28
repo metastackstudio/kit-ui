@@ -18,6 +18,9 @@
     <div class="workspace-bar">
       <strong>Pull request #42</strong>
       <span class="workspace-meta">acme/widgets · review</span>
+      {#if !open}
+        <Button class="workspace-open" size="sm" label="Open dock" onclick={() => (open = true)} />
+      {/if}
     </div>
     <div class="workspace-grid" aria-hidden="true">
       {#each Array.from({ length: 3 }) as _, index (index)}
@@ -92,6 +95,10 @@
     align-items: baseline;
     gap: var(--space-4);
     margin-bottom: var(--space-5);
+  }
+
+  .workspace-bar :global(.workspace-open) {
+    margin-left: auto;
   }
 
   .workspace-meta {

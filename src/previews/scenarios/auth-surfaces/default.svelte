@@ -11,7 +11,23 @@
   });
 </script>
 
-<PageFrame title="Continue to Kenn">
-  <Notice tone="info" message="Use your work account." />
-  <FormField field={email} type="email" oninput={(value) => (email = { ...email, value })} />
-</PageFrame>
+<div class="auth-preview">
+  <PageFrame title="Continue to Kenn">
+    <div class="auth-preview__stack">
+      <Notice tone="info" message="Use your work account." />
+      <FormField field={email} type="email" oninput={(value) => (email = { ...email, value })} />
+    </div>
+  </PageFrame>
+</div>
+
+<style>
+  .auth-preview {
+    --kit-page-frame-min-height: 0;
+  }
+
+  .auth-preview__stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+</style>
