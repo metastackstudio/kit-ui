@@ -1,3 +1,14 @@
+---
+preview:
+  title: ThemeToggle
+  description: "Ready-made control over the theme store: call initTheme() once at startup and drop a ThemeToggle anywhere. Two variants:"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for ThemeToggle.
+      interactive: true
+---
+
 # ThemeToggle
 
 Ready-made control over the [theme store](../theming.md#theme-store): call

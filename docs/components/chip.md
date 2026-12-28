@@ -1,3 +1,14 @@
+---
+preview:
+  title: Chip
+  description: "Small status/label badge. Renders a <span>, or a <button> when interactive. Extracted from Forge."
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for Chip.
+      interactive: false
+---
+
 # Chip
 
 Small status/label badge. Renders a `<span>`, or a `<button>` when

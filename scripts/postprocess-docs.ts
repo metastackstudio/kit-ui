@@ -3,26 +3,13 @@
 // Shadow DOM; `ssr: false` scenarios emit an empty host with reserved height
 // and mount on the client. Fails on unknown names and SSR errors.
 import { Glob } from "bun";
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { PreviewComponentMeta, PreviewScenarioMeta } from "../src/previews/types";
+import { loadPreviewCatalog, stripFrontMatter, type ScenarioEntry } from "./preview-metadata";
 
-export interface ScenarioEntry {
-  id: string;
-  slug: string;
-  name: string;
-  component: PreviewComponentMeta;
-  scenario: PreviewScenarioMeta;
-}
+export { loadPreviewCatalog, stripFrontMatter };
+export type { ScenarioEntry };
 
 export interface PreviewRenderResult {
   body: string;
@@ -38,7 +25,6 @@ export interface PreviewProcessOptions {
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const CONFIG_PATH = path.join(ROOT, "zensical.toml");
 const DOCS_DIR = path.join(ROOT, "docs");
-const SCENARIOS_DIR = path.join(ROOT, "src/previews/scenarios");
 const SCENARIO_ID = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/;
 const DEFAULT_BASE = "/docs/assets/previews/";
 
@@ -61,53 +47,6 @@ function decodeHtml(value: string): string {
 
 function stripTags(html: string): string {
   return decodeHtml(html.replace(/<[^>]*>/g, ""));
-}
-
-export async function loadPreviewCatalog(
-  scenariosDir = SCENARIOS_DIR,
-): Promise<Map<string, ScenarioEntry>> {
-  const catalog = new Map<string, ScenarioEntry>();
-  const dirs = readdirSync(scenariosDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort();
-  for (const slug of dirs) {
-    const dir = path.join(scenariosDir, slug);
-    const metaFile = path.join(dir, "meta.ts");
-    try {
-      statSync(metaFile);
-    } catch {
-      throw new Error(`preview scenario directory "${slug}" is missing meta.ts`);
-    }
-    const module = (await import(pathToFileURL(metaFile).href)) as {
-      default?: PreviewComponentMeta;
-    };
-    const meta = module.default;
-    if (!meta || typeof meta.title !== "string" || typeof meta.scenarios !== "object") {
-      throw new Error(`preview scenario directory "${slug}" has an invalid meta.ts default export`);
-    }
-    if (meta.docs !== undefined && typeof meta.docs !== "string") {
-      throw new Error(`preview scenario directory "${slug}" meta.docs must be a string`);
-    }
-    for (const [name, scenario] of Object.entries(meta.scenarios)) {
-      const id = `${slug}/${name}`;
-      if (!SCENARIO_ID.test(id)) throw new Error(`invalid preview scenario name: ${id}`);
-      if (!scenario || typeof scenario.title !== "string") {
-        throw new Error(`preview scenario "${id}" is missing a title`);
-      }
-      if (scenario.interactive !== undefined && typeof scenario.interactive !== "boolean") {
-        throw new Error(`preview scenario "${id}" interactive must be a boolean`);
-      }
-      if (scenario.ssr !== undefined && typeof scenario.ssr !== "boolean") {
-        throw new Error(`preview scenario "${id}" ssr must be a boolean`);
-      }
-      if (scenario.flush !== undefined && typeof scenario.flush !== "boolean") {
-        throw new Error(`preview scenario "${id}" flush must be a boolean`);
-      }
-      catalog.set(id, { id, slug, name, component: meta, scenario });
-    }
-  }
-  return catalog;
 }
 
 function hostAttributes(entry: ScenarioEntry): string[] {
@@ -217,7 +156,7 @@ export function publishMarkdownTwins(
     written.add(target);
     const destination = path.join(siteDir, target);
     mkdirSync(path.dirname(destination), { recursive: true });
-    copyFileSync(sourceFile, destination);
+    writeFileSync(destination, stripFrontMatter(readFileSync(sourceFile, "utf8")));
   };
   for (const source of sources) {
     const sourceFile = path.join(docsDir, source);
@@ -329,7 +268,9 @@ export function generateLlmsTxt(configText: string, docsDir: string): string {
     lines.push(`## ${section}`, "");
     for (const entry of entries) {
       const sourceFile = path.join(docsDir, entry.source);
-      const summary = existsSync(sourceFile) ? pageSummary(readFileSync(sourceFile, "utf8")) : "";
+      const summary = existsSync(sourceFile)
+        ? pageSummary(stripFrontMatter(readFileSync(sourceFile, "utf8")))
+        : "";
       const url = `${baseUrl}${markdownTwinPath(entry.source)}`;
       lines.push(`- [${entry.label}](${url})${summary ? `: ${summary}` : ""}`);
     }

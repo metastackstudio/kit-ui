@@ -1,3 +1,14 @@
+---
+preview:
+  title: RefreshControl
+  description: 'Refresh button plus an "Updated Xm ago" label with built-in auto-refresh. Extracted from agentsview.'
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for RefreshControl.
+      interactive: true
+---
+
 # RefreshControl
 
 Refresh button plus an "Updated Xm ago" label with built-in auto-refresh.

@@ -1,3 +1,14 @@
+---
+preview:
+  title: DateRangePicker
+  description: 'Date-range trigger + popover with three tabs: Relative (rolling "last N days" pills), Calendar (a day/week/month period picked on an embedded Calendar month grid — clicking a day selects the day/ISO week/month…'
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for DateRangePicker.
+      interactive: true
+---
+
 # DateRangePicker
 
 Date-range trigger + popover with three tabs: **Relative** (rolling "last N

@@ -1,3 +1,14 @@
+---
+preview:
+  title: Avatar
+  description: "A person's or account's picture, or their initials when there is no picture. Without a picture the initials sit on a light tint of an accent picked from a stable key, so the same person keeps the same color in every…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for Avatar.
+      interactive: false
+---
+
 # Avatar
 
 A person's or account's picture, or their initials when there is no picture.

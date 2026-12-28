@@ -1,3 +1,14 @@
+---
+preview:
+  title: Calendar
+  description: 'A single-month date grid: Monday-first weeks (or Sunday-first), month paging, keyboard grid navigation, an optional highlighted range, and a maxDate guard. layout="strip" shows the month as one horizontal row. This is…'
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for Calendar.
+      interactive: true
+---
+
 # Calendar
 
 A single-month date grid: Monday-first weeks (or Sunday-first), month

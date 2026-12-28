@@ -1,3 +1,14 @@
+---
+preview:
+  title: HarnessIcon
+  description: "HarnessIcon renders the glyph of a coding-agent harness (Claude, Codex via the OpenAI mark, Gemini, …) as a square, monochrome icon. The artwork is bundled into the component so an icon never costs an extra asset…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for HarnessIcon.
+      interactive: false
+---
+
 # HarnessIcon
 
 `HarnessIcon` renders the glyph of a coding-agent harness (Claude, Codex via

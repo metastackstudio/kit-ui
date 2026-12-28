@@ -1,3 +1,14 @@
+---
+preview:
+  title: VirtualTable
+  description: "A Table for long row sets. Only the rows on screen, plus overscan rows on each side, are in the DOM; spacer rows stand in for the rest, so the scrollbar still measures the whole table. Use it when a table can grow past…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for VirtualTable.
+      interactive: true
+---
+
 # VirtualTable
 
 A [Table](table.md) for long row sets. Only the rows on screen, plus

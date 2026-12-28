@@ -1,3 +1,14 @@
+---
+preview:
+  title: StatusDot
+  description: Tiny presence/status indicator for session lists and tables. Extracted from agentsview and decoupled from its session store — you pass the computed status.
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for StatusDot.
+      interactive: false
+---
+
 # StatusDot
 
 Tiny presence/status indicator for session lists and tables. Extracted from

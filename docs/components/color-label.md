@@ -1,3 +1,14 @@
+---
+preview:
+  title: ColorLabel
+  description: "Pill label with an arbitrary hex background (GitHub-label style) that picks dark or white text by WCAG contrast ratio. Extracted from Forge's GitHubLabels, reduced to a single label — compose rows with ChipStack."
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for ColorLabel.
+      interactive: false
+---
+
 # ColorLabel
 
 Pill label with an arbitrary hex background (GitHub-label style) that picks

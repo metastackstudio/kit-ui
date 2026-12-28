@@ -1,3 +1,14 @@
+---
+preview:
+  title: DiffViewer & PierreDiffViewer
+  description: "Reusable multi-file diff viewer shell for reviewing code and documentation changes across apps:"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for DiffViewer & PierreDiffViewer.
+      interactive: true
+---
+
 # DiffViewer & PierreDiffViewer
 
 Reusable multi-file diff viewer shell for reviewing code and documentation changes across apps:

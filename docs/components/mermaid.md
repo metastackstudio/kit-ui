@@ -1,3 +1,14 @@
+---
+preview:
+  title: Mermaid diagrams
+  description: 'Opt-in mermaid rendering for markdown documents, consolidated from Forge''s frontend. Two pieces that layer on the markdown pipeline: a codeFence interceptor that turns mermaid fences into <pre class="mermaid"> blocks…'
+  scenarios:
+    default:
+      title: Flowchart
+      description: A mermaid fence rendered through the markdown pipeline.
+      interactive: true
+---
+
 # Mermaid diagrams (`utils/markdown-mermaid`)
 
 Opt-in mermaid rendering for markdown documents, consolidated from

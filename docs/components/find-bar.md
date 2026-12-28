@@ -1,3 +1,14 @@
+---
+preview:
+  title: FindBar
+  description: 'In-content find bar (the Cmd-F strip): search input, "N of M" counter, previous/next arrows, and a close button. Ported from agentsview''s SessionFindBar, decoupled from its search store — the bar owns only the input and…'
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for FindBar.
+      interactive: true
+---
+
 # FindBar
 
 In-content find bar (the Cmd-F strip): search input, "N of M" counter,

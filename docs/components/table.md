@@ -1,3 +1,14 @@
+---
+preview:
+  title: Table + TableHeaderCell + TableSort
+  description: "Data-table primitives consolidating Forge's JobTable and agentsview's SessionsTable header patterns: Table is the shell (scroll wrapper, sticky header, zebra striping, row hover); TableHeaderCell is a header cell with a…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for Table + TableHeaderCell + TableSort.
+      interactive: true
+---
+
 # Table + TableHeaderCell + TableSort
 
 Data-table primitives consolidating Forge's `JobTable` and agentsview's

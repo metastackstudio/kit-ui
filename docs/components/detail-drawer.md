@@ -1,3 +1,14 @@
+---
+preview:
+  title: DetailDrawer
+  description: 'Right-side slide-in detail panel over a dimmed overlay — the "click a row, inspect the item" pattern. Ported from Forge''s DetailDrawer, genericized: content comes in via snippets instead of hard-wired detail views.'
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for DetailDrawer.
+      interactive: true
+---
+
 # DetailDrawer
 
 Right-side slide-in detail panel over a dimmed overlay — the "click a row,

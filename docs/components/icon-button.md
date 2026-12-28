@@ -1,3 +1,14 @@
+---
+preview:
+  title: IconButton
+  description: Square button for a lone icon. The ghost surface suits toolbars and headers; the outlined surface suits row actions. An accessible name is required.
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for IconButton.
+      interactive: true
+---
+
 # IconButton
 
 Square button for a lone icon. The ghost surface suits toolbars and headers;

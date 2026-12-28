@@ -17,7 +17,7 @@ bun run docs:dev            # serve docs at http://localhost:8000 (previews watc
 bun run docs:build          # previews -> SSR -> generate index -> Zensical -> inject
 bun run previews:build      # only the live-preview client bundle
 bun run previews:ssr        # only the scenario SSR bundle (svelte/server)
-bun run generate:previews-index  # regenerate docs/components/index.md from scenario metadata
+bun run generate:previews-index  # regenerate docs/components/index.md from docs front matter
 bun run test:docs           # build docs+demo and run Playwright docs preview suite
 ```
 
@@ -36,11 +36,15 @@ build.
 ### Live previews
 
 Live component examples are scenario components under
-`src/previews/scenarios/<component>/` with a `meta.ts` metadata file and an
-`index.ts` lazy module. Component changes ship with their docs: update
-`docs/components/<slug>.md` and its scenario in the same change; a new
-component also needs its docs page in the `zensical.toml` navigation. After
-changing scenario metadata, run `bun run generate:previews-index` to regenerate
+`src/previews/scenarios/<component>/` with an `index.ts` lazy module and an
+optional `meta` export for browser/build settings (`ssr: false`,
+`placeholderHeight`, `flush`). Editorial metadata (component title and
+description, scenario titles/descriptions, `interactive`) lives in YAML front
+matter under `preview:` on the component's `docs/components/<slug>.md` page.
+Component changes ship with their docs: update `docs/components/<slug>.md` and
+its scenario in the same change; a new component also needs its docs page in
+the `zensical.toml` navigation. After changing front matter or scenario
+metadata, run `bun run generate:previews-index` to regenerate
 `docs/components/index.md`.
 
 A Markdown fence references a scenario by `<component>/<scenario>`:
@@ -60,7 +64,7 @@ boot upgrades them in place. `interactive: false` marks a static preview;
 `ssr: false` reserves a placeholder for browser-only scenarios.
 
 `docs/components/index.md` (the "All components" page) is generated from the
-scenario metadata by `scripts/generate-previews-index.ts` so it stays in sync
+docs front matter by `scripts/generate-previews-index.ts` so it stays in sync
 with the component pages. It lists one representative scenario per component
 with its description and a link to the detail page; components whose
 representative scenario is `ssr: false` render a "Load live preview" button

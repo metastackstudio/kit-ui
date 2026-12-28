@@ -1,3 +1,14 @@
+---
+preview:
+  title: Tooltip
+  description: "Hover/focus tooltip with rich-content support, generalized from Forge's diff-summary popover on the PR page. The bubble centers on its trigger with a small gap, flips above when there's no room below, and shifts…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for Tooltip.
+      interactive: true
+---
+
 # Tooltip
 
 Hover/focus tooltip with rich-content support, generalized from Forge's

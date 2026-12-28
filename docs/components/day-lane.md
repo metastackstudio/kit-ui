@@ -1,3 +1,14 @@
+---
+preview:
+  title: DayLane
+  description: "One day on a vertical hour axis: items placed and sized by time, overlaps side by side, empty stretches folded, and a strip above the hours for date-only items. The component is presentational. The app passes plain…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for DayLane.
+      interactive: true
+---
+
 # DayLane
 
 One day on a vertical hour axis: items placed and sized by time, overlaps

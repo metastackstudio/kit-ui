@@ -108,7 +108,10 @@ test("document header offers Markdown twins, llms.txt, and source links", async 
   expect(markdown.ok()).toBe(true);
   expect(markdown.headers()["content-type"]).toContain("text/markdown");
   expect(markdown.headers()["content-disposition"]).toBe("inline");
-  expect(await markdown.text()).toContain("```kit-demo\nbutton/variants\n```");
+  const markdownText = await markdown.text();
+  expect(markdownText).toContain("```kit-demo\nbutton/variants\n```");
+  expect(markdownText.startsWith("# Button\n")).toBe(true);
+  expect(markdownText).not.toContain("preview:");
   const llms = await request.get("/llms.txt");
   expect(llms.ok()).toBe(true);
   expect(await llms.text()).toContain(
@@ -128,7 +131,9 @@ test("document header offers Markdown twins, llms.txt, and source links", async 
   await copyMarkdown.click();
   await expect(copyMarkdown).toHaveText("Copied");
   await expect(copyMarkdown).toBeEnabled();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("# Button");
+  const copiedMarkdown = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copiedMarkdown).toContain("# Button");
+  expect(copiedMarkdown).not.toContain("preview:");
 
   await viewMarkdown.click();
   await expect(page).toHaveURL(/\/docs\/components\/button\.md$/);

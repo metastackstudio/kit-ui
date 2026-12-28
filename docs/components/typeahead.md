@@ -1,3 +1,14 @@
+---
+preview:
+  title: Typeahead
+  description: "Filterable select: the closed state is a trigger button. Typing while it has focus opens the search with the typed character. Clicking, Enter, Space, Arrow Down, or Arrow Up opens an empty search input with a…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for Typeahead.
+      interactive: true
+---
+
 # Typeahead
 
 Filterable select: the closed state is a trigger button. Typing while it has focus

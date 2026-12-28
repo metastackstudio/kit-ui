@@ -1,3 +1,14 @@
+---
+preview:
+  title: KbdBadge
+  description: "Keyboard-shortcut badge. Hidden automatically on touch devices (@media (pointer: coarse)). Simplified from Forge's keyspec-bound version — it takes plain glyph strings."
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for KbdBadge.
+      interactive: false
+---
+
 # KbdBadge
 
 Keyboard-shortcut badge. Hidden automatically on touch devices

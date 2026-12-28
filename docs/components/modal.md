@@ -1,3 +1,14 @@
+---
+preview:
+  title: Modal
+  description: "Dialog primitive: overlay + panel + header + scrollable body + optional footer. Consolidates the .modal-overlay/.modal-panel pattern shared by both apps."
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for Modal.
+      interactive: true
+---
+
 # Modal
 
 Dialog primitive: overlay + panel + header + scrollable body + optional footer.

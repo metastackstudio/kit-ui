@@ -1,3 +1,14 @@
+---
+preview:
+  title: DiffStats
+  description: "The +N −M added/removed line counts, tabular-nums in the mono font, with compact formatting past 1k (+12.3k). From Forge."
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for DiffStats.
+      interactive: false
+---
+
 # DiffStats
 
 The `+N −M` added/removed line counts, tabular-nums in the mono font, with

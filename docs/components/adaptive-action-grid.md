@@ -1,3 +1,14 @@
+---
+preview:
+  title: AdaptiveActionGrid
+  description: "Responsive container for mixed actions and controls. It keeps a natural-width row while every item fits, changes to equal grid tracks when that row overflows, and uses an inline disclosure when the overflowing container…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for AdaptiveActionGrid.
+      interactive: true
+---
+
 # AdaptiveActionGrid
 
 Responsive container for mixed actions and controls. It keeps a natural-width

@@ -1,3 +1,14 @@
+---
+preview:
+  title: FlashBanner
+  description: Transient toast banner driven by a module-level store. Extracted from Forge.
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for FlashBanner.
+      interactive: true
+---
+
 # FlashBanner
 
 Transient toast banner driven by a module-level store. Extracted from

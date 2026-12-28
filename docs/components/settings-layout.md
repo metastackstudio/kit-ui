@@ -1,3 +1,14 @@
+---
+preview:
+  title: SettingsLayout
+  description: "Categorized settings shell: a sidebar of categories on the left and a scrollable content pane on the right, with an optional footer pinned below the content (save/cancel actions). Generalizes Forge's SettingsPage —…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for SettingsLayout.
+      interactive: true
+---
+
 # SettingsLayout
 
 Categorized settings shell: a sidebar of categories on the left and a

@@ -1,3 +1,14 @@
+---
+preview:
+  title: ImageDiff
+  description: "GitHub-style visual diff viewer for comparing a before image against an after image across four modes: 2-up, Swipe, Onion skin, and Difference."
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for ImageDiff.
+      interactive: true
+---
+
 # ImageDiff
 
 GitHub-style visual diff viewer for comparing a before image against an after

@@ -1,3 +1,14 @@
+---
+preview:
+  title: PageHeader
+  description: "The title block at the top of a page: an optional back link or breadcrumbs, the title with an optional status beside it, a muted description, and trailing actions. Use it for every page title so pages share one heading…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for PageHeader.
+      interactive: false
+---
+
 # PageHeader
 
 The title block at the top of a page: an optional back link or breadcrumbs,

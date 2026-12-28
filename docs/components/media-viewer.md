@@ -1,3 +1,14 @@
+---
+preview:
+  title: MediaViewer
+  description: "The expanded view for images, videos, Mermaid diagrams, and other static content. It opens as a full-viewport modal: the panel is 90% of the viewport width and height, with no pixel cap. The content can be dragged to…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for MediaViewer.
+      interactive: true
+---
+
 # MediaViewer
 
 The expanded view for images, videos, Mermaid diagrams, and other static

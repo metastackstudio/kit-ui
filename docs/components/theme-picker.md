@@ -1,3 +1,14 @@
+---
+preview:
+  title: ThemePicker
+  description: "Cards for choosing a named theme. Each card previews the theme's ground, surface, text, and action color in the current mode, above its name. By default the picker offers the workspace family and writes the choice to…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for ThemePicker.
+      interactive: true
+---
+
 # ThemePicker
 
 Cards for choosing a [named theme](../theming.md#pluggable-themes). Each card

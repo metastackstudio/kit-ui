@@ -1,18 +1,11 @@
 import { mount, unmount } from "svelte";
 import { observeDocsTheme } from "./theme";
-import type { PreviewComponentMeta, PreviewScenarioMeta, PreviewScenarioModule } from "./types";
-
-interface CatalogEntry {
-  id: string;
-  slug: string;
-  scenarioName: string;
-  component: PreviewComponentMeta;
-  scenario: PreviewScenarioMeta;
-}
+import type { PreviewScenarioModule, PreviewScenarioRuntimeMeta } from "./types";
 
 interface PreviewState {
   id: string;
-  spec: CatalogEntry;
+  slug: string;
+  scenarioName: string;
   host: HTMLElement;
   root: HTMLElement;
   linkReady: Promise<void>;
@@ -22,9 +15,6 @@ interface PreviewState {
   mounting: boolean;
 }
 
-const metaModules = import.meta.glob<{ default: PreviewComponentMeta }>("./scenarios/*/meta.ts", {
-  eager: true,
-});
 const scenarioModules = import.meta.glob<PreviewScenarioModule>("./scenarios/*/index.ts");
 
 // The stylesheet is linked both document-wide (tokens, body portals) and
@@ -34,48 +24,64 @@ const scenarioModules = import.meta.glob<PreviewScenarioModule>("./scenarios/*/i
 const entryUrl = import.meta.url;
 const previewsCssUrl = `${entryUrl.slice(0, entryUrl.lastIndexOf("/") + 1)}previews.css`;
 
-const catalog = new Map<string, CatalogEntry>();
 const componentLoaders = new Map<string, () => Promise<PreviewScenarioModule>>();
+const moduleCache = new Map<string, Promise<PreviewScenarioModule>>();
 
-for (const [path, module] of Object.entries(metaModules)) {
-  const slug = path.split("/")[2];
-  if (!slug) continue;
-  const meta = module.default;
-  for (const [scenarioName, scenario] of Object.entries(meta.scenarios)) {
-    const id = `${slug}/${scenarioName}`;
-    catalog.set(id, { id, slug, scenarioName, component: meta, scenario });
-  }
-}
 for (const [path, loader] of Object.entries(scenarioModules)) {
   const slug = path.split("/")[2];
   if (slug) componentLoaders.set(slug, loader);
 }
 
 const states = new Map<HTMLElement, PreviewState>();
-const SCENARIO_ID = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/;
+const SCENARIO_ID = /^([a-z0-9][a-z0-9-]*)\/([a-z0-9][a-z0-9-]*)$/;
+
+function parseScenarioId(id: string): { slug: string; scenarioName: string } | null {
+  const match = SCENARIO_ID.exec(id);
+  if (!match) return null;
+  return { slug: match[1]!, scenarioName: match[2]! };
+}
+
+function loadScenarioModule(slug: string): Promise<PreviewScenarioModule> | null {
+  const loader = componentLoaders.get(slug);
+  if (!loader) return null;
+  let pending = moduleCache.get(slug);
+  if (!pending) {
+    pending = loader();
+    moduleCache.set(slug, pending);
+  }
+  return pending;
+}
 
 function previewHost(id: string): HTMLElement {
-  const spec = catalog.get(id);
   const host = document.createElement("div");
   host.className = "kit-preview-host";
   host.dataset["kitPreview"] = id;
-  if (spec) {
-    host.dataset["kitPreviewComponent"] = spec.slug;
-    host.dataset["kitPreviewScenario"] = spec.scenarioName;
-    host.dataset["kitPreviewInteractive"] = String(spec.scenario.interactive !== false);
-    host.dataset["kitPreviewSsr"] = String(spec.scenario.ssr !== false);
-    if (spec.scenario.flush) host.dataset["kitPreviewFlush"] = "true";
+  const parsed = parseScenarioId(id);
+  if (parsed) {
+    host.dataset["kitPreviewComponent"] = parsed.slug;
+    host.dataset["kitPreviewScenario"] = parsed.scenarioName;
   }
   const fallback = document.createElement("div");
   fallback.className = "kit-preview-fallback";
   fallback.setAttribute("role", "status");
-  fallback.textContent =
-    spec?.scenario.ssr === false ? "Preview loads on the client." : "Loading preview…";
+  fallback.textContent = "Loading preview…";
   host.append(fallback);
-  if (spec?.scenario.ssr === false) {
-    host.style.minHeight = spec.scenario.placeholderHeight ?? "120px";
-  }
   return host;
+}
+
+function applyRuntimeMeta(
+  host: HTMLElement,
+  root: HTMLElement,
+  meta: PreviewScenarioRuntimeMeta | undefined,
+): void {
+  const ssr = meta?.ssr !== false;
+  host.dataset["kitPreviewSsr"] = String(ssr);
+  if (meta?.flush) host.dataset["kitPreviewFlush"] = "true";
+  if (!ssr) {
+    const height = meta?.placeholderHeight ?? "120px";
+    if (!host.style.minHeight) host.style.minHeight = height;
+    root.style.minHeight = host.style.minHeight || height;
+  }
 }
 
 /** In dev (`zensical serve`), a `kit-demo` fence stays raw HTML; replace it
@@ -84,13 +90,7 @@ function upgradeDevFences(): void {
   for (const block of document.querySelectorAll<HTMLElement>(".language-text.highlight")) {
     const id = (block.textContent ?? "").trim();
     if (!SCENARIO_ID.test(id)) continue;
-    const host = previewHost(id);
-    if (!catalog.has(id)) {
-      const fallback = host.querySelector(".kit-preview-fallback");
-      if (fallback) fallback.textContent = `Unknown preview scenario: ${id}`;
-      console.error(`[kit-ui previews] unknown scenario "${id}"`);
-    }
-    block.replaceWith(host);
+    block.replaceWith(previewHost(id));
   }
 }
 
@@ -135,7 +135,11 @@ function upgradeDeclarativeShadow(host: HTMLElement): void {
 function prepareHost(host: HTMLElement): PreviewState | null {
   const id = host.dataset["kitPreview"];
   if (!id) return null;
-  const spec = catalog.get(id);
+  const parsed = parseScenarioId(id);
+  if (parsed) {
+    host.dataset["kitPreviewComponent"] ??= parsed.slug;
+    host.dataset["kitPreviewScenario"] ??= parsed.scenarioName;
+  }
   // Browsers parse DSD on a full page load; instant navigation sets innerHTML
   // and leaves the template in the light DOM, so upgrade it manually.
   upgradeDeclarativeShadow(host);
@@ -155,33 +159,30 @@ function prepareHost(host: HTMLElement): PreviewState | null {
     root.dataset["kitPreviewRoot"] = "";
     shadow.append(root);
   }
-  if (spec && spec.scenario.ssr === false) {
-    root.style.minHeight = spec.scenario.placeholderHeight ?? "120px";
+  if (host.style.minHeight && !root.style.minHeight) {
+    root.style.minHeight = host.style.minHeight;
   }
   if (!root.hasChildNodes()) {
     const placeholder = document.createElement("div");
     placeholder.className = "kit-preview-placeholder";
     placeholder.setAttribute("role", "status");
     placeholder.textContent =
-      spec?.scenario.ssr === false ? "Preview loads on the client." : "Loading preview…";
+      host.dataset["kitPreviewSsr"] === "false"
+        ? "Preview loads on the client."
+        : "Loading preview…";
     root.append(placeholder);
   }
   const state: PreviewState = {
     id,
-    spec: spec ?? {
-      id,
-      slug: id.split("/")[0] ?? "",
-      scenarioName: id.split("/")[1] ?? "",
-      component: { title: "", scenarios: {} },
-      scenario: { title: "" },
-    },
+    slug: parsed?.slug ?? id.split("/")[0] ?? "",
+    scenarioName: parsed?.scenarioName ?? id.split("/")[1] ?? "",
     host,
     root,
     linkReady: whenLinkReady(link),
     destroyed: false,
     mounting: false,
   };
-  if (!spec) {
+  if (!parsed || !componentLoaders.has(parsed.slug)) {
     showError(state, `Unknown preview scenario: ${id}`);
     return state;
   }
@@ -191,20 +192,21 @@ function prepareHost(host: HTMLElement): PreviewState | null {
 async function mountHost(state: PreviewState): Promise<void> {
   if (state.destroyed || state.mounting) return;
   state.mounting = true;
-  const { host, root, spec } = state;
+  const { host, root } = state;
   try {
     await state.linkReady;
     if (state.destroyed || !host.isConnected) return;
-    const loader = componentLoaders.get(spec.slug);
-    if (!loader) {
-      showError(state, `Preview component "${spec.slug}" has no scenario module.`);
+    const pending = loadScenarioModule(state.slug);
+    if (!pending) {
+      showError(state, `Preview component "${state.slug}" has no scenario module.`);
       return;
     }
-    const module = await loader();
+    const module = await pending;
     if (state.destroyed || !host.isConnected) return;
-    const component = module.scenarios[spec.scenarioName];
+    applyRuntimeMeta(host, root, module.meta?.scenarios?.[state.scenarioName]);
+    const component = module.scenarios[state.scenarioName];
     if (!component) {
-      showError(state, `Unknown preview scenario: ${spec.id}`);
+      showError(state, `Unknown preview scenario: ${state.id}`);
       return;
     }
     root.replaceChildren();
@@ -268,7 +270,7 @@ export function bootPreviews(): () => void {
       const state = prepareHost(host);
       if (!state) continue;
       states.set(host, state);
-      if (state.spec.component && catalog.has(state.id)) connectHost(state);
+      if (componentLoaders.has(state.slug)) connectHost(state);
     }
   };
   const scheduleScan = () => {

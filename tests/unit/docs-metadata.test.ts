@@ -44,7 +44,10 @@ describe("docs metadata", () => {
       mkdirSync(path.join(docsDir, "components"), { recursive: true });
       writeFileSync(path.join(docsDir, "index.md"), "# Overview\n");
       writeFileSync(path.join(docsDir, "components/index.md"), "# All components\n");
-      writeFileSync(path.join(docsDir, "components/button.md"), "# Button\n");
+      writeFileSync(
+        path.join(docsDir, "components/button.md"),
+        "---\npreview:\n  title: Button\n---\n# Button\n",
+      );
 
       const count = publishMarkdownTwins(docsDir, siteDir, [
         "index.md",

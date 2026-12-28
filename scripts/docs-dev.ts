@@ -7,6 +7,7 @@ import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateLlmsTxt, markdownTwinPath, navMarkdownSources } from "./postprocess-docs";
+import { stripFrontMatter } from "./preview-metadata";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const configPath = path.join(root, "zensical.toml");
@@ -85,7 +86,7 @@ const server = Bun.serve({
     if (twinFile) {
       const file = Bun.file(twinFile);
       if (await file.exists()) {
-        return new Response(file, {
+        return new Response(stripFrontMatter(await file.text()), {
           headers: {
             "content-type": "text/markdown; charset=utf-8",
             "content-disposition": "inline",

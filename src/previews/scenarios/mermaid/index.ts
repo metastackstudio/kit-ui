@@ -1,14 +1,18 @@
 import type { Component } from "svelte";
+import type { PreviewRuntimeMeta } from "../../types";
 import defaultScenario from "./default.svelte";
 import defaultSource from "./default.svelte?raw";
-import meta from "./meta";
 
-export { meta };
+export const meta = {
+  scenarios: {
+    default: { ssr: false, placeholderHeight: "240px" },
+  },
+} satisfies PreviewRuntimeMeta;
 
-export const scenarios: Record<keyof typeof meta.scenarios, Component<Record<string, never>>> = {
+export const scenarios: Record<string, Component<Record<string, never>>> = {
   default: defaultScenario,
 };
 
-export const sources: Record<keyof typeof meta.scenarios, string> = {
+export const sources: Record<string, string> = {
   default: defaultSource,
 };

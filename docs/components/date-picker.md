@@ -1,3 +1,14 @@
+---
+preview:
+  title: DatePicker
+  description: "A single-date trigger and popover around Calendar. Use it for one date, such as a start date; use DateRangePicker for a span."
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for DatePicker.
+      interactive: true
+---
+
 # DatePicker
 
 A single-date trigger and popover around [Calendar](calendar.md). Use it for

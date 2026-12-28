@@ -1,3 +1,14 @@
+---
+preview:
+  title: SelectDropdown
+  description: "Accessible single-select combobox (ARIA combobox + listbox) with full keyboard navigation: arrows move the highlight, Enter/Space selects, Escape closes and refocuses the trigger. Extracted from Forge. A closed dropdown…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for SelectDropdown.
+      interactive: true
+---
+
 # SelectDropdown
 
 Accessible single-select combobox (ARIA `combobox` + `listbox`) with full

@@ -1,3 +1,18 @@
+---
+preview:
+  title: CodeBlock + Markdown
+  description: "Three pieces that compose: a markdown pipeline (utils/markdown — marked → shiki → DOMPurify), a CodeBlock component for standalone code, and a Markdown component that renders a whole document. Consolidated from Forge's…"
+  scenarios:
+    default:
+      title: CodeBlock
+      description: A TypeScript code card with line numbers.
+      interactive: true
+    markdown:
+      title: Markdown
+      description: Sanitized GFM rendered through the markdown pipeline.
+      interactive: false
+---
+
 # CodeBlock + Markdown pipeline
 
 Three pieces that compose: a **markdown pipeline**

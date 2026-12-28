@@ -1,3 +1,14 @@
+---
+preview:
+  title: CommandPalette + keyboard shortcuts
+  description: "Two pieces that compose: a shortcut system (combo parsing, platform mod resolution, scope stacking) and a CommandPalette overlay driven by app-provided commands. Either is usable without the other."
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for CommandPalette + keyboard shortcuts.
+      interactive: true
+---
+
 # CommandPalette + keyboard shortcuts
 
 Two pieces that compose: a **shortcut system** (combo parsing, platform

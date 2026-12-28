@@ -1,3 +1,14 @@
+---
+preview:
+  title: Checkbox
+  description: 'Forge''s TreeCheckbox recipe, consolidated: a 16px drawn box layered over a real focusable <input type="checkbox">, accent-blue fill, and a surface-colored SVG check (the solid-button ink discipline, so it clears…'
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for Checkbox.
+      interactive: true
+---
+
 # Checkbox
 
 Forge's `TreeCheckbox` recipe, consolidated: a 16px drawn box layered

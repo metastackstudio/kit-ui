@@ -68,7 +68,7 @@ bun test         # unit tests (tests/unit/*.test.ts, checks/rules.test.ts, scrip
 bun run test:browser       # Playwright suite against the demo gallery (docs/testing.md)
 bun run test:docs          # Playwright suite against the built docs site (needs uv)
 bun run docs:build         # previews -> SSR -> index -> Zensical -> inject (needs uv)
-bun run generate:previews-index  # regenerate docs/components/index.md from scenario metadata
+bun run generate:previews-index  # regenerate docs/components/index.md from docs front matter
 bun run check:usage        # dogfood kit-ui-check against src/demo, and rounded-side-stripe + no-math-random against src/lib (must be clean)
 bun run svelte-mcp <cmd>   # Svelte 5 docs lookup / autofixer (see skills/)
 ```
@@ -84,10 +84,13 @@ bun run svelte-mcp <cmd>   # Svelte 5 docs lookup / autofixer (see skills/)
 - `src/demo/` — gallery app (`App.svelte` shell + `pages/*Demo.svelte`, one per
   component)
 - `src/previews/` — docs live-preview scenarios: `scenarios/<slug>/` holds
-  `meta.ts`, `index.ts`, and one `<scenario>.svelte` per scenario; docs pages
-  reference them with `kit-demo` fences (README.md)
-- `scripts/` — preview SSR build, docs post-processing, all-components index
-  generation, and the docs test server
+  `index.ts`, one `<scenario>.svelte` per scenario, and an optional `meta`
+  export (`ssr`, `placeholderHeight`, `flush`); editorial metadata lives in
+  `preview:` front matter on `docs/components/<slug>.md`, and docs pages
+  reference scenarios with `kit-demo` fences (README.md)
+- `scripts/` — preview SSR build, preview metadata loader (with Bun import
+  stubs), docs post-processing, all-components index generation, and the docs
+  test server
 - `tests/unit/` — Bun unit tests for library helpers, component logic, and
   package metadata (`bun test`)
 - `tests/browser/` — Playwright specs driving the demo gallery
@@ -149,17 +152,25 @@ bun run svelte-mcp <cmd>   # Svelte 5 docs lookup / autofixer (see skills/)
 - **Docs and previews**: component changes ship with their docs in the same
   change. When changing a component's props, defaults, behavior, variants, or
   accessibility, update its `docs/components/<slug>.md` page and the matching
-  scenario under `src/previews/scenarios/<slug>/`. A new public component also
-  needs a docs page linked from `zensical.toml`, a scenario directory (`meta.ts`
-  with `docs: "components/<slug>.md"`, `index.ts`, and one `<scenario>.svelte`
-  per entry), and at least one `kit-demo <slug>/<scenario>` fence in its docs
-  page. Keep scenario metadata descriptions current; mark non-interactive
-  previews `interactive: false` and browser-only ones `ssr: false` with a
-  `placeholderHeight`. Regenerate `docs/components/index.md` with
-  `bun run generate:previews-index` whenever scenario metadata changes (never
-  edit it by hand), and run `bun run test:docs` for docs/preview changes. The
-  sync checks in `tests/unit/previews.test.ts` catch structural drift, not
-  stale prose.
+  scenario under `src/previews/scenarios/<slug>/`. Editorial metadata lives in
+  a `preview:` YAML front matter block on the docs page (component `title`,
+  optional `description`, and `scenarios` with `title`, optional `description`,
+  and `interactive`). Build/runtime metadata lives in an optional
+  `export const meta` in the scenario directory's `index.ts` (`scenarios` keyed
+  by scenario name with `ssr`, `placeholderHeight`, and `flush`). A new public
+  component also needs a docs page linked from `zensical.toml`, a scenario
+  directory (`index.ts` plus one `<scenario>.svelte` per entry), and at least
+  one `kit-demo <slug>/<scenario>` fence in its docs page. Keep the front
+  matter descriptions current and the `preview:` block above the H1; published
+  Markdown twins strip front matter. Mark non-interactive previews
+  `interactive: false` in front matter and browser-only ones `ssr: false` with a
+  `placeholderHeight` in `index.ts` meta. Regenerate
+  `docs/components/index.md` with `bun run generate:previews-index` whenever
+  front matter or runtime meta changes (never edit it by hand), and run
+  `bun run test:docs` for docs/preview changes. Scenario `index.ts` modules are
+  imported by Bun scripts with stubbed Vite imports to read `meta`; keep their
+  top level side-effect-free and free of Vite-only globals. The sync checks in
+  `tests/unit/previews.test.ts` catch structural drift, not stale prose.
 - **Component types in `.ts`**: type-aware lint cannot read `.svelte`
   files, so a type or value that other modules import from a component lives
   in a sibling kebab-case module (`button.ts` beside `Button.svelte`). The

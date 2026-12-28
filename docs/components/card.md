@@ -1,3 +1,14 @@
+---
+preview:
+  title: Card
+  description: "Bordered surface container with three hierarchy levels. Consolidates the recipes Forge's hand-rolled cards converged on (.inset-box, the timeline .event-card, RepoSummaryCard); the hand-rolled-card checker rule steers…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for Card.
+      interactive: false
+---
+
 # Card
 
 Bordered surface container with three hierarchy levels. Consolidates the

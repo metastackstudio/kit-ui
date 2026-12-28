@@ -1,3 +1,14 @@
+---
+preview:
+  title: StructuredList
+  description: "StructuredList presents dense, comparable records in a card surface. Use it when rows share a stable primary, secondary, description, and status anatomy but may need expandable supporting detail."
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for StructuredList.
+      interactive: true
+---
+
 # StructuredList
 
 `StructuredList` presents dense, comparable records in a card surface. Use it when rows share a stable primary, secondary, description, and status anatomy but may need expandable supporting detail.

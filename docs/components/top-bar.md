@@ -1,3 +1,14 @@
+---
+preview:
+  title: TopBar
+  description: "App header bar: reserved left/right regions, an optional centered search slot, and primary-nav tab buttons that auto-collapse into a SelectDropdown by measurement — a hidden probe always renders the full tab row, and…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for TopBar.
+      interactive: false
+---
+
 # TopBar
 
 App header bar: reserved left/right regions, an optional centered search

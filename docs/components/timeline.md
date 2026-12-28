@@ -1,3 +1,14 @@
+---
+preview:
+  title: "Timeline, TimelineItem, CommentCard"
+  description: "The presentational compound behind PR/issue conversation views (Forge's EventTimeline anatomy, extracted): Timeline is the list, TimelineItem draws the rail — a 10px toned dot punched out of a 2px connector by a halo of…"
+  scenarios:
+    default:
+      title: Overview
+      description: "Live preview for Timeline, TimelineItem, CommentCard."
+      interactive: false
+---
+
 # Timeline, TimelineItem, CommentCard
 
 The presentational compound behind PR/issue conversation views

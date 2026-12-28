@@ -1,3 +1,14 @@
+---
+preview:
+  title: BottomDock
+  description: "Controlled inline bottom panel for detail, log, terminal, and review surfaces. Unlike DetailDrawer, it occupies layout space and does not render an overlay, trap focus, lock body scrolling, or listen for Escape."
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for BottomDock.
+      interactive: true
+---
+
 # BottomDock
 
 Controlled inline bottom panel for detail, log, terminal, and review surfaces.

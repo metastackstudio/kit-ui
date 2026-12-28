@@ -1,3 +1,14 @@
+---
+preview:
+  title: CopyButton
+  description: Icon button that copies text and flashes a check mark. Extracted from agentsview.
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for CopyButton.
+      interactive: true
+---
+
 # CopyButton
 
 Icon button that copies text and flashes a check mark. Extracted from

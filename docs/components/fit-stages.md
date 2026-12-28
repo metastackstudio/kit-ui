@@ -1,3 +1,14 @@
+---
+preview:
+  title: FitStages
+  description: "Generic multi-breakpoint wrapper: give it renderings of the same control at decreasing widths (richest first, most compact last) and it shows the first one that fits — by measurement, not media queries. Every stage…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for FitStages.
+      interactive: true
+---
+
 # FitStages
 
 Generic multi-breakpoint wrapper: give it renderings of the same control at

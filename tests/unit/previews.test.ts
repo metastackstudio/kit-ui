@@ -3,6 +3,7 @@ import { Glob } from "bun";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { generatePreviewIndexMarkdown } from "../../scripts/generate-previews-index";
+import { parsePreviewFrontMatter } from "../../scripts/preview-metadata";
 import {
   loadPreviewCatalog,
   processPreviewFences,
@@ -10,6 +11,28 @@ import {
 } from "../../scripts/postprocess-docs";
 
 const ROOT = path.resolve(import.meta.dir, "../..");
+
+describe("preview docs front matter", () => {
+  test("parses editorial metadata and rejects invalid fields", () => {
+    const parsed = parsePreviewFrontMatter(
+      "---\npreview:\n  title: Demo\n  scenarios:\n    default:\n      title: Overview\n      interactive: false\n---\n# Demo\n",
+      "docs/components/demo.md",
+    );
+    expect(parsed).toEqual({
+      title: "Demo",
+      scenarios: { default: { title: "Overview", interactive: false } },
+    });
+    expect(() => parsePreviewFrontMatter("# Demo\n", "docs/components/demo.md")).toThrow(
+      /missing YAML front matter/,
+    );
+    expect(() =>
+      parsePreviewFrontMatter(
+        "---\npreview:\n  title: Demo\n  scenarios:\n    default:\n      title: Overview\n      ssr: false\n---\n",
+        "docs/components/demo.md",
+      ),
+    ).toThrow(/preview.scenarios.default has unknown key "ssr"/);
+  });
+});
 
 describe("kit-demo preview coordinate", () => {
   test("every kit-demo fence in docs names a registered scenario", async () => {
@@ -66,7 +89,7 @@ describe("kit-demo preview coordinate", () => {
       id: "demo/client-only",
       slug: "demo",
       name: "client-only",
-      component: { title: "Demo", scenarios: {} },
+      component: { title: "Demo", docs: "components/demo.md", scenarios: {} },
       scenario: {
         title: "Client only",
         interactive: false,
@@ -98,7 +121,7 @@ describe("kit-demo preview coordinate", () => {
       id: "demo/flush",
       slug: "demo",
       name: "flush",
-      component: { title: "Demo", scenarios: {} },
+      component: { title: "Demo", docs: "components/demo.md", scenarios: {} },
       scenario: { title: "Flush", ssr: false, flush: true },
     });
     const fence =
@@ -131,6 +154,26 @@ describe("kit-demo preview coordinate", () => {
     ).toThrow(/SSR render failed for preview scenario "button\/variants": window is not defined/);
   });
 
+  test("docs front matter merges with optional index.ts runtime meta", async () => {
+    const catalog = await loadPreviewCatalog();
+    expect(catalog.get("button/variants")).toMatchObject({
+      id: "button/variants",
+      slug: "button",
+      name: "variants",
+      component: { title: "Button", docs: "components/button.md" },
+      scenario: { title: "Tones and surfaces", interactive: true },
+    });
+    expect(catalog.get("markdown-diff/default")?.scenario).toMatchObject({
+      ssr: false,
+      placeholderHeight: "180px",
+    });
+    expect(catalog.get("diff-viewer/default")?.scenario).toMatchObject({
+      ssr: false,
+      flush: true,
+      placeholderHeight: "360px",
+    });
+  });
+
   test("component docs pages, scenarios, and nav stay in sync", async () => {
     const catalog = await loadPreviewCatalog();
     const docsDir = path.join(ROOT, "docs/components");
@@ -160,7 +203,9 @@ describe("kit-demo preview coordinate", () => {
     for (const slug of slugDirs) {
       const dir = path.join(scenariosDir, slug);
       if (!existsSync(path.join(dir, "index.ts"))) problems.push(`${slug}: missing index.ts`);
-      if (!existsSync(path.join(dir, "meta.ts"))) problems.push(`${slug}: missing meta.ts`);
+      if (existsSync(path.join(dir, "meta.ts"))) {
+        problems.push(`${slug}: meta.ts should live in docs front matter or index.ts meta`);
+      }
       const entries = [...catalog.values()].filter((entry) => entry.slug === slug);
       expect(entries.length).toBeGreaterThan(0);
       for (const entry of entries) {
@@ -168,7 +213,7 @@ describe("kit-demo preview coordinate", () => {
           problems.push(`${entry.id}: missing ${entry.name}.svelte`);
         }
         if (!entry.component.docs || !docsPages.includes(entry.component.docs)) {
-          problems.push(`${entry.id}: meta.docs must name a component docs page`);
+          problems.push(`${entry.id}: docs must name a component docs page`);
         }
       }
       const files = readdirSync(dir)
@@ -178,10 +223,9 @@ describe("kit-demo preview coordinate", () => {
       const keys = entries.map((entry) => entry.name).sort();
       if (JSON.stringify(files) !== JSON.stringify(keys)) {
         problems.push(
-          `${slug}: scenario files ${files.join(",")} do not match meta keys ${keys.join(",")}`,
+          `${slug}: scenario files ${files.join(",")} do not match front matter scenarios ${keys.join(",")}`,
         );
       }
-      if (!existsSync(path.join(dir, "meta.ts"))) continue;
     }
     expect(problems).toEqual([]);
   });

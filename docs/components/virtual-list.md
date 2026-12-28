@@ -1,3 +1,14 @@
+---
+preview:
+  title: VirtualList
+  description: "Windowed list for long datasets (sessions, log lines, table rows): only the visible slice plus overscan rows exist in the DOM. Fixed row height is the fast path; omit itemHeight for variable-height rows, which are…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for VirtualList.
+      interactive: true
+---
+
 # VirtualList
 
 Windowed list for long datasets (sessions, log lines, table rows): only the

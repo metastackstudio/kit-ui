@@ -1,3 +1,14 @@
+---
+preview:
+  title: ScrollBox
+  description: "Zero-gutter scroll container that hides the native scrollbar and renders floating overlay thumbs on top of the viewport edge while preserving native wheel, trackpad, touch, keyboard, scroll-anchoring, and programmatic…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for ScrollBox.
+      interactive: true
+---
+
 # ScrollBox
 
 Zero-gutter scroll container that hides the native scrollbar and renders

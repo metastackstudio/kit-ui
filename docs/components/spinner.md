@@ -1,3 +1,14 @@
+---
+preview:
+  title: Spinner
+  description: 'Simple loading spinner (role="status"). Extracted from agentsview''s modal spinner.'
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for Spinner.
+      interactive: false
+---
+
 # Spinner
 
 Simple loading spinner (`role="status"`). Extracted from agentsview's modal

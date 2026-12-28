@@ -1,3 +1,14 @@
+---
+preview:
+  title: ColorInput
+  description: 'Color field with three ways in: a well that opens the platform color picker, a hex text field, and optional quick-pick swatches. Use it wherever users choose a color, instead of a bare <input type="color">, which…'
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for ColorInput.
+      interactive: true
+---
+
 # ColorInput
 
 Color field with three ways in: a well that opens the platform color picker,

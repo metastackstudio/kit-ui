@@ -1,3 +1,14 @@
+---
+preview:
+  title: CollapsibleSidebar + SidebarToggle
+  description: "Sidebar-plus-main layout from Forge: resizable via a SplitResizeHandle divider, collapsible to a thin strip with an expand toggle. The parent owns the collapse state and the persisted width."
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for CollapsibleSidebar + SidebarToggle.
+      interactive: true
+---
+
 # CollapsibleSidebar + SidebarToggle
 
 Sidebar-plus-main layout from Forge: resizable via a `SplitResizeHandle`

@@ -1,3 +1,14 @@
+---
+preview:
+  title: CopyCommand
+  description: "Shell commands, one per row. Trailing whitespace is removed before display and copy, except for a space escaped by an odd number of backslashes. Clicking a row copies its command immediately; a check stays on that row…"
+  scenarios:
+    default:
+      title: Overview
+      description: Live preview for CopyCommand.
+      interactive: true
+---
+
 # CopyCommand
 
 Shell commands, one per row. Trailing whitespace is removed before display and
