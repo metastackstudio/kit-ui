@@ -11,6 +11,7 @@ export default {
       description: "Live preview for DiffViewer & PierreDiffViewer.",
       interactive: true,
       ssr: false,
+      flush: true,
       placeholderHeight: "360px",
     },
   },

@@ -12,6 +12,8 @@ export interface PreviewScenarioMeta {
   ssr?: boolean;
   /** Reserved height for an `ssr: false` placeholder, e.g. "320px". */
   placeholderHeight?: string;
+  /** Fill the host box edge to edge instead of sitting inside its default padding. */
+  flush?: boolean;
 }
 
 /** Metadata for one component's scenario directory. */

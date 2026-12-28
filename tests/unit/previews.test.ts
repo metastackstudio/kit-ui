@@ -92,6 +92,23 @@ describe("kit-demo preview coordinate", () => {
     expect(html).not.toContain("<template");
   });
 
+  test("flush scenarios mark the host so it fills the box", () => {
+    const fake = new Map<string, ScenarioEntry>();
+    fake.set("demo/flush", {
+      id: "demo/flush",
+      slug: "demo",
+      name: "flush",
+      component: { title: "Demo", scenarios: {} },
+      scenario: { title: "Flush", ssr: false, flush: true },
+    });
+    const fence =
+      '<div class="language-text highlight"><pre><span></span><code>demo/flush\n</code></pre></div>';
+    const { html } = processPreviewFences(fence, "page.html", fake, {
+      renderScenario: () => ({ body: "" }),
+    });
+    expect(html).toContain('data-kit-preview-flush="true"');
+  });
+
   test("unknown scenario fails the build", async () => {
     const catalog = await loadPreviewCatalog();
     const fence =

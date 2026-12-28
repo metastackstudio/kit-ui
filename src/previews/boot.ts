@@ -64,6 +64,7 @@ function previewHost(id: string): HTMLElement {
     host.dataset["kitPreviewScenario"] = spec.scenarioName;
     host.dataset["kitPreviewInteractive"] = String(spec.scenario.interactive !== false);
     host.dataset["kitPreviewSsr"] = String(spec.scenario.ssr !== false);
+    if (spec.scenario.flush) host.dataset["kitPreviewFlush"] = "true";
   }
   const fallback = document.createElement("div");
   fallback.className = "kit-preview-fallback";

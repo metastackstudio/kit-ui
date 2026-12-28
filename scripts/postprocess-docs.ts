@@ -101,6 +101,9 @@ export async function loadPreviewCatalog(
       if (scenario.ssr !== undefined && typeof scenario.ssr !== "boolean") {
         throw new Error(`preview scenario "${id}" ssr must be a boolean`);
       }
+      if (scenario.flush !== undefined && typeof scenario.flush !== "boolean") {
+        throw new Error(`preview scenario "${id}" flush must be a boolean`);
+      }
       catalog.set(id, { id, slug, name, component: meta, scenario });
     }
   }
@@ -118,6 +121,7 @@ function hostAttributes(entry: ScenarioEntry): string[] {
     `data-kit-preview-interactive="${interactive}"`,
     `data-kit-preview-ssr="${ssr}"`,
   ];
+  if (entry.scenario.flush) attributes.push('data-kit-preview-flush="true"');
   if (!ssr) {
     attributes.push(
       `style="min-height: ${escapeHtml(entry.scenario.placeholderHeight ?? "120px")}"`,

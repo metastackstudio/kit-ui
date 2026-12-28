@@ -215,6 +215,14 @@ test("instant navigation upgrades DSD, unmounts old hosts, and mounts new previe
   expect(errors).toEqual([]);
 });
 
+test("flush previews fill the host box without padding", async ({ page }) => {
+  await gotoDocs(page, "/docs/components/diff-viewer/");
+  await waitForMounted(page);
+  const host = previewHost(page);
+  await expect(host).toHaveAttribute("data-kit-preview-flush", "true");
+  expect(await host.evaluate((el) => getComputedStyle(el).padding)).toBe("0px");
+});
+
 test("demo gallery remains reachable at the deployment root", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".content__heading").first()).toBeVisible();

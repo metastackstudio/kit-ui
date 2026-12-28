@@ -50,6 +50,13 @@
    * popovers/dialogs inside the preview must escape the host box. */
 }
 
+/* Flush scenarios (viewers and full-frame surfaces) fill the box edge to edge;
+ * clipping here keeps their content inside the frame's rounded border. */
+.kit-preview-host[data-kit-preview-flush="true"] {
+  padding: 0;
+  overflow: hidden;
+}
+
 @media screen and (min-width: 100em) {
   .kit-preview-host,
   :host {
