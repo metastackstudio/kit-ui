@@ -75,6 +75,7 @@ test("document header offers Markdown twins, llms.txt, and source links", async 
   page.on("pageerror", (error) => errors.push(error.message));
 
   await page.goto("/docs/components/button/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".md-path")).toHaveCount(0);
   const header = page.locator(".md-content .kit-page-actions");
   await expect(header).toBeVisible();
   expect(

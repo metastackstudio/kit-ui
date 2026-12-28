@@ -117,7 +117,6 @@ features = [
   "navigation.instant.progress",
   "navigation.tracking",
   "navigation.sections",
-  "navigation.path",
   "content.code.copy",
   "content.action.edit",
   "content.action.view",
