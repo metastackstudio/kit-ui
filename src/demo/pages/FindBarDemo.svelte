@@ -16,14 +16,15 @@
   ];
 
   // One independent find-state per demo section.
-  function createFindState() {
+  function createFindState(initialQuery: string, initialAutofocus: boolean) {
     let visible = $state(true);
-    let query = $state("");
+    let query = $state(initialQuery);
     let currentIndex = $state(0);
+    let autofocus = $state(initialAutofocus);
 
     const matches = $derived.by(() => {
       const q = query.trim().toLowerCase();
-      if (!q) return [];
+      if (!visible || !q) return [];
       return lines.flatMap((line, i) => (line.toLowerCase().includes(q) ? [i] : []));
     });
     // Clamp so shrinking the match list never leaves the index out of range.
@@ -54,6 +55,12 @@
       get activeLine() {
         return activeLine;
       },
+      get autofocus() {
+        return autofocus;
+      },
+      set autofocus(v: boolean) {
+        autofocus = v;
+      },
       reset() {
         currentIndex = 0;
       },
@@ -68,8 +75,9 @@
     };
   }
 
-  const pinned = createFindState();
-  const floating = createFindState();
+  const pinned = createFindState("", true);
+  // Only the pinned bar autofocuses on mount; the floating bar focuses once reopened.
+  const floating = createFindState("", false);
   let complete = $state(true);
 </script>
 
@@ -97,6 +105,7 @@
     {#if pinned.visible}
       <FindBar
         bind:query={pinned.query}
+        autofocus={pinned.autofocus}
         matchCount={pinned.matches.length}
         resultsComplete={complete}
         currentIndex={pinned.safeIndex}
@@ -132,13 +141,17 @@
   <!-- searched content -->
 </div>`}
 >
-  <div class="find-demo find-demo--positioned">
+  <div class="find-demo__controls">
+    <Checkbox bind:checked={complete} label="Results complete" />
+  </div>
+  <div class="find-demo find-demo--positioned" class:find-demo--bar-open={floating.visible}>
     {#if floating.visible}
       <FindBar
         variant="floating"
-        autofocus={false}
+        autofocus={floating.autofocus}
         bind:query={floating.query}
         matchCount={floating.matches.length}
+        resultsComplete={complete}
         currentIndex={floating.safeIndex}
         onnext={() => floating.next()}
         onprev={() => floating.prev()}
@@ -147,7 +160,14 @@
       />
     {:else}
       <div class="find-demo__reopen">
-        <Button size="sm" label="Reopen find bar" onclick={() => (floating.visible = true)} />
+        <Button
+          size="sm"
+          label="Reopen find bar"
+          onclick={() => {
+            floating.autofocus = true;
+            floating.visible = true;
+          }}
+        />
       </div>
     {/if}
     <ul class="find-demo__list">
@@ -180,6 +200,9 @@
 
   .find-demo--positioned {
     position: relative;
+  }
+
+  .find-demo--positioned.find-demo--bar-open {
     /* Demo-only: keeps the sample lines readable under the overlay.
      * Real integrations let the card cover content (see find-bar.md). */
     padding-top: 44px;

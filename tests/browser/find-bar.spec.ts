@@ -47,18 +47,30 @@ test("incomplete counts", async ({ page }) => {
 
 test("demo passes results completeness to FindBar", async ({ page }) => {
   await gotoPage(page, "find-bar");
+  for (const heading of ["Pinned (default)", "Floating (IDE style)"]) {
+    const section = page
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { name: heading }) });
+    const bar = section.getByRole("search", { name: "Find" });
+    const complete = section.getByRole("checkbox", { name: "Results complete" });
+    const counter = bar.locator(".kit-find-bar__counter");
+    const input = bar.getByRole("textbox", { name: "Search query" });
+
+    await input.fill("read");
+    await expect(counter).toHaveText("1 of 3");
+    await complete.uncheck();
+    await expect(counter).toHaveText("1 of 3+");
+    await complete.check();
+    await expect(counter).toHaveText("1 of 3");
+  }
+});
+
+test("floating demo focuses the bar when reopened", async ({ page }) => {
+  await gotoPage(page, "find-bar");
   const section = page
     .locator("section")
-    .filter({ has: page.getByRole("heading", { name: "Pinned (default)" }) });
-  const bar = section.getByRole("search", { name: "Find" });
-  const complete = section.getByRole("checkbox", { name: "Results complete" });
-  const counter = bar.locator(".kit-find-bar__counter");
-  const input = bar.getByRole("textbox", { name: "Search query" });
-
-  await input.fill("read");
-  await expect(counter).toHaveText("1 of 3");
-  await complete.uncheck();
-  await expect(counter).toHaveText("1 of 3+");
-  await complete.check();
-  await expect(counter).toHaveText("1 of 3");
+    .filter({ has: page.getByRole("heading", { name: "Floating (IDE style)" }) });
+  await section.getByRole("button", { name: "Close" }).click();
+  await section.getByRole("button", { name: "Reopen find bar" }).click();
+  await expect(section.getByRole("textbox", { name: "Search query" })).toBeFocused();
 });

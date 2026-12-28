@@ -10,13 +10,14 @@
     "Bash bun test checks/rules.test.ts",
   ];
 
-  function createFindState(initialQuery: string) {
+  function createFindState(initialQuery: string, initialAutofocus: boolean) {
     let visible = $state(true);
     let query = $state(initialQuery);
     let currentIndex = $state(0);
+    let autofocus = $state(initialAutofocus);
     const matches = $derived.by(() => {
       const q = query.trim().toLowerCase();
-      if (!q) return [];
+      if (!visible || !q) return [];
       return lines.flatMap((line, index) => (line.toLowerCase().includes(q) ? [index] : []));
     });
     const safeIndex = $derived(
@@ -44,6 +45,12 @@
       get activeLine() {
         return matches.length > 0 ? matches[safeIndex] : -1;
       },
+      get autofocus() {
+        return autofocus;
+      },
+      set autofocus(value: boolean) {
+        autofocus = value;
+      },
       reset() {
         currentIndex = 0;
       },
@@ -56,8 +63,9 @@
     };
   }
 
-  const pinned = createFindState("");
-  const floating = createFindState("read");
+  const pinned = createFindState("", true);
+  // Only the pinned bar autofocuses on mount; the floating bar focuses once reopened.
+  const floating = createFindState("read", false);
 </script>
 
 <div class="stack">
@@ -67,6 +75,7 @@
       {#if pinned.visible}
         <FindBar
           bind:query={pinned.query}
+          autofocus={pinned.autofocus}
           matchCount={pinned.matches.length}
           currentIndex={pinned.safeIndex}
           onnext={() => pinned.next()}
@@ -94,11 +103,11 @@
 
   <div class="example">
     <span class="example__label">Floating card over content</span>
-    <div class="pane pane--floating">
+    <div class="pane pane--floating" class:pane--bar-open={floating.visible}>
       {#if floating.visible}
         <FindBar
           variant="floating"
-          autofocus={false}
+          autofocus={floating.autofocus}
           bind:query={floating.query}
           matchCount={floating.matches.length}
           currentIndex={floating.safeIndex}
@@ -108,7 +117,14 @@
           oninput={() => floating.reset()}
         />
       {:else}
-        <button type="button" class="reopen" onclick={() => (floating.visible = true)}>
+        <button
+          type="button"
+          class="reopen"
+          onclick={() => {
+            floating.autofocus = true;
+            floating.visible = true;
+          }}
+        >
           Reopen floating find bar
         </button>
       {/if}
@@ -154,7 +170,7 @@
     background: var(--bg-surface);
   }
 
-  .pane--floating {
+  .pane--floating.pane--bar-open {
     padding-top: 52px;
   }
 
