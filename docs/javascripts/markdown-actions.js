@@ -10,6 +10,10 @@ async function fetchMarkdown(sourceUrl, fetchImpl) {
   return response.text();
 }
 
+function markdownForCopy(markdown) {
+  return markdown.replace(/^<!--[\s\S]*?-->\r?\n(?:[ \t]*\r?\n)*/, "");
+}
+
 function writeMarkdownToClipboard(markdownPromise, clipboard, ClipboardItemCtor) {
   if (!clipboard) {
     return Promise.reject(new Error("Clipboard API unavailable"));
@@ -55,13 +59,11 @@ export function initializeMarkdownActions(
       // handler so Safari/WebKit keeps user activation across the network hop.
       const markdownPromise = fetchMarkdown(sourceUrl, fetchImpl);
       markdownPromise.catch(() => {});
+      const copyPromise = markdownPromise.then(markdownForCopy);
+      copyPromise.catch(() => {});
       if (resetTimer !== undefined) cancelReset(resetTimer);
       try {
-        const writePromise = writeMarkdownToClipboard(
-          markdownPromise,
-          clipboard,
-          ClipboardItemCtor,
-        );
+        const writePromise = writeMarkdownToClipboard(copyPromise, clipboard, ClipboardItemCtor);
         button.disabled = true;
         await Promise.all([markdownPromise, writePromise]);
         button.textContent = "Copied";
