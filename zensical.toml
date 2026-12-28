@@ -23,6 +23,7 @@ nav = [
     { "Migration" = "migration.md" },
   ] },
   { "Components" = [
+    { "All components" = "components/index.md" },
     { "AdaptiveActionGrid" = "components/adaptive-action-grid.md" },
     { "AppSidebar" = "components/app-sidebar.md" },
     { "Auth Surfaces" = "components/auth-surfaces.md" },

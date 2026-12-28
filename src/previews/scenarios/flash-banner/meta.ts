@@ -2,7 +2,7 @@ import type { PreviewComponentMeta } from "../../types";
 
 export default {
   title: "FlashBanner",
-  description: "Live previews for FlashBanner.",
+  description: "Transient toast banner driven by a module-level store. Extracted from Forge.",
   docs: "components/flash-banner.md",
   scenarios: {
     default: {

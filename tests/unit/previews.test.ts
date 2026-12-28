@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { Glob } from "bun";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { generatePreviewIndexMarkdown } from "../../scripts/generate-previews-index";
 import {
   loadPreviewCatalog,
   processPreviewFences,
@@ -133,7 +134,8 @@ describe("kit-demo preview coordinate", () => {
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .sort();
-    const pageSlugs = docsPages.map((page) => path.basename(page, ".md"));
+    const componentPages = docsPages.filter((page) => page !== "components/index.md");
+    const pageSlugs = componentPages.map((page) => path.basename(page, ".md"));
     expect(pageSlugs.filter((slug) => !slugDirs.includes(slug))).toEqual([]);
     expect(slugDirs.filter((slug) => !pageSlugs.includes(slug))).toEqual([]);
 
@@ -175,5 +177,102 @@ describe("kit-demo preview coordinate", () => {
       if (!/^```kit-demo\n[^\n]+\n```$/m.test(source)) missing.push(file);
     }
     expect(missing).toEqual([]);
+  });
+
+  test("all-components index is generated from the registry and links every component", async () => {
+    const catalog = await loadPreviewCatalog();
+    const expected = await generatePreviewIndexMarkdown(catalog);
+    const committed = readFileSync(path.join(ROOT, "docs/components/index.md"), "utf8");
+    expect(committed).toBe(expected);
+    const slugs = [...new Set([...catalog.values()].map((entry) => entry.slug))];
+    const fenceCount = (committed.match(/^```kit-demo\n/gm) ?? []).length;
+    const gateCount = (committed.match(/data-kit-preview-load=/g) ?? []).length;
+    expect((committed.match(/^## /gm) ?? []).length).toBe(slugs.length);
+    expect(fenceCount + gateCount).toBe(slugs.length);
+    for (const entry of catalog.values()) {
+      if (entry.scenario.ssr === false) {
+        expect(committed).not.toContain(`\`\`\`kit-demo\n${entry.id}\n\`\`\``);
+      }
+    }
+    expect(committed).toContain(
+      "](" + [...catalog.values()][0]!.component.docs!.replace(/^components\//, "") + ")",
+    );
+  });
+
+  test("index generator escapes descriptions, gates client-only representatives, and prefers SSR", async () => {
+    const entry = (
+      slug: string,
+      name: string,
+      component: ScenarioEntry["component"],
+      scenario: ScenarioEntry["scenario"],
+    ): ScenarioEntry => ({ id: `${slug}/${name}`, slug, name, component, scenario });
+    const fake = new Map<string, ScenarioEntry>();
+    const clientScenario = { title: "Client", ssr: false, placeholderHeight: "200px" };
+    fake.set(
+      "gamma/client",
+      entry(
+        "gamma",
+        "client",
+        {
+          title: "Gamma",
+          description: "Browser only",
+          docs: "components/gamma.md",
+          scenarios: { client: clientScenario },
+        },
+        clientScenario,
+      ),
+    );
+    fake.set(
+      "gamma/ssr",
+      entry(
+        "gamma",
+        "ssr",
+        {
+          title: "Gamma",
+          description: "Browser only",
+          docs: "components/gamma.md",
+          scenarios: { client: clientScenario, ssr: { title: "SSR" } },
+        },
+        { title: "SSR" },
+      ),
+    );
+    fake.set(
+      "beta/default",
+      entry(
+        "beta",
+        "default",
+        {
+          title: "Beta",
+          description: "Only client",
+          docs: "components/beta.md",
+          scenarios: { default: clientScenario },
+        },
+        clientScenario,
+      ),
+    );
+    fake.set(
+      "alpha/default",
+      entry(
+        "alpha",
+        "default",
+        {
+          title: "Alpha",
+          description: "Uses <input> & details",
+          docs: "components/alpha.md",
+          scenarios: { default: { title: "Default" } },
+        },
+        { title: "Default" },
+      ),
+    );
+
+    const markdown = await generatePreviewIndexMarkdown(fake);
+    expect(markdown).toContain("Uses &lt;input&gt; &amp; details [Alpha reference](alpha.md)");
+    expect(markdown).toContain("```kit-demo\nalpha/default\n```");
+    expect(markdown).toContain('data-kit-preview-load="beta/default"');
+    expect(markdown).not.toContain("```kit-demo\nbeta/default\n```");
+    expect(markdown).toContain("```kit-demo\ngamma/ssr\n```");
+    expect(markdown).not.toContain("gamma/client");
+    expect(markdown.indexOf("## Alpha")).toBeLessThan(markdown.indexOf("## Beta"));
+    expect(markdown.indexOf("## Beta")).toBeLessThan(markdown.indexOf("## Gamma"));
   });
 });

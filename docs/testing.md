@@ -101,9 +101,15 @@ and the suite checks pre-rendered Declarative Shadow DOM previews with
 JavaScript disabled, fresh client mounts in shadow roots, interactive Menu,
 SelectDropdown, Modal focus trap, Tooltip, CommandPalette and DatePicker
 scenarios, kit theme sync with Zensical's light/dark toggle, `ssr: false`
-placeholders, instant navigation and the demo gallery route. The build needs
-`uv` and Bun only (no browser in the build); Playwright Chromium is used only
-by the test suite.
+placeholders, instant navigation and the demo gallery route. It also covers the
+generated all-components index (`docs/components/index.md`): every component is
+listed as light-DOM Markdown with a working detail link, Zensical's
+`search.json` indexes the component sections, SSR previews only mount as they
+are scrolled near, and gated `ssr: false` scenarios load no chunks and keep
+their "Load live preview" buttons until clicked (`tests/docs/all-components.spec.ts`).
+The generator is also checked for freshness in `tests/unit/previews.test.ts`.
+The build needs `uv` and Bun only (no browser in the build); Playwright Chromium
+is used only by the test suite.
 
 ## SSR smoke test
 

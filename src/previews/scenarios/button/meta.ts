@@ -2,7 +2,8 @@ import type { PreviewComponentMeta } from "../../types";
 
 export default {
   title: "Button",
-  description: "Action buttons with tone, surface, and size variants.",
+  description:
+    "Action button with semantic tone \u00d7 visual-weight surface \u00d7 size variants. Extracted from Forge's ActionButton.",
   docs: "components/button.md",
   scenarios: {
     variants: {

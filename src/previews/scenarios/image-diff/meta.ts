@@ -2,7 +2,8 @@ import type { PreviewComponentMeta } from "../../types";
 
 export default {
   title: "ImageDiff",
-  description: "Live previews for ImageDiff.",
+  description:
+    "GitHub-style visual diff viewer for comparing a before image against an after image across four modes: 2-up, Swipe, Onion skin, and Difference.",
   docs: "components/image-diff.md",
   scenarios: {
     default: {

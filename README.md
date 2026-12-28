@@ -14,9 +14,10 @@ The Python toolchain is pinned in `pyproject.toml`/`uv.lock` and run through
 ```bash
 uv sync --frozen --no-dev   # once: create .venv with pinned zensical
 bun run docs:dev            # serve docs at http://localhost:8000 (previews watch-built)
-bun run docs:build          # client previews -> SSR previews -> Zensical -> inject
+bun run docs:build          # previews -> SSR -> generate index -> Zensical -> inject
 bun run previews:build      # only the live-preview client bundle
 bun run previews:ssr        # only the scenario SSR bundle (svelte/server)
+bun run generate:previews-index  # regenerate docs/components/index.md from scenario metadata
 bun run test:docs           # build docs+demo and run Playwright docs preview suite
 ```
 
@@ -52,6 +53,15 @@ the client boot mounts each scenario inside an open shadow root when it nears
 the viewport. In `docs:dev`, `zensical serve` renders raw fences and the client
 boot upgrades them in place. `interactive: false` marks a static preview;
 `ssr: false` reserves a placeholder for browser-only scenarios.
+
+`docs/components/index.md` (the "All components" page) is generated from the
+scenario metadata by `scripts/generate-previews-index.ts` so it stays in sync
+with the component pages. It lists one representative scenario per component
+with its description and a link to the detail page; components whose
+representative scenario is `ssr: false` render a "Load live preview" button
+instead of a preview host, and clicking it replaces the button with the preview
+host and loads that scenario's lazy chunk. Lightweight SSR previews on the page
+still mount only as they near the viewport.
 
 ## Install
 

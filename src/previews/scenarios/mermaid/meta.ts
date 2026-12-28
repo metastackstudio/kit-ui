@@ -2,7 +2,8 @@ import type { PreviewComponentMeta } from "../../types";
 
 export default {
   title: "Mermaid diagrams",
-  description: "Opt-in Mermaid rendering for markdown documents.",
+  description:
+    'Opt-in mermaid rendering for markdown documents, consolidated from Forge\'s frontend. Two pieces that layer on the markdown pipeline: a codeFence interceptor that turns mermaid fences into <pre class="mermaid"> blocks\u2026',
   docs: "components/mermaid.md",
   scenarios: {
     default: {

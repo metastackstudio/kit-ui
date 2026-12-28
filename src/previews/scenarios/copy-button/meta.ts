@@ -2,7 +2,7 @@ import type { PreviewComponentMeta } from "../../types";
 
 export default {
   title: "CopyButton",
-  description: "Live previews for CopyButton.",
+  description: "Icon button that copies text and flashes a check mark. Extracted from agentsview.",
   docs: "components/copy-button.md",
   scenarios: {
     default: {

@@ -96,3 +96,26 @@
   font-family: var(--font-sans);
   font-size: var(--font-size-sm);
 }
+
+.kit-preview-gate {
+  margin: var(--space-6) 0;
+  padding: var(--space-7);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-inset);
+}
+
+.kit-preview-load {
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.kit-preview-load:hover {
+  background: var(--bg-surface-hover);
+}

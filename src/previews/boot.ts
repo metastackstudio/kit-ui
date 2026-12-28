@@ -71,6 +71,9 @@ function previewHost(id: string): HTMLElement {
   fallback.textContent =
     spec?.scenario.ssr === false ? "Preview loads on the client." : "Loading preview…";
   host.append(fallback);
+  if (spec?.scenario.ssr === false) {
+    host.style.minHeight = spec.scenario.placeholderHeight ?? "120px";
+  }
   return host;
 }
 
@@ -273,7 +276,22 @@ export function bootPreviews(): () => void {
     queueMicrotask(scan);
   };
 
+  const onClick = (event: MouseEvent) => {
+    const target =
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement>("[data-kit-preview-load]")
+        : null;
+    if (!target) return;
+    const id = target.dataset["kitPreviewLoad"];
+    if (!id) return;
+    event.preventDefault();
+    const host = previewHost(id);
+    target.replaceWith(host);
+    scan();
+  };
+
   scan();
+  document.addEventListener("click", onClick);
   const io = new MutationObserver(scheduleScan);
   io.observe(document.documentElement, {
     childList: true,
@@ -283,6 +301,7 @@ export function bootPreviews(): () => void {
   });
 
   return () => {
+    document.removeEventListener("click", onClick);
     io.disconnect();
     for (const [host, state] of states) disposeState(host, state);
   };

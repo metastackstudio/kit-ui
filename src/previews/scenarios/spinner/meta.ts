@@ -2,7 +2,8 @@ import type { PreviewComponentMeta } from "../../types";
 
 export default {
   title: "Spinner",
-  description: "Live previews for Spinner.",
+  description:
+    'Simple loading spinner (role="status"). Extracted from agentsview\'s modal spinner.',
   docs: "components/spinner.md",
   scenarios: {
     default: {
