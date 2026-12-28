@@ -11,3 +11,6 @@ dist/
 
 # generated artifacts
 /output/
+
+# python docs toolchain
+.venv/

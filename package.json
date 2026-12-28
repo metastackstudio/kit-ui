@@ -169,6 +169,9 @@
   "scripts": {
     "dev": "vp dev",
     "build:demo": "vp build",
+    "docs:build": "uv run --frozen --no-dev zensical build --config-file zensical.toml",
+    "docs:dev": "uv run --frozen --no-dev zensical serve --config-file zensical.toml",
+    "build:vercel": "bun run build:demo && bun run docs:build",
     "deploy:demo": "bunx vercel@59.1.3 deploy --prod --yes --scope kenn-software --project kit-ui",
     "preview": "vp preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",

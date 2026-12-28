@@ -4,6 +4,24 @@ Shared Svelte 5 component library for kenn-io frontends, consolidated from
 existing consumer apps. Plain CSS with design tokens (no Tailwind), runes-mode
 Svelte, TypeScript strict.
 
+## Documentation site
+
+The documentation site is built with [Zensical](https://zensical.org) from the
+Markdown sources in `docs/` and Zensical configuration in `zensical.toml`.
+The Python toolchain is pinned in `pyproject.toml`/`uv.lock` and run through
+`uv` (the same runner the other kenn projects use).
+
+```bash
+uv sync --frozen --no-dev   # once: create .venv with pinned zensical
+bun run docs:dev            # serve the docs at http://localhost:8000
+bun run docs:build          # build into dist/docs
+```
+
+`bun run build:vercel` builds the demo gallery into `dist/` and the docs site
+into `dist/docs/`, so the deployed site serves the gallery at `/` and the docs
+at `/docs/`. Vercel runs that command with `uv` installed in its build step;
+no browser is needed for the docs build.
+
 ## Install
 
 The package is consumed as source: add it as a workspace/path dependency and

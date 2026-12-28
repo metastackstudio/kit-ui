@@ -1,4 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run build:demo"
+  "installCommand": "bun install && curl -LsSf https://astral.sh/uv/install.sh | sh",
+  "buildCommand": "PATH=\"$HOME/.local/bin:$PATH\" bun run build:vercel",
+  "outputDirectory": "dist"
 }

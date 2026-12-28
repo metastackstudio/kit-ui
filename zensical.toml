@@ -1,0 +1,127 @@
+[project]
+site_name = "kit-ui"
+site_url = "https://kit-ui.vercel.app/docs/"
+site_description = "Shared Svelte 5 component library for kenn-io frontends."
+site_author = "Kenn Software LLC"
+copyright = 'Copyright &copy; 2026 <a href="https://kenn.io">Kenn Software LLC</a>'
+docs_dir = "docs"
+site_dir = "dist/docs"
+repo_url = "https://github.com/kenn-io/kit-ui"
+repo_name = "kenn-io/kit-ui"
+edit_uri = "edit/main/docs/"
+extra_css = ["stylesheets/docs.css"]
+
+nav = [
+  { "Overview" = "index.md" },
+  { "Guides" = [
+    { "Theming" = "theming.md" },
+    { "Utilities" = "utilities.md" },
+    { "Brand contract" = "branding.md" },
+    { "Checker" = "checking.md" },
+    { "Browser tests" = "testing.md" },
+    { "Migration" = "migration.md" },
+  ] },
+  { "Components" = [
+    { "AdaptiveActionGrid" = "components/adaptive-action-grid.md" },
+    { "AppSidebar" = "components/app-sidebar.md" },
+    { "Auth Surfaces" = "components/auth-surfaces.md" },
+    { "Avatar" = "components/avatar.md" },
+    { "BottomDock" = "components/bottom-dock.md" },
+    { "Button" = "components/button.md" },
+    { "Calendar" = "components/calendar.md" },
+    { "Card" = "components/card.md" },
+    { "Checkbox" = "components/checkbox.md" },
+    { "ChipStack" = "components/chip-stack.md" },
+    { "Chip" = "components/chip.md" },
+    { "CodeBlock + Markdown pipeline" = "components/code-block.md" },
+    { "CollapsibleSidebar + SidebarToggle" = "components/collapsible-sidebar.md" },
+    { "ColorInput" = "components/color-input.md" },
+    { "ColorLabel" = "components/color-label.md" },
+    { "CommandPalette + keyboard shortcuts" = "components/command-palette.md" },
+    { "CopyButton" = "components/copy-button.md" },
+    { "CopyCommand" = "components/copy-command.md" },
+    { "CopyValue" = "components/copy-value.md" },
+    { "DatePicker" = "components/date-picker.md" },
+    { "DateRangePicker" = "components/date-range-picker.md" },
+    { "DayLane" = "components/day-lane.md" },
+    { "DetailDrawer" = "components/detail-drawer.md" },
+    { "DiffStats" = "components/diff-stats.md" },
+    { "DiffViewer & PierreDiffViewer" = "components/diff-viewer.md" },
+    { "Disclosure + Accordion" = "components/disclosure.md" },
+    { "EmptyState" = "components/empty-state.md" },
+    { "FilterDropdown" = "components/filter-dropdown.md" },
+    { "FindBar" = "components/find-bar.md" },
+    { "FitStages" = "components/fit-stages.md" },
+    { "FlashBanner" = "components/flash-banner.md" },
+    { "FolderBrowser" = "components/folder-browser.md" },
+    { "HarnessIcon" = "components/harness-icon.md" },
+    { "IconButton" = "components/icon-button.md" },
+    { "ImageDiff" = "components/image-diff.md" },
+    { "ImagePreview" = "components/image-preview.md" },
+    { "KbdBadge" = "components/kbd-badge.md" },
+    { "ListEnd and loading on scroll" = "components/list-end.md" },
+    { "LoadError" = "components/load-error.md" },
+    { "MarkdownDiff" = "components/markdown-diff.md" },
+    { "MediaViewer" = "components/media-viewer.md" },
+    { "MentionTextarea" = "components/mention-textarea.md" },
+    { "Menu" = "components/menu.md" },
+    { "Mermaid diagrams (utils/markdown-mermaid)" = "components/mermaid.md" },
+    { "MetricCard" = "components/metric-card.md" },
+    { "Modal" = "components/modal.md" },
+    { "NumberInput" = "components/number-input.md" },
+    { "PageHeader" = "components/page-header.md" },
+    { "PierreFileDiff (@kenn-io/kit-ui/pierre-diff)" = "components/pierre-file-diff.md" },
+    { "Provider brand" = "components/provider-brand.md" },
+    { "RadioGroup" = "components/radio-group.md" },
+    { "RefreshControl" = "components/refresh-control.md" },
+    { "ScrollBox" = "components/scroll-box.md" },
+    { "Search by meaning" = "components/search-by-meaning.md" },
+    { "SegmentedControl" = "components/segmented-control.md" },
+    { "SelectDropdown" = "components/select-dropdown.md" },
+    { "SettingsLayout" = "components/settings-layout.md" },
+    { "ShortcutSheet" = "components/shortcut-sheet.md" },
+    { "Spinner" = "components/spinner.md" },
+    { "SplitResizeHandle" = "components/split-resize-handle.md" },
+    { "StatusBar" = "components/status-bar.md" },
+    { "StatusDot" = "components/status-dot.md" },
+    { "StructuredList" = "components/structured-list.md" },
+    { "Table + TableHeaderCell + TableSort" = "components/table.md" },
+    { "Tabs" = "components/tabs.md" },
+    { "TextInput / SearchInput" = "components/text-input.md" },
+    { "ThemePicker" = "components/theme-picker.md" },
+    { "ThemeToggle" = "components/theme-toggle.md" },
+    { "Timeline, TimelineItem, CommentCard" = "components/timeline.md" },
+    { "Toggle" = "components/toggle.md" },
+    { "Tooltip" = "components/tooltip.md" },
+    { "TopBar" = "components/top-bar.md" },
+    { "Typeahead" = "components/typeahead.md" },
+    { "VideoPlayer" = "components/video-player.md" },
+    { "VirtualList" = "components/virtual-list.md" },
+    { "VirtualTable" = "components/virtual-table.md" },
+  ] },
+]
+
+[project.theme]
+variant = "modern"
+favicon = "assets/favicon.svg"
+font = false
+features = [
+  "navigation.instant",
+  "navigation.instant.progress",
+  "navigation.tracking",
+  "navigation.sections",
+  "navigation.path",
+  "content.code.copy",
+  "content.action.edit",
+  "content.action.view",
+]
+
+[project.theme.palette]
+scheme = "slate"
+primary = "custom"
+accent = "blue"
+
+[project.theme.icon]
+repo = "fontawesome/brands/github"
+edit = "lucide/pencil"
+view = "lucide/file-code"
