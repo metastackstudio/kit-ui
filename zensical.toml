@@ -106,6 +106,7 @@ nav = [
 [project.theme]
 variant = "modern"
 favicon = "assets/favicon.svg"
+logo = "assets/favicon.svg"
 font = false
 features = [
   "navigation.instant",
