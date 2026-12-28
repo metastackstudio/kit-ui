@@ -9,7 +9,8 @@ site_dir = "dist/docs"
 repo_url = "https://github.com/kenn-io/kit-ui"
 repo_name = "kenn-io/kit-ui"
 edit_uri = "edit/main/docs/"
-extra_css = ["stylesheets/docs.css"]
+extra_css = ["stylesheets/docs.css", "assets/previews/previews.css"]
+extra_javascript = [{ path = "assets/previews/previews.js", type = "module" }]
 
 nav = [
   { "Overview" = "index.md" },
@@ -116,10 +117,19 @@ features = [
   "content.action.view",
 ]
 
-[project.theme.palette]
+[[project.theme.palette]]
+scheme = "default"
+primary = "custom"
+accent = "blue"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
 scheme = "slate"
 primary = "custom"
 accent = "blue"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
 
 [project.theme.icon]
 repo = "fontawesome/brands/github"

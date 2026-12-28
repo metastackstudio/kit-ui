@@ -13,14 +13,40 @@ The Python toolchain is pinned in `pyproject.toml`/`uv.lock` and run through
 
 ```bash
 uv sync --frozen --no-dev   # once: create .venv with pinned zensical
-bun run docs:dev            # serve the docs at http://localhost:8000
-bun run docs:build          # build into dist/docs
+bun run docs:dev            # serve docs at http://localhost:8000 (previews watch-built)
+bun run docs:build          # build previews + docs into dist/docs
+bun run previews:build      # only the live-preview client bundle
 ```
 
 `bun run build:vercel` builds the demo gallery into `dist/` and the docs site
 into `dist/docs/`, so the deployed site serves the gallery at `/` and the docs
-at `/docs/`. Vercel runs that command with `uv` installed in its build step;
-no browser is needed for the docs build.
+at `/docs/`. The docs build first emits the client preview bundle into the
+gitignored `docs/assets/previews/` (`previews.js`, `previews.css`, and lazy
+per-component chunks), then Zensical copies it into `dist/docs/assets/previews`
+and the post-processor replaces `kit-demo` fences with preview hosts. Vercel
+runs that command with `uv` installed in its build step; no browser is needed
+for the docs build.
+
+### Live previews
+
+Live component examples are scenario components under
+`src/previews/scenarios/<component>/` with a `meta.ts` metadata file and an
+`index.ts` lazy module. A Markdown fence references a scenario by
+`<component>/<scenario>`:
+
+````markdown
+```kit-demo
+button/variants
+```
+````
+
+The preview build emits a stable `previews.js` entry, one `previews.css`, and
+lazy chunks per component. `scripts/postprocess-docs.ts` turns fences in the
+built HTML into preview hosts (and fails the build on unknown scenarios), while
+the client boot mounts each scenario inside an open shadow root when it nears
+the viewport. In `docs:dev`, `zensical serve` renders raw fences and the client
+boot upgrades them in place. `interactive: false` marks a static preview;
+`ssr: false` reserves a placeholder for browser-only scenarios.
 
 ## Install
 

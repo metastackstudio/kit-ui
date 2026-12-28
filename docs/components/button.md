@@ -3,6 +3,10 @@
 Action button with semantic **tone** × visual-weight **surface** × **size**
 variants. Extracted from Forge's `ActionButton`.
 
+```kit-demo
+button/variants
+```
+
 ```svelte
 <script lang="ts">
   import { Button } from "@kenn-io/kit-ui";
@@ -39,6 +43,10 @@ children wrap, put them in an element. Children that hold any element, such as
 an icon, and children beside a `label` keep their own layout. Put an icon in
 children and the text in `label` to keep the text aligned with other buttons:
 
+```kit-demo
+button/icons
+```
+
 ```svelte
 <Button label="Merge request">
   <GitMergeIcon size="14" aria-hidden="true" />
@@ -57,6 +65,10 @@ to ancestors. A direct `form.requestSubmit()` still submits the form. When
 ## Busy state
 
 Set `busy` while the button's action runs:
+
+```kit-demo
+button/busy
+```
 
 ```svelte
 <Button label="Refresh" busy={refreshing} busyLabel="Refreshing" onclick={refresh} />

@@ -1,0 +1,98 @@
+/* Shared preview runtime stylesheet. Linked in the document (kit tokens,
+ * fonts, body portals) and inside every preview shadow root (component CSS,
+ * host reset, root-size compensation). */
+@import "../lib/theme.css";
+@import "../lib/themes.css";
+@import "../lib/fonts.css";
+@import "../lib/mermaid.css";
+@import "../lib/markdown-images.css";
+
+/*
+ * Zensical sets html { font-size: 125% } (20px), 137.5% (22px) at 100em,
+ * and 150% (24px) at 125em. Shadow DOM does not isolate rem, so scale kit's
+ * rem-based tokens back to a 16px root equivalent on the preview host; user
+ * font-size preferences still scale proportionally.
+ */
+.kit-preview-host,
+:host {
+  --kit-docs-rem-scale: 0.8;
+  --font-size-2xs: calc(0.625rem * var(--kit-docs-rem-scale));
+  --font-size-xs: calc(0.6875rem * var(--kit-docs-rem-scale));
+  --font-size-sm: calc(0.75rem * var(--kit-docs-rem-scale));
+  --font-size-md: calc(0.8125rem * var(--kit-docs-rem-scale));
+  --font-size-lg: calc(0.875rem * var(--kit-docs-rem-scale));
+  --font-size-xl: calc(1.125rem * var(--kit-docs-rem-scale));
+  --font-size-2xl: calc(1.5rem * var(--kit-docs-rem-scale));
+  --font-size-root: var(--font-size-md);
+  --control-height-sm: max(24px, calc(1.5rem * var(--kit-docs-rem-scale)));
+  --control-height: max(28px, calc(1.75rem * var(--kit-docs-rem-scale)));
+  --control-height-lg: max(36px, calc(2.25rem * var(--kit-docs-rem-scale)));
+
+  box-sizing: border-box;
+  display: block;
+  margin: var(--space-6) 0;
+  padding: var(--space-7);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-root);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  word-spacing: normal;
+  white-space: normal;
+  /* No transform, overflow clipping, filter, contain, or perspective: fixed
+   * popovers/dialogs inside the preview must escape the host box. */
+}
+
+@media screen and (min-width: 100em) {
+  .kit-preview-host,
+  :host {
+    --kit-docs-rem-scale: 0.7272727;
+  }
+}
+
+@media screen and (min-width: 125em) {
+  .kit-preview-host,
+  :host {
+    --kit-docs-rem-scale: 0.6666667;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .kit-preview-host,
+  :host {
+    --font-size-2xs: calc(0.75rem * var(--kit-docs-rem-scale));
+    --font-size-xs: calc(0.875rem * var(--kit-docs-rem-scale));
+    --font-size-sm: calc(0.9375rem * var(--kit-docs-rem-scale));
+    --font-size-md: calc(1rem * var(--kit-docs-rem-scale));
+    --font-size-lg: calc(1.0625rem * var(--kit-docs-rem-scale));
+    --font-size-xl: calc(1.25rem * var(--kit-docs-rem-scale));
+    --font-size-2xl: calc(1.75rem * var(--kit-docs-rem-scale));
+  }
+}
+
+.kit-preview-host *,
+:host *,
+[data-kit-preview-root] * {
+  box-sizing: border-box;
+}
+
+.kit-preview-fallback,
+.kit-preview-placeholder {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+}
+
+.kit-preview-error {
+  color: var(--accent-red);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+}
