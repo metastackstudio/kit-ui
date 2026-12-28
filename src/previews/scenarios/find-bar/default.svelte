@@ -10,160 +10,53 @@
     "Bash bun test checks/rules.test.ts",
   ];
 
-  function createFindState(initialQuery: string, initialAutofocus: boolean) {
-    let visible = $state(true);
-    let query = $state(initialQuery);
-    let currentIndex = $state(0);
-    let autofocus = $state(initialAutofocus);
-    const matches = $derived.by(() => {
-      const q = query.trim().toLowerCase();
-      if (!visible || !q) return [];
-      return lines.flatMap((line, index) => (line.toLowerCase().includes(q) ? [index] : []));
-    });
-    const safeIndex = $derived(
-      matches.length === 0 ? 0 : Math.min(currentIndex, matches.length - 1),
-    );
-    return {
-      get visible() {
-        return visible;
-      },
-      set visible(value: boolean) {
-        visible = value;
-      },
-      get query() {
-        return query;
-      },
-      set query(value: string) {
-        query = value;
-      },
-      get matches() {
-        return matches;
-      },
-      get safeIndex() {
-        return safeIndex;
-      },
-      get activeLine() {
-        return matches.length > 0 ? matches[safeIndex] : -1;
-      },
-      get autofocus() {
-        return autofocus;
-      },
-      set autofocus(value: boolean) {
-        autofocus = value;
-      },
-      reset() {
-        currentIndex = 0;
-      },
-      next() {
-        if (matches.length > 0) currentIndex = (safeIndex + 1) % matches.length;
-      },
-      prev() {
-        if (matches.length > 0) currentIndex = (safeIndex - 1 + matches.length) % matches.length;
-      },
-    };
+  let visible = $state(true);
+  let query = $state("");
+  let currentIndex = $state(0);
+
+  const matches = $derived.by(() => {
+    const q = query.trim().toLowerCase();
+    if (!visible || !q) return [];
+    return lines.flatMap((line, index) => (line.toLowerCase().includes(q) ? [index] : []));
+  });
+  const safeIndex = $derived(matches.length === 0 ? 0 : Math.min(currentIndex, matches.length - 1));
+  const activeLine = $derived(matches.length > 0 ? matches[safeIndex] : -1);
+
+  function next(): void {
+    if (matches.length > 0) currentIndex = (safeIndex + 1) % matches.length;
   }
 
-  const pinned = createFindState("", true);
-  // Only the pinned bar autofocuses on mount; the floating bar focuses once reopened.
-  const floating = createFindState("read", false);
+  function prev(): void {
+    if (matches.length > 0) currentIndex = (safeIndex - 1 + matches.length) % matches.length;
+  }
 </script>
 
-<div class="stack">
-  <div class="example">
-    <span class="example__label">Pinned strip</span>
-    <div class="pane">
-      {#if pinned.visible}
-        <FindBar
-          bind:query={pinned.query}
-          autofocus={pinned.autofocus}
-          matchCount={pinned.matches.length}
-          currentIndex={pinned.safeIndex}
-          onnext={() => pinned.next()}
-          onprev={() => pinned.prev()}
-          onclose={() => (pinned.visible = false)}
-          oninput={() => pinned.reset()}
-        />
-      {:else}
-        <button type="button" class="reopen" onclick={() => (pinned.visible = true)}>
-          Reopen find bar
-        </button>
-      {/if}
-      <ul class="lines">
-        {#each lines as line, index (line)}
-          <li
-            class:match={pinned.matches.includes(index)}
-            class:current={index === pinned.activeLine}
-          >
-            {line}
-          </li>
-        {/each}
-      </ul>
-    </div>
-  </div>
-
-  <div class="example">
-    <span class="example__label">Floating card over content</span>
-    <div class="pane pane--floating">
-      {#if floating.visible}
-        <FindBar
-          variant="floating"
-          autofocus={floating.autofocus}
-          bind:query={floating.query}
-          matchCount={floating.matches.length}
-          currentIndex={floating.safeIndex}
-          onnext={() => floating.next()}
-          onprev={() => floating.prev()}
-          onclose={() => (floating.visible = false)}
-          oninput={() => floating.reset()}
-        />
-      {:else}
-        <button
-          type="button"
-          class="reopen"
-          onclick={() => {
-            floating.autofocus = true;
-            floating.visible = true;
-          }}
-        >
-          Reopen floating find bar
-        </button>
-      {/if}
-      <ul class="lines">
-        {#each lines as line, index (line)}
-          <li
-            class:match={floating.matches.includes(index)}
-            class:current={index === floating.activeLine}
-          >
-            {line}
-          </li>
-        {/each}
-      </ul>
-    </div>
-  </div>
+<div class="pane">
+  {#if visible}
+    <FindBar
+      bind:query
+      matchCount={matches.length}
+      currentIndex={safeIndex}
+      onnext={next}
+      onprev={prev}
+      onclose={() => (visible = false)}
+      oninput={() => (currentIndex = 0)}
+    />
+  {:else}
+    <button type="button" class="reopen" onclick={() => (visible = true)}>Reopen find bar</button>
+  {/if}
+  <ul class="lines">
+    {#each lines as line, index (line)}
+      <li class:match={matches.includes(index)} class:current={index === activeLine}>
+        {line}
+      </li>
+    {/each}
+  </ul>
 </div>
 
 <style>
-  .stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-    width: min(100%, 560px);
-  }
-
-  .example {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .example__label {
-    color: var(--text-secondary);
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-  }
-
   .pane {
-    position: relative;
+    width: min(100%, 560px);
     overflow: hidden;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
