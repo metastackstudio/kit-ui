@@ -10,7 +10,10 @@ repo_url = "https://github.com/kenn-io/kit-ui"
 repo_name = "kenn-io/kit-ui"
 edit_uri = "edit/main/docs/"
 extra_css = ["stylesheets/docs.css", "assets/previews/previews.css"]
-extra_javascript = [{ path = "assets/previews/previews.js", type = "module" }]
+extra_javascript = [
+  { path = "assets/previews/previews.js", type = "module" },
+  { path = "javascripts/markdown-actions.js", type = "module" },
+]
 
 nav = [
   { "Overview" = "index.md" },

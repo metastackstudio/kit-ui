@@ -3,7 +3,15 @@
 // Shadow DOM; `ssr: false` scenarios emit an empty host with reserved height
 // and mount on the client. Fails on unknown names and SSR errors.
 import { Glob } from "bun";
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { PreviewComponentMeta, PreviewScenarioMeta } from "../src/previews/types";
@@ -28,6 +36,8 @@ export interface PreviewProcessOptions {
 }
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const CONFIG_PATH = path.join(ROOT, "zensical.toml");
+const DOCS_DIR = path.join(ROOT, "docs");
 const SCENARIOS_DIR = path.join(ROOT, "src/previews/scenarios");
 const SCENARIO_ID = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/;
 const DEFAULT_BASE = "/docs/assets/previews/";
@@ -168,6 +178,183 @@ export function processPreviewFences(
   return { html: output, count };
 }
 
+export function navMarkdownSources(configText: string): string[] {
+  const sources: string[] = [];
+  const seen = new Set<string>();
+  for (const match of configText.matchAll(/"([^"\n]+\.md)"/g)) {
+    const source = match[1];
+    if (!source || seen.has(source)) continue;
+    if (source.startsWith("/") || source.split("/").includes("..")) {
+      throw new Error(`zensical.toml nav lists an unsafe Markdown path: ${source}`);
+    }
+    seen.add(source);
+    sources.push(source);
+  }
+  if (sources.length === 0) throw new Error("zensical.toml nav lists no Markdown documents");
+  return sources;
+}
+
+export function markdownTwinPath(source: string): string {
+  if (source === "index.md") return "index.md";
+  if (source.endsWith("/index.md")) return `${source.slice(0, -"/index.md".length)}.md`;
+  return source;
+}
+
+/** Copies every nav-listed Markdown source beside its rendered page, plus
+ * flattened section-index aliases such as components.md for components/index.md. */
+export function publishMarkdownTwins(
+  docsDir: string,
+  siteDir: string,
+  sources: readonly string[],
+): number {
+  const written = new Set<string>();
+  const publish = (target: string, sourceFile: string): void => {
+    if (written.has(target)) return;
+    written.add(target);
+    const destination = path.join(siteDir, target);
+    mkdirSync(path.dirname(destination), { recursive: true });
+    copyFileSync(sourceFile, destination);
+  };
+  for (const source of sources) {
+    const sourceFile = path.join(docsDir, source);
+    if (!existsSync(sourceFile)) {
+      throw new Error(`nav Markdown source is missing: docs/${source}`);
+    }
+    publish(source, sourceFile);
+    const twin = markdownTwinPath(source);
+    if (twin !== source) publish(twin, sourceFile);
+  }
+  return written.size;
+}
+
+function navPages(configText: string): Array<{ section: string; label: string; source: string }> {
+  const config = Bun.TOML.parse(configText) as {
+    project?: { nav?: unknown };
+  };
+  const nav = config.project?.nav;
+  if (!Array.isArray(nav)) throw new Error("zensical.toml is missing project.nav");
+  const pages: Array<{ section: string; label: string; source: string }> = [];
+  for (const item of nav as unknown[]) {
+    if (typeof item !== "object" || item === null) continue;
+    for (const [section, value] of Object.entries(item as Record<string, unknown>)) {
+      if (typeof value === "string") {
+        if (value.endsWith(".md")) pages.push({ section, label: section, source: value });
+        continue;
+      }
+      if (!Array.isArray(value)) continue;
+      for (const entry of value as unknown[]) {
+        if (typeof entry !== "object" || entry === null) continue;
+        for (const [label, source] of Object.entries(entry as Record<string, unknown>)) {
+          if (typeof source === "string" && source.endsWith(".md")) {
+            pages.push({ section, label, source });
+          }
+        }
+      }
+    }
+  }
+  return pages;
+}
+
+function pageSummary(markdown: string): string {
+  let inComment = false;
+  let paragraph: string[] = [];
+  const flush = (): string | null => {
+    if (paragraph.length === 0) return null;
+    const text = paragraph
+      .join(" ")
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/[*_`]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    return text || null;
+  };
+  for (const rawLine of markdown.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line.startsWith("<!--")) {
+      inComment = !line.includes("-->");
+      continue;
+    }
+    if (inComment) {
+      if (line.includes("-->")) inComment = false;
+      continue;
+    }
+    if (!line) {
+      const summary = flush();
+      if (summary) return summary;
+      continue;
+    }
+    if (line.startsWith("#") || line.startsWith("```") || line.startsWith("|")) {
+      const summary = flush();
+      if (summary) return summary;
+      continue;
+    }
+    paragraph.push(line);
+  }
+  return flush() ?? "";
+}
+
+export function generateLlmsTxt(configText: string, docsDir: string): string {
+  const config = Bun.TOML.parse(configText) as {
+    project?: { site_url?: string; site_description?: string };
+  };
+  const siteUrl = config.project?.site_url;
+  if (!siteUrl) throw new Error("zensical.toml is missing project.site_url");
+  const baseUrl = siteUrl.replace(/\/?$/, "/");
+  const description =
+    config.project?.site_description ?? "Shared Svelte 5 component library for kenn-io frontends.";
+  const pages = navPages(configText);
+  const sections = new Map<string, typeof pages>();
+  for (const page of pages) {
+    const list = sections.get(page.section) ?? [];
+    list.push(page);
+    sections.set(page.section, list);
+  }
+  const lines = [
+    "# kit-ui",
+    "",
+    `> ${description}`,
+    "",
+    "Every docs page has a plain Markdown twin for machine readers and prompt context:",
+    "replace the trailing `/` in a page URL with `.md` (for example,",
+    "`/docs/components/button/` -> `/docs/components/button.md`, `/docs/` ->",
+    "`/docs/index.md`, and `/docs/components/` -> `/docs/components.md`).",
+    "",
+  ];
+  for (const [section, entries] of sections) {
+    lines.push(`## ${section}`, "");
+    for (const entry of entries) {
+      const sourceFile = path.join(docsDir, entry.source);
+      const summary = existsSync(sourceFile) ? pageSummary(readFileSync(sourceFile, "utf8")) : "";
+      const url = `${baseUrl}${markdownTwinPath(entry.source)}`;
+      lines.push(`- [${entry.label}](${url})${summary ? `: ${summary}` : ""}`);
+    }
+    lines.push("");
+  }
+  return `${lines.join("\n").trimEnd()}\n`;
+}
+
+export function publishDocsMetadata(
+  docsDir: string,
+  siteDir: string,
+): {
+  markdownFiles: number;
+  llmsTxt: boolean;
+} {
+  const configText = readFileSync(CONFIG_PATH, "utf8");
+  const sources = navMarkdownSources(configText);
+  const markdownFiles = publishMarkdownTwins(docsDir, siteDir, sources);
+  const llms = generateLlmsTxt(configText, docsDir);
+  for (const target of new Set([
+    path.join(siteDir, "llms.txt"),
+    path.join(path.dirname(siteDir), "llms.txt"),
+  ])) {
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, llms);
+  }
+  return { markdownFiles, llmsTxt: true };
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const argValue = (name: string): string | undefined => {
@@ -208,6 +395,8 @@ async function main(): Promise<void> {
   console.log(
     `previews: injected ${total} preview${total === 1 ? "" : "s"} across ${files.length} HTML files (${catalog.size} scenarios registered)`,
   );
+  const metadata = publishDocsMetadata(DOCS_DIR, siteDir);
+  console.log(`docs metadata: published ${metadata.markdownFiles} Markdown files and llms.txt`);
 }
 
 if (import.meta.main) await main();

@@ -67,6 +67,87 @@ test("all-components index lists every component in searchable Markdown", async 
   expect(errors).toEqual([]);
 });
 
+test("document header offers Markdown twins, llms.txt, and source links", async ({
+  page,
+  request,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/docs/components/button/", { waitUntil: "domcontentloaded" });
+  const header = page.locator(".md-content .kit-page-actions");
+  await expect(header).toBeVisible();
+  expect(
+    await page.locator(".md-content").evaluate((content) => {
+      const actions = content.querySelector(".kit-page-actions");
+      const heading = content.querySelector("h1");
+      return Boolean(
+        actions &&
+        heading &&
+        actions.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    }),
+  ).toBe(true);
+
+  const viewMarkdown = header.locator("[data-view-markdown]");
+  await expect(viewMarkdown).toHaveText("View as Markdown");
+  expect(
+    await viewMarkdown.evaluate((link) => new URL((link as HTMLAnchorElement).href).pathname),
+  ).toBe("/docs/components/button.md");
+  const copyMarkdown = header.locator("[data-copy-markdown]");
+  await expect(copyMarkdown).toHaveText("Copy Markdown");
+  await expect(copyMarkdown).toHaveAttribute("data-copy-markdown", "/docs/components/button.md");
+  const llmsLink = header.locator("a.kit-md-action").filter({ hasText: "llms.txt" });
+  await expect(llmsLink).toHaveText("llms.txt");
+  expect(
+    await llmsLink.evaluate((link) => new URL((link as HTMLAnchorElement).href).pathname),
+  ).toBe("/llms.txt");
+
+  const markdown = await request.get("/docs/components/button.md");
+  expect(markdown.ok()).toBe(true);
+  expect(markdown.headers()["content-type"]).toContain("text/markdown");
+  expect(await markdown.text()).toContain("```kit-demo\nbutton/variants\n```");
+  const llms = await request.get("/llms.txt");
+  expect(llms.ok()).toBe(true);
+  expect(await llms.text()).toContain(
+    "[Button](https://kit-ui.vercel.app/docs/components/button.md)",
+  );
+
+  await expect(header.locator('a[rel="edit"]')).toHaveAttribute(
+    "href",
+    "https://github.com/kenn-io/kit-ui/edit/main/docs/components/button.md",
+  );
+  await expect(header.locator('a[title="View source of this page"]')).toHaveAttribute(
+    "href",
+    "https://github.com/kenn-io/kit-ui/raw/main/docs/components/button.md",
+  );
+
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await copyMarkdown.click();
+  await expect(copyMarkdown).toHaveText("Copied");
+  await expect(copyMarkdown).toBeEnabled();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("# Button");
+
+  await page.goto("/docs/components/", { waitUntil: "domcontentloaded" });
+  const indexHeader = page.locator(".md-content .kit-page-actions");
+  expect(
+    await indexHeader
+      .locator("[data-view-markdown]")
+      .evaluate((link) => new URL((link as HTMLAnchorElement).href).pathname),
+  ).toBe("/docs/components.md");
+  const indexMarkdown = await request.get("/docs/components.md");
+  expect(indexMarkdown.ok()).toBe(true);
+  expect(await indexMarkdown.text()).toContain("# All components");
+
+  await page.goto("/docs/", { waitUntil: "domcontentloaded" });
+  expect(
+    await page
+      .locator(".md-content .kit-page-actions [data-view-markdown]")
+      .evaluate((link) => new URL((link as HTMLAnchorElement).href).pathname),
+  ).toBe("/docs/index.md");
+  expect(errors).toEqual([]);
+});
+
 test("header links to Discord beside search and repository", async ({ page }) => {
   await page.goto("/docs/components/", { waitUntil: "domcontentloaded" });
   const link = page.locator(".md-header a.kit-discord-link");
