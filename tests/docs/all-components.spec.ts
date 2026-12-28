@@ -67,6 +67,32 @@ test("all-components index lists every component in searchable Markdown", async 
   expect(errors).toEqual([]);
 });
 
+test("header links to Discord beside search and repository", async ({ page }) => {
+  await page.goto("/docs/components/", { waitUntil: "domcontentloaded" });
+  const link = page.locator(".md-header a.kit-discord-link");
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("href", "https://discord.gg/fDnmxB8Wkq");
+  await expect(link).toHaveAttribute("title", "Join Discord");
+  await expect(link).toHaveAttribute("aria-label", "Join Discord");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(link.locator("svg")).toBeVisible();
+
+  const positions = await page.locator(".md-header").evaluate((header) => {
+    const search = header.querySelector(".md-search")?.getBoundingClientRect();
+    const discord = header.querySelector(".kit-discord-link")?.getBoundingClientRect();
+    const source = header.querySelector(".md-header__source")?.getBoundingClientRect();
+    return {
+      searchRight: search?.right ?? Number.NaN,
+      discordLeft: discord?.left ?? Number.NaN,
+      discordRight: discord?.right ?? Number.NaN,
+      sourceLeft: source?.left ?? Number.NaN,
+    };
+  });
+  expect(positions.discordLeft).toBeGreaterThanOrEqual(positions.searchRight - 1);
+  expect(positions.discordRight).toBeLessThanOrEqual(positions.sourceLeft + 1);
+});
+
 test("heavy scenarios are gated and do not load before interaction or scroll", async ({
   page,
   request,

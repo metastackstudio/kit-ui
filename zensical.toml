@@ -105,6 +105,7 @@ nav = [
 
 [project.theme]
 variant = "modern"
+custom_dir = "docs/overrides"
 favicon = "assets/favicon.svg"
 logo = "assets/favicon.svg"
 font = false
