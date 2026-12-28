@@ -100,6 +100,8 @@
   }
 
   .workspace-reopen {
+    display: flex;
+    justify-content: flex-end;
     margin-top: var(--space-5);
   }
 
