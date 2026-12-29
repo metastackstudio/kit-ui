@@ -9,6 +9,9 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'kenn-io/actions@main'
         - 'step-security/setup-bun@v2.1.3'
+    '.github/workflows/docs-pages.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'step-security/setup-bun@v2.1.3'
     '.github/workflows/workflow-validation.yml':
         - 'actions/checkout@v7.0.1'
 dependencies:

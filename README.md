@@ -8,6 +8,10 @@ Svelte, TypeScript strict.
 
 The documentation site is built with [Zensical](https://zensical.org) from the
 Markdown sources in `docs/` and Zensical configuration in `zensical.toml`.
+It is published at
+[metastack.studio/kit-ui-docs](https://metastack.studio/kit-ui-docs/) from the
+`metastackstudio/kit-ui-docs` repository by the `Docs Pages` workflow on pushes
+to `main`.
 The Python toolchain is pinned in `pyproject.toml`/`uv.lock` and run through
 `uv` (the same runner the other kenn projects use).
 
@@ -15,6 +19,7 @@ The Python toolchain is pinned in `pyproject.toml`/`uv.lock` and run through
 uv sync --frozen --no-dev   # once: create .venv with pinned zensical
 bun run docs:dev            # serve docs at http://localhost:8000 (previews watch-built)
 bun run docs:build          # previews -> SSR -> generate index -> Zensical -> inject
+bun run docs:build:pages    # docs:build with the kit-ui-docs asset base
 bun run previews:build      # only the live-preview client bundle
 bun run previews:ssr        # only the scenario SSR bundle (svelte/server)
 bun run generate:previews-index  # regenerate docs/components/index.md from docs front matter

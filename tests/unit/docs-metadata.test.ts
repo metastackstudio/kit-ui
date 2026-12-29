@@ -121,7 +121,7 @@ describe("docs metadata", () => {
     const text = generateLlmsTxt(CONFIG, path.join(ROOT, "docs"));
     for (const source of sources) {
       const twin = markdownTwinPath(source);
-      expect(text).toContain(`https://kit-ui.vercel.app/docs/${twin}`);
+      expect(text).toContain(`https://metastack.studio/kit-ui-docs/${twin}`);
     }
   });
 });

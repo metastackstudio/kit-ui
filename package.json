@@ -171,6 +171,7 @@
     "build:demo": "vp build",
     "previews:ssr": "bun scripts/build-previews-ssr.ts",
     "docs:build": "bun run previews:build && bun run previews:ssr && bun run generate:previews-index && uv run --frozen --no-dev zensical build --config-file zensical.toml && bun scripts/postprocess-docs.ts",
+    "docs:build:pages": "KIT_UI_PREVIEWS_BASE=/kit-ui-docs/assets/previews/ bun run docs:build",
     "previews:build": "vp build --config vite.previews.config.ts",
     "previews:watch": "vp build --config vite.previews.config.ts --watch",
     "docs:dev": "bun scripts/docs-dev.ts",

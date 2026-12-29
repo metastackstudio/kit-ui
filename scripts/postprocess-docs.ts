@@ -244,6 +244,7 @@ export function generateLlmsTxt(configText: string, docsDir: string): string {
   const siteUrl = config.project?.site_url;
   if (!siteUrl) throw new Error("zensical.toml is missing project.site_url");
   const baseUrl = siteUrl.replace(/\/?$/, "/");
+  const basePath = new URL(baseUrl).pathname.replace(/\/?$/, "/");
   const description =
     config.project?.site_description ?? "Shared Svelte 5 component library for kenn-io frontends.";
   const pages = navPages(configText);
@@ -260,8 +261,8 @@ export function generateLlmsTxt(configText: string, docsDir: string): string {
     "",
     "Every docs page has a plain Markdown twin for machine readers and prompt context:",
     "replace the trailing `/` in a page URL with `.md` (for example,",
-    "`/docs/components/button/` -> `/docs/components/button.md`, `/docs/` ->",
-    "`/docs/index.md`, and `/docs/components/` -> `/docs/components.md`).",
+    `\`${basePath}components/button/\` -> \`${basePath}components/button.md\`, \`${basePath}\` ->`,
+    `\`${basePath}index.md\`, and \`${basePath}components/\` -> \`${basePath}components.md\`).`,
     "",
   ];
   for (const [section, entries] of sections) {

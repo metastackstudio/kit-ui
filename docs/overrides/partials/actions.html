@@ -1,12 +1,15 @@
 {# Zensical document header override: Markdown/llms.txt actions above each page heading. #}
 {% set md_href = none %}
 {% if page and page.canonical_url %}
-  {% set site_origin = config.site_url | replace('/docs/', '') %}
-  {% if page.canonical_url == config.site_url %}
-    {% set md_href = "/docs/index.md" %}
-  {% elif page.canonical_url[-1:] == "/" %}
-    {% set md_href = (page.canonical_url[:-1] ~ ".md") | replace(site_origin, "") %}
+  {% set page_path = page.canonical_url | replace(config.site_url, "") %}
+  {% if page_path == "" %}
+    {% set md_path = "index.md" %}
+  {% elif page_path[-1:] == "/" %}
+    {% set md_path = page_path[:-1] ~ ".md" %}
+  {% else %}
+    {% set md_path = page_path ~ ".md" %}
   {% endif %}
+  {% set md_href = md_path | url %}
 {% endif %}
 {% if md_href or page.edit_url %}
   <div class="kit-page-actions">
@@ -14,7 +17,7 @@
       <div class="kit-md-actions" role="group" aria-label="Markdown">
         <a href="{{ md_href }}" class="kit-md-action" data-view-markdown>View as Markdown</a>
         <button type="button" class="kit-md-action" data-copy-markdown="{{ md_href }}">Copy Markdown</button>
-        <a href="/llms.txt" class="kit-md-action">llms.txt</a>
+        <a href="{{ 'llms.txt' | url }}" class="kit-md-action">llms.txt</a>
       </div>
     {% endif %}
     {% if page.edit_url %}

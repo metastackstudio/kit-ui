@@ -1,6 +1,6 @@
 [project]
 site_name = "kit-ui"
-site_url = "https://kit-ui.vercel.app/docs/"
+site_url = "https://metastack.studio/kit-ui-docs/"
 site_description = "Shared Svelte 5 component library for kenn-io frontends."
 site_author = "Kenn Software LLC"
 copyright = 'Copyright &copy; 2026 <a href="https://kenn.io">Kenn Software LLC</a>'

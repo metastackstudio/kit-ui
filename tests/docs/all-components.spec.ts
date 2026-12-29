@@ -97,12 +97,12 @@ test("document header offers Markdown twins, llms.txt, and source links", async 
   ).toBe("/docs/components/button.md");
   const copyMarkdown = header.locator("[data-copy-markdown]");
   await expect(copyMarkdown).toHaveText("Copy Markdown");
-  await expect(copyMarkdown).toHaveAttribute("data-copy-markdown", "/docs/components/button.md");
+  await expect(copyMarkdown).toHaveAttribute("data-copy-markdown", "../button.md");
   const llmsLink = header.locator("a.kit-md-action").filter({ hasText: "llms.txt" });
   await expect(llmsLink).toHaveText("llms.txt");
   expect(
     await llmsLink.evaluate((link) => new URL((link as HTMLAnchorElement).href).pathname),
-  ).toBe("/llms.txt");
+  ).toBe("/docs/llms.txt");
 
   const markdown = await request.get("/docs/components/button.md");
   expect(markdown.ok()).toBe(true);
@@ -112,10 +112,10 @@ test("document header offers Markdown twins, llms.txt, and source links", async 
   expect(markdownText).toContain("```kit-demo\nbutton/variants\n```");
   expect(markdownText.startsWith("# Button\n")).toBe(true);
   expect(markdownText).not.toContain("preview:");
-  const llms = await request.get("/llms.txt");
+  const llms = await request.get("/docs/llms.txt");
   expect(llms.ok()).toBe(true);
   expect(await llms.text()).toContain(
-    "[Button](https://kit-ui.vercel.app/docs/components/button.md)",
+    "[Button](https://metastack.studio/kit-ui-docs/components/button.md)",
   );
 
   await expect(header.locator('a[rel="edit"]')).toHaveAttribute(
