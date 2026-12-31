@@ -235,6 +235,16 @@ test("age label opens its tooltip on hover and keeps the reserved layout", async
 
   await page.mouse.move(0, 0);
   await expect(page.getByRole("tooltip")).toHaveCount(0);
+
+  await row.getByRole("button", { name: "Refresh with breakdown" }).click();
+  const status = row.getByRole("status");
+  await expect(status).toHaveText("Refreshed, no changes");
+  await expect(row.locator(".kit-refresh-control__age")).toHaveCount(0);
+  await status.hover();
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toContainText("Top sessions");
+  await page.mouse.move(0, 0);
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
 });
 
 test("the small size sets a quiet glyph tight against the status", async ({ page }) => {
