@@ -143,7 +143,7 @@
 
 <DemoSection
   title="Busy state"
-  description="Set busy while a button's action runs. The label and icons hide in place and a spinner sits over them at the button's center, so the button keeps its size and its neighbors stay put. A busy button keeps focus and full color but ignores activation, even when it is also disabled; busyLabel names it for assistive technology. Click a button to run a two-second task."
+  description="Set busy while a button's action runs. The label and icons hide in place and a spinner sits over them at the button's center, so the button keeps its size and its neighbors stay put. With reduced motion, the spinner overlay is omitted and the label stays visible. A busy button keeps focus and full color but ignores activation, even when it is also disabled; busyLabel names it for assistive technology. Click a button to run a two-second task."
   code={`<Button label="Refresh" busy={refreshing} busyLabel="Refresh, refreshing…" onclick={refresh} />
 <Button label="Save changes" tone="info" surface="solid" busy={saving} onclick={save} />
 <Button ariaLabel="Merge" tone="success" surface="soft" busy={merging} onclick={merge}>

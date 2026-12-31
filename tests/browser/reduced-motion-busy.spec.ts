@@ -7,24 +7,28 @@ test("loading indicators stay visible and static with reduced motion", async ({ 
   const spinner = page.getByRole("status", { name: "Loading sessions" });
   await expect(spinner).toBeVisible();
   await expect(spinner).toHaveCSS("animation-name", "none");
-  await expect(spinner).toHaveCSS("border-right-color", "rgba(0, 0, 0, 0)");
+  const border = await spinner.evaluate((el) => {
+    const styles = getComputedStyle(el);
+    return { left: styles.borderLeftColor, right: styles.borderRightColor };
+  });
+  expect(border.right).toBe(border.left);
 
   await gotoPage(page, "button");
   await page.getByRole("switch", { name: "All busy" }).click();
   const button = page.getByRole("button", { name: "Refresh, refreshing…" }).first();
-  const buttonSpinner = button.locator(".kit-spinner");
-  await expect(buttonSpinner).toBeVisible();
-  await expect(buttonSpinner).toHaveCSS("animation-name", "none");
+  await expect(button).toHaveAttribute("aria-disabled", "true");
+  await expect(button.locator(".kit-button__busy")).toBeHidden();
+  await expect(button.locator(".kit-button__label")).toHaveCSS("opacity", "1");
+  await expect(button.locator(".kit-button__label")).toContainText("Refresh");
   await expect(button.locator(".kit-button__busy")).toHaveAttribute("aria-hidden", "true");
 
   await gotoPage(page, "icon-button");
   await page.getByRole("button", { name: "Refresh example", exact: true }).click();
   const icon = page.getByRole("button", { name: "Refresh example, refreshing…" });
-  const iconSpinner = icon.locator(".kit-icon-button__spinner");
-  await expect(iconSpinner).toBeVisible();
-  await expect(iconSpinner).toHaveCSS("animation-name", "none");
-  await expect(iconSpinner).toHaveAttribute("aria-hidden", "true");
-  await expect(iconSpinner).toHaveCSS("border-right-color", "rgba(0, 0, 0, 0)");
+  await expect(icon).toHaveAttribute("aria-disabled", "true");
+  await expect(icon.locator(".kit-icon-button__spinner")).toBeHidden();
+  await expect(icon.locator(".kit-icon-button__spinner")).toHaveAttribute("aria-hidden", "true");
+  await expect(icon.locator(".kit-icon-button__icon")).toHaveCSS("visibility", "visible");
 });
 
 test("spinner follows a change in motion preference", async ({ page }) => {

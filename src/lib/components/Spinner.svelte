@@ -28,13 +28,13 @@
     flex-shrink: 0;
   }
 
-  /* Matches MEDIA.reducedMotion in breakpoints.ts. A stationary open ring
-   * remains recognizable as a loading indicator without relying on motion. */
+  /* Matches MEDIA.reducedMotion in breakpoints.ts. A stationary ring remains
+   * recognizable as a loading indicator without relying on motion. A complete
+   * ring avoids looking like a letter C when several indicators appear together. */
   @media (prefers-reduced-motion: reduce) {
     .kit-spinner {
       animation: none;
       border-color: currentColor;
-      border-right-color: transparent;
     }
   }
 
@@ -42,8 +42,6 @@
     .kit-spinner {
       forced-color-adjust: none;
       border-color: CanvasText;
-      border-right-color: transparent;
-      border-top-color: CanvasText;
     }
   }
 </style>

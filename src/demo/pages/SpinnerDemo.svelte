@@ -5,7 +5,7 @@
 
 <DemoSection
   title="Sizes"
-  description="The loading indicator becomes a static open ring when reduced motion is enabled. Pair it with visible loading text where the context is not clear."
+  description="The spinner stays visible as a stationary complete ring when reduced motion is enabled. Pair it with visible loading text where the context is not clear."
   code={`<Spinner />
 <Spinner size={16} />
 <Spinner size={40} label="Loading sessions" />`}
