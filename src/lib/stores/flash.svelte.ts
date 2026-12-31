@@ -1,3 +1,5 @@
+import { tick } from "svelte";
+
 export type FlashTone = "neutral" | "info" | "success" | "warning" | "danger";
 
 /** A single follow-up control in a banner, such as Undo. Running it
@@ -8,7 +10,10 @@ export interface FlashAction {
 }
 
 export interface FlashOptions {
-  durationMs?: number;
+  /** Null keeps this non-critical acknowledgement until dismissed. */
+  durationMs?: number | null;
+  /** Set false when another surface already announces this message. */
+  announce?: boolean;
   /** Semantic accent for the banner (neutral default). */
   tone?: FlashTone;
   action?: FlashAction;
@@ -16,7 +21,7 @@ export interface FlashOptions {
 
 export interface FlashState {
   message: string;
-  durationMs: number;
+  durationMs: number | null;
   /** Optional on the public shape (external mocks/wrappers predate it);
    * consumers should read it as `tone ?? "neutral"`. */
   tone?: FlashTone;
@@ -41,6 +46,8 @@ const DEFAULT_DURATION_MS = 4000;
 let flashes = $state<FlashState[]>([]);
 const timers = new Map<number, ReturnType<typeof setTimeout>>();
 let nextId = 0;
+let announcement = $state<FlashState | null>(null);
+let announcementVersion = 0;
 
 /** Show a flash. The second argument keeps the original duration-only
  * form (`showFlash("Saved", 10000)`) and also accepts an options object
@@ -52,8 +59,9 @@ export function showFlash(msg: string, opts: number | FlashOptions = {}): number
     durationMs = DEFAULT_DURATION_MS,
     tone = "neutral",
     action,
+    announce = true,
   }: FlashOptions = typeof opts === "number" ? { durationMs: opts } : opts;
-  if (!Number.isFinite(durationMs) || durationMs <= 0) {
+  if (durationMs !== null && (!Number.isFinite(durationMs) || durationMs <= 0)) {
     durationMs = DEFAULT_DURATION_MS;
   }
   // Untyped callers can pass anything; unknown tones render neutral
@@ -65,11 +73,21 @@ export function showFlash(msg: string, opts: number | FlashOptions = {}): number
   for (let i = 0; i < overflow; i += 1) {
     dismissFlash(flashes[0]!.id);
   }
-  flashes = [...flashes, { message: msg, durationMs, tone, action, id }];
-  timers.set(
-    id,
-    setTimeout(() => dismissFlash(id), durationMs),
-  );
+  const flash = { message: msg, durationMs, tone, action, id };
+  flashes = [...flashes, flash];
+  const version = ++announcementVersion;
+  announcement = null;
+  if (announce) {
+    void tick().then(() => {
+      if (version === announcementVersion) announcement = flash;
+    });
+  }
+  if (durationMs !== null) {
+    timers.set(
+      id,
+      setTimeout(() => dismissFlash(id), durationMs),
+    );
+  }
   return id;
 }
 
@@ -80,6 +98,11 @@ export function runFlashAction(id: number): void {
   if (!flash?.action) return;
   dismissFlash(id);
   flash.action.onclick();
+}
+
+/** Current transient announcement, read by the mounted banner. */
+export function getFlashAnnouncement(): FlashState | null {
+  return announcement;
 }
 
 /** All currently visible flashes, oldest first. */
@@ -107,8 +130,13 @@ export function dismissFlash(id?: unknown): void {
     for (const timer of timers.values()) clearTimeout(timer);
     timers.clear();
     flashes = [];
+    announcementVersion += 1;
+    announcement = null;
     return;
   }
+  // Cancel a pending announcement even if the flash was dismissed before tick.
+  if (id === nextId) announcementVersion += 1;
+  if (announcement?.id === id) announcement = null;
   const timer = timers.get(id);
   if (timer !== undefined) {
     clearTimeout(timer);
