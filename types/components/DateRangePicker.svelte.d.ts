@@ -4,8 +4,10 @@ interface Props extends CalendarNavLabels {
     weekStart?: WeekStart | undefined;
     selection: RangeSelection;
     onSelect: (selection: RangeSelection) => void;
-    /** Dim the trigger while the consumer reloads data. */
+    /** Guard selection while the consumer saves or reloads data. */
     busy?: boolean;
+    /** Accessible busy name; include the current range label. */
+    busyLabel?: string;
     /** Earliest known data date (YYYY-MM-DD); anchors the "All" preset. */
     earliestDate?: string | null;
     /** Popover edge alignment. Defaults to left. */

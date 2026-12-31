@@ -1,5 +1,9 @@
 # DatePicker
 
+Pass `busy={saving}` during a form save. The trigger stays focusable and
+ignores activation and date picks while busy. Show progress and any error
+once on the form's Save button or status channel, and unlock on failure.
+
 A single-date trigger and popover around [Calendar](calendar.md). Use it for
 one date, such as a start date; use [DateRangePicker](date-range-picker.md)
 for a span.
@@ -51,6 +55,7 @@ weekday names come from `locale`, and English names always work. Words such as
 | `ariaLabel`                               | `string`                 | `"Date"`                 | Trigger accessible name; the chosen date is appended.   |
 | `maxDate`                                 | `string \| null`         | `null`                   | Disables later days (`YYYY-MM-DD`).                     |
 | `disabled`                                | `boolean`                | `false`                  | Disables the trigger.                                   |
+| `busy`                                    | `boolean`                | `false`                  | Guards activation and picks while keeping focus.        |
 | `align`                                   | `"left" \| "right"`      | `"left"`                 | Popover edge alignment.                                 |
 | `block`                                   | `boolean`                | `false`                  | Stretches the trigger to its container.                 |
 | `dialogLabel`                             | `string`                 | `"Select date"`          | Popover accessible name.                                |

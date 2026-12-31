@@ -33,8 +33,10 @@
     weekStart?: WeekStart | undefined;
     selection: RangeSelection;
     onSelect: (selection: RangeSelection) => void;
-    /** Dim the trigger while the consumer reloads data. */
+    /** Guard selection while the consumer saves or reloads data. */
     busy?: boolean;
+    /** Accessible busy name; include the current range label. */
+    busyLabel?: string;
     /** Earliest known data date (YYYY-MM-DD); anchors the "All" preset. */
     earliestDate?: string | null;
     /** Popover edge alignment. Defaults to left. */
@@ -88,6 +90,7 @@
     selection,
     onSelect,
     busy = false,
+    busyLabel = undefined,
     earliestDate = null,
     align = "left",
     maxDate = null,
@@ -194,6 +197,7 @@
   }
 
   function submitPhrase(): void {
+    if (busy) return;
     endKeyPress();
     const range = typed;
     if (!range) {
@@ -352,6 +356,7 @@
   }
 
   async function toggleOpen(): Promise<void> {
+    if (busy) return;
     endKeyPress();
     open = !open;
     clearPhrase();
@@ -383,6 +388,7 @@
   }
 
   function applyRelative(days: number): void {
+    if (busy) return;
     clearPhrase();
     const sel: RangeSelection = { mode: "relative", days };
     calAnchor = clampDate(resolveRange(sel, earliestDate, weekStart).to, maxDate);
@@ -391,6 +397,7 @@
   }
 
   function applyCalendar(unit: CalendarUnit, anchor: string): void {
+    if (busy) return;
     clearPhrase();
     const clampedAnchor = clampDate(anchor, maxDate);
     calUnit = unit;
@@ -405,6 +412,7 @@
   // completes it (an earlier second click swaps the ends so consumers always
   // get ordered bounds), and only a complete range commits.
   function pickCustomDay(date: string): void {
+    if (busy) return;
     // A click takes over from a typed preview and starts a fresh range.
     if (typed) customPending = false;
     clearPhrase();
@@ -451,6 +459,13 @@
     ];
     return () => cleanups.forEach((cleanup) => cleanup());
   });
+
+  function guardBusy(event: Event): void {
+    if (!busy) return;
+    if (event instanceof KeyboardEvent && event.key === "Tab") return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
 </script>
 
 {#snippet pillGroup(
@@ -479,7 +494,6 @@
   class:kit-date-range-picker--busy={busy}
   class:kit-date-range-picker--block={block}
   bind:this={containerEl}
-  aria-busy={busy}
 >
   <button
     class="kit-date-range-picker__trigger kit-control-states"
@@ -488,6 +502,10 @@
     title={label}
     bind:this={triggerEl}
     onclick={toggleOpen}
+    onclickcapture={guardBusy}
+    onkeydowncapture={guardBusy}
+    aria-disabled={busy ? "true" : undefined}
+    aria-label={busy && busyLabel ? busyLabel : undefined}
     aria-haspopup="dialog"
     aria-expanded={open}
   >
@@ -496,7 +514,10 @@
     </span>
     <span class="kit-date-range-picker__trigger-label">{label}</span>
     <span class="kit-date-range-picker__trigger-chevron" class:open aria-hidden="true">
-      <ChevronDownIcon size="11" strokeWidth="2.2" />
+      {#if busy}<span class="kit-date-range-picker__busy">…</span>{:else}<ChevronDownIcon
+          size="11"
+          strokeWidth="2.2"
+        />{/if}
     </span>
   </button>
 
@@ -507,6 +528,9 @@
       bind:this={panelEl}
       role="dialog"
       aria-label={dialogLabel}
+      onclickcapture={guardBusy}
+      onkeydowncapture={guardBusy}
+      onbeforeinputcapture={guardBusy}
     >
       {#if textEntry}
         <DateTextField
@@ -609,6 +633,10 @@
 </div>
 
 <style>
+  .kit-date-range-picker__trigger.kit-date-range-picker__trigger[aria-disabled="true"] {
+    opacity: 1;
+    cursor: default;
+  }
   .kit-date-range-picker {
     position: relative;
     display: inline-flex;
@@ -657,8 +685,9 @@
     border-color: var(--accent-blue);
   }
 
-  .kit-date-range-picker--busy .kit-date-range-picker__trigger {
-    opacity: 0.7;
+  .kit-date-range-picker__busy {
+    color: var(--text-primary);
+    font-weight: var(--font-weight-semibold, 600);
   }
 
   .kit-date-range-picker__trigger-icon {

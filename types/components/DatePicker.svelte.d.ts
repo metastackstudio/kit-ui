@@ -11,6 +11,8 @@ interface Props extends CalendarNavLabels {
     /** Dates after this are disabled (YYYY-MM-DD). */
     maxDate?: string | null;
     disabled?: boolean;
+    /** Guard selection while a form save is in flight. */
+    busy?: boolean;
     /** Popover edge alignment. Defaults to left. */
     align?: "left" | "right";
     /** Stretch the trigger to fill its container. */

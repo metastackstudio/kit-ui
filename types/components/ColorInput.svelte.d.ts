@@ -25,6 +25,8 @@ interface Props {
     /** sm = 24px, md = 28px tall, matching TextInput. */
     size?: ColorInputSize;
     disabled?: boolean;
+    /** Lock all color choices while a form save is in flight. */
+    busy?: boolean;
     /** id of the hex text field, for an external `<label for>`. */
     id?: string;
     class?: string;
