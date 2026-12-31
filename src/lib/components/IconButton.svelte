@@ -189,6 +189,7 @@
 
   .kit-icon-button--busy[aria-disabled="true"] {
     opacity: 1;
+    cursor: progress;
   }
 
   .kit-icon-button__spinner {

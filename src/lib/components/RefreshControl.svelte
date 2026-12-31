@@ -233,10 +233,11 @@
   }
 
   /* Guarded as soon as the request starts; only the decorative spinner waits
-   * for the pending-action reveal, so the button must not dim in the meantime. */
+   * for the pending-action reveal, so the button must not dim in the meantime.
+   * The progress cursor comes from IconButton's busy state, so it also waits
+   * for the reveal and clears with completion rather than lingering in the tail. */
   .kit-refresh-control :global(.kit-refresh-control__btn--in-flight[aria-disabled="true"]) {
     opacity: 1;
-    cursor: progress;
   }
 
   .kit-refresh-control__announcement {

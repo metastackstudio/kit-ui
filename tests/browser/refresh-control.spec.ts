@@ -89,13 +89,17 @@ test("a fast manual refresh keeps its revealed spinner for the dwell tail", asyn
   const spinner = button.locator(".kit-icon-button__spinner");
   await page.getByRole("button", { name: "Fast next refresh" }).click();
   await button.click();
+  await expect(button).toHaveCSS("opacity", "1");
+  await expect(button).toHaveCSS("cursor", "default");
   await page.clock.fastForward(150);
   await expect(spinner).toBeVisible();
+  await expect(button).toHaveCSS("cursor", "progress");
   await expect(button).toHaveAccessibleName("Refresh usage data, refreshing…");
   await page.clock.fastForward(150);
   // The 300 ms request completes inside the 150–450 ms dwell window.
   await expect(status).toHaveText("Refreshed, no changes");
   await expect(button).not.toHaveAttribute("aria-disabled");
+  await expect(button).toHaveCSS("cursor", "pointer");
   await expect(button).toHaveAccessibleName("Refresh usage data");
   await expect(spinner).toBeVisible();
   await page.clock.fastForward(149);
