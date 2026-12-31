@@ -14,7 +14,7 @@ test("independent saves guard immediately and keep a decorative tail", async ({ 
   await expect(page.getByTestId("indicator-North")).toHaveAttribute("aria-hidden", "true");
   await page.clock.fastForward(150);
   await expect(north).toHaveAttribute("aria-disabled", "false");
-  await expect(page.getByRole("status")).toHaveText("North saved.");
+  await expect(page.locator('p[role="status"]')).toHaveText("North saved.");
   await expect(page.getByTestId("indicator-North")).toBeVisible();
   await page.clock.fastForward(150);
   await expect(page.getByTestId("indicator-North")).toHaveCount(0);

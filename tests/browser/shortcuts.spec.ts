@@ -71,7 +71,7 @@ test("Enter in a virtual list opens the row only, and combinations go to the app
 }) => {
   await gotoPage(page, "virtual-list");
   const fires = await registerCounters(page, ["enter", "ctrl+enter"]);
-  const opened = page.getByText(/^Opened /);
+  const opened = page.locator(".kit-flash-banner__text").filter({ hasText: /^Opened / });
   await page.getByRole("listbox", { name: "Sessions" }).focus();
   await page.keyboard.press("ArrowDown");
 
