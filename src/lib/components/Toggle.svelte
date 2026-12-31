@@ -1,10 +1,14 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
 
   interface Props {
     /** On/off state (bindable). */
     checked?: boolean;
     disabled?: boolean;
+    /** Guard changes while saving without removing focus. */
+    busy?: boolean;
+    /** Visible progress text. */
+    busyLabel?: string;
     /** Label text after the switch; use `children` for rich content. */
     label?: string | undefined;
     id?: string;
@@ -17,6 +21,7 @@
     ariaLabel?: string;
     /** Points at hint/error text elsewhere in the form. */
     ariaDescribedby?: string;
+    /** Called with the new checked state. A form reset also calls it. */
     onchange?: (checked: boolean) => void;
     class?: string;
     children?: Snippet;
@@ -25,6 +30,8 @@
   let {
     checked = $bindable(false),
     disabled = false,
+    busy = false,
+    busyLabel = "Saving…",
     label = undefined,
     id = undefined,
     name = undefined,
@@ -37,6 +44,39 @@
     children,
   }: Props = $props();
 
+  // The switch state at mount is what a form reset returns to, as the
+  // `checked` attribute is for a native checkbox.
+  const initialChecked = untrack(() => checked);
+
+  // A form reset restores the input without a change event. Read the native
+  // reset after it has happened (the reset event fires first), and keep the
+  // saved state while a save is in progress.
+  function syncOnReset(input: HTMLInputElement) {
+    const form = input.form;
+    if (!form) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onReset = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (busy) {
+          presses += 1;
+          return;
+        }
+        const next = input.checked;
+        if (next !== checked) {
+          checked = next;
+          onchange?.(next);
+        }
+        presses += 1;
+      });
+    };
+    form.addEventListener("reset", onReset);
+    return () => {
+      clearTimeout(timer);
+      form.removeEventListener("reset", onReset);
+    };
+  }
+
   // The browser has already moved the switch. When the app's binding refuses
   // the change, the value stays the same and nothing else would put it back.
   // An effect, so that it does not read the binding of a switch that the change
@@ -45,8 +85,27 @@
   let presses = $state(0);
   $effect(() => {
     void presses;
-    if (inputEl && inputEl.checked !== checked) inputEl.checked = checked;
+    if (!inputEl) return;
+    inputEl.checked = checked;
   });
+
+  // What bind:checked reads and writes. A form reset writes the native default,
+  // so this guards that path while busy as well.
+  const chosen = {
+    get value(): boolean {
+      return checked;
+    },
+    set value(next) {
+      if (busy) {
+        presses += 1;
+        return;
+      }
+      if (next === checked) return;
+      checked = next;
+      onchange?.(next);
+      presses += 1;
+    },
+  };
 </script>
 
 <label class={["kit-toggle", className]} class:kit-toggle--disabled={disabled}>
@@ -55,18 +114,29 @@
     class="kit-toggle__input"
     type="checkbox"
     role="switch"
-    bind:checked
+    bind:checked={chosen.value}
+    defaultChecked={initialChecked}
     {disabled}
     {id}
     {name}
     {value}
     {required}
+    aria-disabled={busy ? "true" : undefined}
+    onclick={(event) => {
+      if (busy) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }}
+    onkeydown={(event) => {
+      if (busy && event.key === " ") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }}
     aria-label={ariaLabel}
     aria-describedby={ariaDescribedby}
-    onchange={(event) => {
-      onchange?.(event.currentTarget.checked);
-      presses += 1;
-    }}
+    {@attach syncOnReset}
   />
   <span class="kit-toggle__track" aria-hidden="true">
     <span class="kit-toggle__knob"></span>
@@ -77,6 +147,7 @@
       {#if children}{@render children()}{/if}
     </span>
   {/if}
+  {#if busy}<span aria-hidden="true">{busyLabel}</span>{/if}
 </label>
 
 <style>

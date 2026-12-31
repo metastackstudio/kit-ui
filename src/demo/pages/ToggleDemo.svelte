@@ -5,6 +5,21 @@
   let notifications = $state(true);
   let autoSync = $state(false);
 
+  let saving = $state(false);
+  let savedChoice = $state(false);
+  let saveError = $state("");
+  function rejectChoice(next: boolean) {
+    if (saving) return;
+    saving = true;
+    savedChoice = next;
+    saveError = "";
+    setTimeout(() => {
+      savedChoice = false;
+      saving = false;
+      saveError = "Could not save. The choice was restored; try again.";
+    }, 1200);
+  }
+
   let submitted = $state("");
   function submitForm(event: SubmitEvent) {
     event.preventDefault();
@@ -69,6 +84,27 @@
       <Button type="submit" size="sm" label="Submit" />
     </div>
     <span class="form-result" data-testid="toggle-form-result">{submitted}</span>
+  </form>
+</DemoSection>
+
+<DemoSection
+  title="Saving a choice"
+  description="A guarded choice keeps its value and focus while saving, even if the form is reset."
+  code={`<Toggle checked busy label="Busy switch" />`}
+>
+  <form class="col">
+    <Toggle checked busy label="Busy switch" />
+    <Toggle
+      checked={savedChoice}
+      busy={saving}
+      label="Save digest"
+      ariaDescribedby="toggle-digest-error"
+      onchange={rejectChoice}
+    />
+    <div>
+      <Button type="reset" size="sm" label="Reset" />
+    </div>
+    <span id="toggle-digest-error" role="alert">{saveError}</span>
   </form>
 </DemoSection>
 

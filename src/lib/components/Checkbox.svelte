@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
 
   interface Props {
     /** Checked state (bindable). */
@@ -8,6 +8,10 @@
      * Purely visual on top of `checked`; the consumer owns clearing it. */
     indeterminate?: boolean;
     disabled?: boolean;
+    /** Guard changes while saving without removing focus. */
+    busy?: boolean;
+    /** Visible progress text. */
+    busyLabel?: string;
     /** Label text after the box; use `children` for rich label content. */
     label?: string | undefined;
     id?: string;
@@ -20,6 +24,7 @@
     ariaLabel?: string;
     /** Points at hint/error text elsewhere in the form. */
     ariaDescribedby?: string;
+    /** Called with the new checked state. A form reset also calls it. */
     onchange?: (checked: boolean) => void;
     class?: string;
     children?: Snippet;
@@ -29,6 +34,8 @@
     checked = $bindable(false),
     indeterminate = false,
     disabled = false,
+    busy = false,
+    busyLabel = "Saving…",
     label = undefined,
     id = undefined,
     name = undefined,
@@ -41,6 +48,39 @@
     children,
   }: Props = $props();
 
+  // The checkbox state at mount is what a form reset returns to, as the
+  // `checked` attribute is for a native checkbox.
+  const initialChecked = untrack(() => checked);
+
+  // A form reset restores the input without a change event. Read the native
+  // reset after it has happened (the reset event fires first), and keep the
+  // saved state while a save is in progress.
+  function syncOnReset(input: HTMLInputElement) {
+    const form = input.form;
+    if (!form) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onReset = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (busy) {
+          presses += 1;
+          return;
+        }
+        const next = input.checked;
+        if (next !== checked) {
+          checked = next;
+          onchange?.(next);
+        }
+        presses += 1;
+      });
+    };
+    form.addEventListener("reset", onReset);
+    return () => {
+      clearTimeout(timer);
+      form.removeEventListener("reset", onReset);
+    };
+  }
+
   // The browser has already moved the check and cleared the dash. When the
   // app's binding refuses the change, the value stays the same and nothing
   // else would put them back. An effect, so that it does not read the binding
@@ -49,10 +89,27 @@
   let presses = $state(0);
   $effect(() => {
     void presses;
-    if (!inputEl || inputEl.checked === checked) return;
+    if (!inputEl) return;
     inputEl.checked = checked;
     inputEl.indeterminate = indeterminate && !checked;
   });
+
+  // What bind:checked reads and writes. A form reset writes the native default,
+  // so this guards that path while busy as well.
+  const chosen = {
+    get value(): boolean {
+      return checked;
+    },
+    set value(next) {
+      if (busy || next === checked) {
+        presses += 1;
+        return;
+      }
+      checked = next;
+      onchange?.(next);
+      presses += 1;
+    },
+  };
 </script>
 
 <label class={["kit-checkbox", className]} class:kit-checkbox--disabled={disabled}>
@@ -60,18 +117,29 @@
     bind:this={inputEl}
     class="kit-checkbox__input"
     type="checkbox"
-    bind:checked
+    bind:checked={chosen.value}
+    defaultChecked={initialChecked}
     {disabled}
     {id}
     {name}
     {value}
     {required}
+    aria-disabled={busy ? "true" : undefined}
+    onclick={(event) => {
+      if (busy) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }}
+    onkeydown={(event) => {
+      if (busy && event.key === " ") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }}
     aria-label={ariaLabel}
     aria-describedby={ariaDescribedby}
-    onchange={(event) => {
-      onchange?.(event.currentTarget.checked);
-      presses += 1;
-    }}
+    {@attach syncOnReset}
     {@attach (el) => {
       // `indeterminate` is a DOM property, not an attribute — sync it so
       // the :indeterminate pseudo-class (which draws the dash) tracks the
@@ -93,4 +161,5 @@
       {#if children}{@render children()}{/if}
     </span>
   {/if}
+  {#if busy}<span aria-hidden="true">{busyLabel}</span>{/if}
 </label>

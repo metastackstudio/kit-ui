@@ -30,7 +30,9 @@ focusable and carries the shared focus ring on the drawn box.
 - Form contract: `name`, `value` (submitted when checked, native default
   "on"), `required` (native constraint validation), `id` — the underlying
   element is a real `<input type="checkbox">`, so submission, validation,
-  and form association via the surrounding `<form>` behave natively.
+  and form association via the surrounding `<form>` behave natively. A form
+  reset returns to the checked state at mount and reports the restored value
+  through the binding and `onchange`.
 - `disabled`, `ariaLabel` (for boxes with no visible label),
   `ariaDescribedby` (hint/error text), `onchange(checked)`, `class`.
 
@@ -86,3 +88,15 @@ follows `--icon-stroke`, and the fill/press/motion use the shared accent,
 
 `Toggle` (on/off switch) for boolean settings; `FilterDropdown` for
 multi-select option lists (it draws its own row checks).
+
+## Saving a choice
+
+Set `busy` immediately when a request starts to guard repeat changes while keeping
+the control focusable and its value visible. `busyLabel` changes the visible
+progress text (default `Saving…`); it is decorative to assistive technology,
+while `aria-disabled` communicates the guarded state. Native `disabled` is for
+unavailable controls, not progress. Use the operation-scoped pending-action
+helper to guard the handler immediately, including any delayed busy reveal.
+On failure restore or reconcile the saved value only if the request still owns
+the result, and show an associated error with one persistent live owner that
+says what failed and how to retry. Clear the error on retry.

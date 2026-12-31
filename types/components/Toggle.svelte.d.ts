@@ -1,8 +1,12 @@
-import type { Snippet } from "svelte";
+import { type Snippet } from "svelte";
 interface Props {
     /** On/off state (bindable). */
     checked?: boolean;
     disabled?: boolean;
+    /** Guard changes while saving without removing focus. */
+    busy?: boolean;
+    /** Visible progress text. */
+    busyLabel?: string;
     /** Label text after the switch; use `children` for rich content. */
     label?: string | undefined;
     id?: string;
@@ -15,6 +19,7 @@ interface Props {
     ariaLabel?: string;
     /** Points at hint/error text elsewhere in the form. */
     ariaDescribedby?: string;
+    /** Called with the new checked state. A form reset also calls it. */
     onchange?: (checked: boolean) => void;
     class?: string;
     children?: Snippet;

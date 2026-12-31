@@ -227,6 +227,20 @@
   </div>
 </DemoSection>
 
+<DemoSection
+  title="Saving a choice"
+  description="A guarded choice keeps its value and focus while saving."
+  code={`<SegmentedControl ariaLabel="Busy view" options={viewOptions} value="list" busy onchange={() => {}} />`}
+>
+  <SegmentedControl
+    ariaLabel="Busy view"
+    options={viewOptions}
+    value="list"
+    busy
+    onchange={() => {}}
+  />
+</DemoSection>
+
 <style>
   .snippet-row {
     display: flex;

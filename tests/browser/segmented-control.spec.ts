@@ -91,3 +91,19 @@ test("ArrowLeft and ArrowRight move the selection and wrap", async ({ page }) =>
   await page.keyboard.press("ArrowRight");
   await expect(filter.getByRole("radio", { name: "All" })).toBeChecked();
 });
+
+test("busy segments guard arrows and clicks with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gotoPage(page, "segmented-control");
+  const controls = group(page, "Busy view");
+  const selected = controls.getByRole("radio", { name: "List" });
+  await selected.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(selected).toBeFocused();
+  await expect(selected).toBeChecked();
+  await controls.getByRole("radio", { name: "Grid" }).click({ force: true });
+  await expect(selected).toBeChecked();
+  await expect(selected).toHaveAttribute("aria-disabled", "true");
+  await expect(selected).not.toHaveAttribute("disabled");
+  await expect(selected).not.toHaveAttribute("aria-busy");
+});

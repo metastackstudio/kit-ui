@@ -72,3 +72,15 @@ each option deserves its own line. For a compact inline view switcher use
 [SegmentedControl](segmented-control.md); for longer lists use
 [SelectDropdown](select-dropdown.md); for a single on/off choice use
 [Checkbox](checkbox.md) or [Toggle](toggle.md).
+
+## Saving a choice
+
+Set `busy` immediately when a request starts to guard repeat changes while keeping
+the control focusable and its value visible. `busyLabel` changes the visible
+progress text (default `Saving…`); it is decorative to assistive technology,
+while `aria-disabled` communicates the guarded state. Native `disabled` is for
+unavailable controls, not progress. Use the operation-scoped pending-action
+helper to guard the handler immediately, including any delayed busy reveal.
+On failure restore or reconcile the saved value only if the request still owns
+the result, and show an associated error with one persistent live owner that
+says what failed and how to retry. Clear the error on retry.

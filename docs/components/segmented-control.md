@@ -105,3 +105,15 @@ out as flex with a small gap):
 button's `aria-label`, so icon-only segments keep an accessible name
 (pair with `option.title` for a pointer tooltip). Mark decorative icons
 `aria-hidden`.
+
+## Saving a choice
+
+Set `busy` immediately when a request starts to guard repeat changes while keeping
+the control focusable and its value visible. `busyLabel` changes the visible
+progress text (default `Saving…`); it is decorative to assistive technology,
+while `aria-disabled` communicates the guarded state. Native `disabled` is for
+unavailable controls, not progress. Use the operation-scoped pending-action
+helper to guard the handler immediately, including any delayed busy reveal.
+On failure restore or reconcile the saved value only if the request still owns
+the result, and show an associated error with one persistent live owner that
+says what failed and how to retry. Clear the error on retry.
