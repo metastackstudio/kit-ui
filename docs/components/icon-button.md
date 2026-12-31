@@ -44,7 +44,7 @@ the outlined surface suits row actions. An accessible name is required.
   conventional (settings gear, close X, sync arrows).
 - When wrapping in [Tooltip](tooltip.md), pass `title=""` to suppress the
   native title so hover doesn't show both.
-- Use `busy` for an in-flight action; keep the request guard in the action handler as well, including for shortcuts and direct calls. Busy takes precedence over `disabled`, ignores held-key repeats, and consumes repeat activation. The spinner is decorative and becomes a static complete ring under reduced motion. Announce results separately when needed.
+- Use `busy` for an in-flight action; keep the request guard in the action handler as well, including for shortcuts and direct calls. Busy takes precedence over `disabled`, ignores held-key repeats, and consumes repeat activation. The spinner is decorative; when reduced motion is requested, the spinner is hidden and the button keeps its icon visible while the busy name and `aria-disabled` convey the state. Announce results separately when needed.
 - Use `ariaDisabled` instead of `disabled` when keyboard users still need to
   encounter the unavailable action in the tab order. The component prevents
   its `onclick` callback from running.

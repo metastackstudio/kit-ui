@@ -121,15 +121,15 @@
   onkeyupcapture={guardKey}
   {onclick}
 >
+  <span class="kit-icon-button__icon">{@render children()}</span>
   {#if busy}
     <span class="kit-icon-button__spinner" aria-hidden="true"></span>
-  {:else}
-    {@render children()}
   {/if}
 </button>
 
 <style>
   .kit-icon-button {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -193,7 +193,21 @@
     opacity: 1;
   }
 
+  .kit-icon-button__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .kit-icon-button--busy .kit-icon-button__icon {
+    visibility: hidden;
+  }
+
   .kit-icon-button__spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    display: block;
     width: 14px;
     height: 14px;
     box-sizing: border-box;
@@ -211,8 +225,20 @@
 
   @media (prefers-reduced-motion: reduce) {
     .kit-icon-button__spinner {
+      display: none;
       animation: none;
-      border-color: currentColor;
+    }
+
+    .kit-icon-button--busy .kit-icon-button__icon {
+      visibility: visible;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .kit-icon-button__spinner {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      border-right-color: transparent;
     }
   }
 
