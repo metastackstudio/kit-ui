@@ -5,7 +5,8 @@ the policy for every Kenn app.
 
 1. Show progress in one place. Use the button for a short request, the
    row if its menu closes, and the queue as soon as it accepts a job.
-2. A busy button keeps its label, size, position and focus. Pressing it
+2. A busy button keeps its size, position, focus and accessible name. Its
+   label and icons hide in place under a centered spinner, and pressing it
    again does nothing.
 3. Pressing Save locks the entire form. Independent forms stay usable.
    If the save fails, unlock the form and keep what the user entered.
@@ -106,11 +107,14 @@ should ignore interactive targets and events already handled.
 Never nest interactive controls inside buttons or links. Avoid making an
 entire row or card clickable when it contains other controls.
 
-Keep text readable while busy. Use at least 4.5:1 contrast for normal
-text and 3:1 for large text, icons, state indicators and focus marks.
-Use words or a distinct shape as well as color. Make controls reachable
-by keyboard. Make every pointer target at least 24 × 24 CSS pixels unless
-a [WCAG 2.5.8 exception](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) applies.
+While busy, hide the label and icons in place under a centered spinner
+instead of dimming them; the button keeps its size and colors. Keep the
+spinner at 3:1 contrast against the button, and any other visible text at
+4.5:1 for normal text and 3:1 for large text, icons, state indicators
+and focus marks. Use words or a distinct shape as well as color. Make
+controls reachable by keyboard. Make every pointer target at least
+24 × 24 CSS pixels unless a
+[WCAG 2.5.8 exception](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) applies.
 
 ### When to show the spinner
 
