@@ -19,11 +19,10 @@
     disabled?: boolean;
     /** Keep a disabled button focusable so its explanation can be reached. */
     focusableWhenDisabled?: boolean;
-    /** Dims the label and icons under a centered spinner and ignores
-     * clicks, keeping the button's size, colors, and focus. Takes precedence
-     * over `disabled`. */
+    /** Shows a spinner and ignores activation while preserving size and focus.
+     * Takes precedence over `disabled`. */
     busy?: boolean;
-    /** Accessible name while busy; falls back to `ariaLabel`, then `label`. */
+    /** Accessible name while busy; include the visible label text. Falls back to `ariaLabel`, then `label`. */
     busyLabel?: string | undefined;
     title?: string | undefined;
     ariaLabel?: string | undefined;
@@ -86,14 +85,19 @@
     typeof window === "undefined" && (busy || (disabled && focusableWhenDisabled)),
   );
 
-  // Runs in the capture phase: a parent's DOM listener can stop the click
-  // before Svelte's delegated onclick sees it, and the button's own submit or
-  // reset would still happen. A busy click still reaches a clickable parent; a
-  // focusable disabled one does not.
+  // Capture before delegated handlers and native form activation.
   function guardClick(event: MouseEvent) {
-    if (busy) {
+    if (busy || (disabled && focusableWhenDisabled)) {
       event.preventDefault();
-    } else if (disabled && focusableWhenDisabled) {
+      event.stopPropagation();
+    }
+  }
+
+  function guardKey(event: KeyboardEvent) {
+    if (
+      (event.key === "Enter" || event.key === " ") &&
+      (busy || (disabled && focusableWhenDisabled) || event.repeat)
+    ) {
       event.preventDefault();
       event.stopPropagation();
     }
@@ -125,8 +129,9 @@
   aria-label={busy ? (busyName ?? restingLabel) : restingLabel}
   aria-describedby={ariaDescribedby}
   aria-disabled={busy || (disabled && focusableWhenDisabled) || undefined}
-  aria-busy={busy || undefined}
   onclickcapture={guardClick}
+  onkeydowncapture={guardKey}
+  onkeyupcapture={guardKey}
   onclick={handleClick}
   onpointermove={trackPointer}
 >
@@ -149,7 +154,7 @@
     {@render trailing()}
   {/if}
   {#if busy}
-    <span class="kit-button__busy"><Spinner size={SPINNER_SIZE[size]} label={busyName} /></span>
+    <span class="kit-button__busy" aria-hidden="true"><Spinner size={SPINNER_SIZE[size]} /></span>
   {/if}
 </button>
 
@@ -379,34 +384,20 @@
     cursor: progress;
   }
 
-  /* Every child but the spinner dims in place, keeping its space so the
-   * button keeps its width. Bare text nodes, such as a trailing arrow, are
-   * not elements, so they dim through the text fill instead; each element
-   * child resets the fill so its text is not dimmed twice. The spinner draws
-   * with borders and keeps the full currentColor. */
-  .kit-button--busy {
-    -webkit-text-fill-color: color-mix(in srgb, currentColor 35%, transparent);
-  }
-  .kit-button--busy
-    > :global(:not(.kit-button__busy, .kit-button__children:has(> .kit-button__children-text > *))),
-  .kit-button--busy > .kit-button__children > .kit-button__children-text > :global(*) {
-    opacity: 0.35;
-    -webkit-text-fill-color: currentColor;
-  }
-
-  /* Fills the button's padding box and centers the spinner there, so its
-   * place depends on neither the label's line box nor the button's display
-   * or padding. */
+  /* Outside the label box so the indicator never obscures the text or icons. */
   .kit-button__busy {
     position: absolute;
-    inset: 0;
+    inset-block-end: 100%;
+    inset-inline-end: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    padding: 2px;
+    border-radius: 50%;
+    background: var(--bg-surface);
+    color: var(--text-primary);
     pointer-events: none;
   }
 
-  /* The spinner takes the button's ink so it reads on every surface. */
+  /* The indicator uses the surface ink against its own backing. */
   .kit-button__busy :global(.kit-spinner) {
     border-color: color-mix(in srgb, currentColor 25%, transparent);
     border-top-color: currentColor;

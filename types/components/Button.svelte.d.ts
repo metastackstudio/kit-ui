@@ -12,11 +12,10 @@ interface Props {
     disabled?: boolean;
     /** Keep a disabled button focusable so its explanation can be reached. */
     focusableWhenDisabled?: boolean;
-    /** Dims the label and icons under a centered spinner and ignores
-     * clicks, keeping the button's size, colors, and focus. Takes precedence
-     * over `disabled`. */
+    /** Shows a spinner and ignores activation while preserving size and focus.
+     * Takes precedence over `disabled`. */
     busy?: boolean;
-    /** Accessible name while busy; falls back to `ariaLabel`, then `label`. */
+    /** Accessible name while busy; include the visible label text. Falls back to `ariaLabel`, then `label`. */
     busyLabel?: string | undefined;
     title?: string | undefined;
     ariaLabel?: string | undefined;

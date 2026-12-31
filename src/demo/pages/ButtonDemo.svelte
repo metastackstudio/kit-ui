@@ -17,7 +17,7 @@
   const tones: ButtonTone[] = ["neutral", "info", "success", "danger", "workflow"];
   const surfaces: ButtonSurface[] = ["outline", "soft", "solid"];
   const busyRows: { tone: ButtonTone; label: string; busyLabel?: string }[] = [
-    { tone: "neutral", label: "Refresh", busyLabel: "Refreshing" },
+    { tone: "neutral", label: "Refresh", busyLabel: "Refresh, refreshing…" },
     { tone: "info", label: "Save changes" },
     { tone: "success", label: "Approve" },
     { tone: "danger", label: "Delete" },
@@ -128,8 +128,8 @@
 
 <DemoSection
   title="Busy state"
-  description="Set busy while a button's action runs. The label and icons dim in place and a spinner sits over them at the button's center, so the button keeps its size and its neighbors stay put. A busy button keeps focus and full color but ignores clicks, even when it is also disabled; busyLabel names it for assistive technology. Click a button to run a two-second task."
-  code={`<Button label="Refresh" busy={refreshing} busyLabel="Refreshing" onclick={refresh} />
+  description="Set busy while a button's action runs. The label and icons stay readable and a spinner appears above the button, so the button keeps its size and its neighbors stay put. A busy button keeps focus and full color but ignores clicks, even when it is also disabled; busyLabel names it for assistive technology. Click a button to run a two-second task."
+  code={`<Button label="Refresh" busy={refreshing} busyLabel="Refresh, refreshing…" onclick={refresh} />
 <Button label="Save changes" tone="info" surface="solid" busy={saving} onclick={save} />
 <Button ariaLabel="Merge" tone="success" surface="soft" busy={merging} onclick={merge}>
   <GitMergeIcon size="14" aria-hidden="true" />
