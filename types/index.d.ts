@@ -186,3 +186,5 @@ export type { DraftCodec } from "./utils/drafts.svelte";
 export { Setting, jsonCodec } from "./utils/settings.svelte";
 export type { SettingCodec } from "./utils/settings.svelte";
 export { createPendingActions, pendingKey, PENDING_REVEAL_MS, PENDING_DWELL_MS, type PendingKey, type PendingMode, type PendingState, type PendingOutcome, type PendingActionOptions, type PendingActions, } from "./utils/pending-action.js";
+export { default as JobEntry } from "./components/JobEntry.svelte";
+export { jobStateLabels, type JobState } from "./components/job-entry.js";

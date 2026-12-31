@@ -315,6 +315,22 @@ export function checkHandRolledProgress(source, filename) {
   return findings;
 }
 
+/** Flag explicitly named hand-built job or upload entries containing progress. */
+export function checkHandRolledJobEntry(source, filename) {
+  if (!filename.endsWith(".svelte")) return [];
+  const markup = source.replace(
+    /<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi,
+    (text) => text.replace(/[^\n]/g, " "),
+  );
+  const re =
+    /<(?:article|div|li)\b[^>]*class\s*=\s*["'][^"']*\b(?:job|upload)-(?:entry|item|row)\b[^"']*["'][^>]*>[\s\S]{0,1000}?(?:<Progress\b|<progress\b)/g;
+  return Array.from(markup.matchAll(re), (match) => ({
+    rule: "hand-rolled-job-entry",
+    line: lineOfIndex(source, match.index),
+    message: "job or upload entry — use JobEntry from @kenn-io/kit-ui",
+  }));
+}
+
 /** The popover card chrome (border-default + radius-md + shadow-lg on one
  * rule) is the library's floating-surface identity — theme.css ships it as
  * .kit-popover-card, so a hand-written copy should use the class instead.
@@ -2545,6 +2561,7 @@ export const ALL_RULES = {
   "hand-rolled-popover": checkHandRolledPopover,
   "hand-rolled-spinner": checkHandRolledSpinner,
   "hand-rolled-progress": checkHandRolledProgress,
+  "hand-rolled-job-entry": checkHandRolledJobEntry,
   "hand-rolled-clipboard": checkClipboard,
   "hand-rolled-dropdown": checkCombobox,
   "hand-rolled-kbd": checkKbd,

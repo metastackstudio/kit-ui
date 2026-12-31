@@ -538,3 +538,6 @@ export {
   type PendingActionOptions,
   type PendingActions,
 } from "./utils/pending-action.js";
+
+export { default as JobEntry } from "./components/JobEntry.svelte";
+export { jobStateLabels, type JobState } from "./components/job-entry.js";

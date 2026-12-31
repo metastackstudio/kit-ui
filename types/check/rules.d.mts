@@ -66,6 +66,12 @@ export function checkHandRolledProgress(source: any, filename: any): {
     line: number;
     message: string;
 }[];
+/** Flag explicitly named hand-built job or upload entries containing progress. */
+export function checkHandRolledJobEntry(source: any, filename: any): {
+    rule: string;
+    line: number;
+    message: string;
+}[];
 /** The popover card chrome (border-default + radius-md + shadow-lg on one
  * rule) is the library's floating-surface identity — theme.css ships it as
  * .kit-popover-card, so a hand-written copy should use the class instead.
@@ -534,6 +540,7 @@ export const ALL_RULES: {
     "hand-rolled-popover": typeof checkHandRolledPopover;
     "hand-rolled-spinner": typeof checkHandRolledSpinner;
     "hand-rolled-progress": typeof checkHandRolledProgress;
+    "hand-rolled-job-entry": typeof checkHandRolledJobEntry;
     "hand-rolled-clipboard": typeof checkClipboard;
     "hand-rolled-dropdown": typeof checkCombobox;
     "hand-rolled-kbd": typeof checkKbd;
