@@ -57,7 +57,7 @@ async function mountBusyFixture(page: Page) {
   });
 }
 
-test("ignores held-key repeats and IME-composing keys before activation", async ({ page }) => {
+test("ignores held-key repeats before activation", async ({ page }) => {
   await mountBusyFixture(page);
   const action = page.getByRole("button", { name: "Available icon action" });
   const available = page.getByTestId("icon-available");
@@ -72,24 +72,6 @@ test("ignores held-key repeats and IME-composing keys before activation", async 
   await page.keyboard.down(" ");
   await page.keyboard.up(" ");
   await expect(available).toHaveText("2");
-
-  for (const signal of ["isComposing", "keyCode229"] as const) {
-    const prevented = await page.evaluate((signal) => {
-      const target = document.activeElement;
-      if (!target) throw new Error("nothing has focus");
-      const event = new KeyboardEvent("keydown", {
-        key: "Enter",
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        isComposing: signal === "isComposing",
-      });
-      if (signal === "keyCode229") Object.defineProperty(event, "keyCode", { value: 229 });
-      target.dispatchEvent(event);
-      return event.defaultPrevented;
-    }, signal);
-    expect(prevented, signal).toBe(true);
-  }
   await expect(available).toHaveText("2");
 });
 

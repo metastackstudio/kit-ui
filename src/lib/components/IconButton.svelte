@@ -7,7 +7,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { Attachment } from "svelte/attachments";
-  import { isComposingKey } from "../utils/ime.js";
 
   interface Props {
     /** Accessible name — required, an icon carries no text of its own. */
@@ -86,7 +85,7 @@
 
   function guardKey(event: KeyboardEvent) {
     if (event.key !== "Enter" && event.key !== " ") return;
-    if (ariaDisabled || busy || event.repeat || isComposingKey(event)) {
+    if (ariaDisabled || busy || event.repeat) {
       event.preventDefault();
       event.stopPropagation();
     }
