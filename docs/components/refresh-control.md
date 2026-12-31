@@ -8,43 +8,43 @@ interval is armed at mount without an immediate fetch, a manual click refreshes
 now and resets the timer, and the age label ticks forward once a minute without
 refetching.
 
-`onRefresh` receives `"manual"` for a button click and `"auto"` for an interval
-tick. Use the reason when automatic refreshes need a different policy, such as
-waiting for pending edits. Callbacks that ignore the argument still work.
-Import `RefreshReason` to annotate handlers with the shared reason type.
+`onRefresh` receives `"manual"` for a button click and `"auto"` for an interval tick, plus an `AbortSignal`. Return a promise that settles when the refresh completes. Manual refresh guards repeat activation immediately and reveals a local indicator and progress cursor after 150 ms; focus and control size remain stable. A single status reports completion, including unchanged data, or failure with a retry instruction. After a successful refresh the button unlocks, its cursor and accessible name return to normal and the status appears immediately; a revealed indicator stays for the rest of its 300 ms minimum dwell as a decorative visual, hidden from assistive technology and not blocking a retry. A failed refresh removes the indicator immediately so it cannot obscure the retry instruction. While that completion or failure status is visible it replaces the age label, so the control shows one message at a time; starting the next refresh or receiving a newer `lastUpdatedAt` clears the status and restores the age label. An `ageTooltip` stays attached to whichever message is showing. Automatic refreshes are silent and do not show a busy control.
+
+Keep existing content mounted during refresh. Apply results only if the signal has not been aborted; a manual refresh aborts an older automatic one, and unmount aborts owned work. The app remains responsible for guarding results from other sources. An automatic tick is skipped while another refresh is running. Do not add a second live announcement or a full-page loading indicator. If the content needs `aria-busy`, clear it before the callback resolves, and keep the status outside that region.
 
 ```svelte
 <script lang="ts">
   import { RefreshControl } from "@kenn-io/kit-ui";
-
   let lastUpdatedAt = $state<number | null>(null);
-  let busy = $state(false);
-
-  async function refresh() {
-    busy = true;
-    await refetch();
+  async function refresh(reason: "manual" | "auto", signal: AbortSignal) {
+    const data = await fetchData({ signal });
+    if (signal.aborted) return;
+    applyData(data);
     lastUpdatedAt = Date.now();
-    busy = false;
+    return data.changed ? "Refreshed" : "Refreshed, no changes";
   }
 </script>
 
-<RefreshControl {lastUpdatedAt} {busy} onRefresh={refresh} label="Refresh usage" />
+<RefreshControl {lastUpdatedAt} onRefresh={refresh} label="Refresh usage" />
 ```
 
 ## Props
 
-| Prop              | Type                                                     | Default            | Notes                                                                                  |
-| ----------------- | -------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------- |
-| `lastUpdatedAt`   | `number \| null`                                         | required           | Epoch ms of last successful fetch                                                      |
-| `onRefresh`       | `(reason: RefreshReason) => void`                        | required           | Click passes `"manual"`; interval passes `"auto"`                                      |
-| `busy`            | `boolean`                                                | `false`            | Spins the icon, disables the button                                                    |
-| `label`           | `string`                                                 | `"Refresh"`        | aria-label                                                                             |
-| `title`           | `string`                                                 | `label`            | Tooltip                                                                                |
-| `intervalMs`      | `number`                                                 | `300000` (5 min)   | Read once at mount                                                                     |
-| `formatAge`       | `(lastUpdatedAt: number \| null, now: number) => string` | `formatRefreshAge` | Renders the age label; see below                                                       |
-| `locale`          | `string`                                                 | browser locale     | BCP 47 tag for the timestamp tooltip on the age label                                  |
-| `ageWidthSamples` | `readonly string[]`                                      | content width      | Reserves the age box width; see below                                                  |
-| `size`            | `"sm" \| "md"`                                           | `"md"`             | `sm`: a 24px button with a 12px muted glyph set 2px from the status, for page toolbars |
+| Prop                | Type                                                                                        | Default                           | Notes                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------- |
+| `lastUpdatedAt`     | `number \| null`                                                                            | required                          | Epoch ms of last successful fetch                                 |
+| `onRefresh`         | `(reason: RefreshReason, signal: AbortSignal) => void \| string \| Promise<void \| string>` | required                          | Return a completion message or use the default; reject on failure |
+| `busyLabel`         | `string`                                                                                    | label + `", refreshing…"`         | Include the action label                                          |
+| `completionMessage` | `string`                                                                                    | `"Refreshed, no changes"`         | Default manual completion                                         |
+| `errorMessage`      | `string`                                                                                    | `"Could not refresh. Try again."` | Manual failure and retry instruction                              |
+| `label`             | `string`                                                                                    | `"Refresh"`                       | Accessible action name                                            |
+| `title`             | `string`                                                                                    | `label`                           | Tooltip                                                           |
+| `intervalMs`        | `number`                                                                                    | `300000`                          | Read once at mount                                                |
+| `formatAge`         | `(lastUpdatedAt: number \| null, now: number) => string`                                    | `formatRefreshAge`                | Localized age label                                               |
+| `locale`            | `string`                                                                                    | browser locale                    | Timestamp tooltip locale                                          |
+| `ageWidthSamples`   | `readonly string[]`                                                                         | content width                     | Reserves age box width                                            |
+| `ageTooltip`        | `Snippet`                                                                                   | omitted                           | Rich age tooltip                                                  |
+| `size`              | `"sm" \| "md"`                                                                              | `"md"`                            | Button size                                                       |
 
 ## Localization
 

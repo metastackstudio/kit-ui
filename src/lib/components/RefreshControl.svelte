@@ -1,8 +1,9 @@
 <script lang="ts">
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
-  import { onMount, untrack, type Snippet } from "svelte";
+  import { onMount, tick as nextTick, untrack, type Snippet } from "svelte";
   import IconButton from "./IconButton.svelte";
   import Tooltip from "./Tooltip.svelte";
+  import { createPendingActions, type PendingKey } from "../utils/pending-action.js";
   import {
     createRefreshScheduler,
     DEFAULT_REFRESH_INTERVAL_MS,
@@ -17,10 +18,17 @@
   interface Props {
     /** Epoch ms of the last successful fetch, or null before the first load. */
     lastUpdatedAt: number | null;
-    /** Spins the icon and disables the button while a refresh is in flight. */
-    busy?: boolean;
-    /** Refetches the data; identifies a button click or an automatic tick. */
-    onRefresh: (reason: RefreshReason) => void;
+    /** Refetch data. Return an optional completion message; honor the signal before applying results. */
+    onRefresh: (
+      reason: RefreshReason,
+      signal: AbortSignal,
+    ) => void | string | Promise<void | string>;
+    /** Accessible busy name; include the action label. */
+    busyLabel?: string;
+    /** Default manual completion message, including unchanged results. */
+    completionMessage?: string;
+    /** Manual failure message with a retry instruction. */
+    errorMessage?: string;
     /** Accessible name for the button (aria-label). */
     label?: string;
     /** Tooltip text; defaults to `label` when omitted. */
@@ -57,8 +65,10 @@
 
   let {
     lastUpdatedAt,
-    busy = false,
     onRefresh,
+    busyLabel,
+    completionMessage = "Refreshed, no changes",
+    errorMessage = "Could not refresh. Try again.",
     label = "Refresh",
     title,
     intervalMs = DEFAULT_REFRESH_INTERVAL_MS,
@@ -78,8 +88,71 @@
   // mount; a manual click refreshes now and resets that timer. intervalMs is
   // read once at setup (untrack); a live cadence change would need a fresh
   // scheduler.
+  const pending = createPendingActions();
+  const key: PendingKey = ["refresh-control", "refresh", "manual"];
+  let inFlight = $state(false);
+  let visible = $state(false);
+  let outcome = $state<{ message: string; lastUpdatedAt: number | null } | null>(null);
+  let statusGeneration = 0;
+  let autoController: AbortController | undefined;
+  let mounted = true;
+  const unsubscribe = pending.subscribe(() => {
+    const state = pending.get(key);
+    inFlight = state.inFlight;
+    visible = state.visible;
+  });
+
+  // Outcome text belongs to the lastUpdatedAt it was announced for. A newer
+  // successful fetch supersedes it, returning the control to the age label.
+  const visibleStatus = $derived(
+    outcome !== null && outcome.lastUpdatedAt === lastUpdatedAt ? outcome.message : "",
+  );
+
+  async function announceStatus(message: string): Promise<void> {
+    const generation = ++statusGeneration;
+    outcome = null;
+    await nextTick();
+    if (mounted && generation === statusGeneration) {
+      outcome = { message, lastUpdatedAt };
+    }
+  }
+
+  async function refresh(reason: RefreshReason) {
+    if (reason === "auto") {
+      if (inFlight || autoController) return;
+      const controller = new AbortController();
+      autoController = controller;
+      try {
+        await onRefresh(reason, controller.signal);
+      } catch {
+        // Background updates are silent; the app can aggregate failures.
+      } finally {
+        if (autoController === controller) autoController = undefined;
+      }
+      return;
+    }
+    if (inFlight) return;
+    autoController?.abort();
+    autoController = undefined;
+    statusGeneration++;
+    outcome = null;
+    const result = await pending.run(key, (signal) => Promise.resolve(onRefresh(reason, signal)), {
+      hideOnError: true,
+      onSuccess: (message) => {
+        void announceStatus(message || completionMessage);
+      },
+    });
+    if (!mounted || result === "ignored") return;
+    if (result === "error") void announceStatus(errorMessage);
+    // On success the pending helper owns the decorative indicator's dwell tail.
+    // The button and status are already unlocked here; on error hideOnError
+    // removes the indicator immediately.
+  }
+
   const scheduler = createRefreshScheduler(
-    (reason) => onRefresh(reason),
+    (reason) => {
+      void refresh(reason);
+    },
     untrack(() => intervalMs),
   );
 
@@ -103,6 +176,10 @@
     }
     scheduleLabelTick();
     return () => {
+      mounted = false;
+      autoController?.abort();
+      unsubscribe();
+      pending.destroy();
       scheduler.stop();
       if (labelTimer !== undefined) clearTimeout(labelTimer);
     };
@@ -112,26 +189,38 @@
 <div class={["kit-refresh-control", size === "sm" && "kit-refresh-control--sm"]}>
   <IconButton
     {size}
-    class={busy ? "kit-refresh-control__btn querying" : "kit-refresh-control__btn"}
+    class={inFlight
+      ? "kit-refresh-control__btn kit-refresh-control__btn--in-flight"
+      : "kit-refresh-control__btn"}
     onclick={() => scheduler.refreshNow("manual")}
-    disabled={busy}
+    busy={inFlight && visible}
+    indicator={visible}
+    ariaDisabled={inFlight}
+    busyLabel={busyLabel ?? `${label}, refreshing…`}
     title={title ?? label}
     ariaLabel={label}
   >
     <RefreshCwIcon size={size === "sm" ? 12 : 14} strokeWidth="2" aria-hidden="true" />
   </IconButton>
-  <div class="kit-refresh-control__status">
-    {#if ageTooltip}
-      <Tooltip content={ageTooltip} focusable class="kit-refresh-control__tooltip">
-        {@render ageBox(undefined)}
-      </Tooltip>
-    {:else}
+  {#if ageTooltip}
+    <Tooltip content={ageTooltip} focusable class="kit-refresh-control__tooltip">
+      {@render message()}
+    </Tooltip>
+  {:else}
+    {@render message()}
+  {/if}
+</div>
+
+{#snippet message()}
+  {#if visibleStatus === ""}
+    <div class="kit-refresh-control__status">
       {@render ageBox(
         lastUpdatedAt === null ? undefined : new Date(lastUpdatedAt).toLocaleString(locale),
       )}
-    {/if}
-  </div>
-</div>
+    </div>
+  {/if}
+  <span class="kit-refresh-control__announcement" role="status">{visibleStatus}</span>
+{/snippet}
 
 {#snippet ageBox(title: string | undefined)}
   <span
@@ -142,7 +231,7 @@
   >
     <span class="kit-refresh-control__text" data-capture-hide>{ageLabel}</span>
     {#if ageReserved}
-      {#each ageWidthSamples ?? [] as sample}
+      {#each ageWidthSamples ?? [] as sample, index (index)}
         <span class="kit-refresh-control__sample" aria-hidden="true">{sample}</span>
       {/each}
     {/if}
@@ -157,16 +246,24 @@
     gap: 8px;
   }
 
-  /* The button chrome is a stock IconButton (md = 28px); only the busy
-   * spin lives here (kit-spin comes from theme.css). Busy keeps a lighter
-   * dim than the standard disabled opacity so the spinner stays visible
-   * (documented exception in docs/theming.md). */
-  .kit-refresh-control :global(.kit-refresh-control__btn:disabled) {
-    opacity: 0.75;
+  /* Guarded as soon as the request starts; only the decorative spinner waits
+   * for the pending-action reveal, so the button must not dim in the meantime.
+   * The progress cursor comes from IconButton's busy state, so it also waits
+   * for the reveal and clears with completion rather than lingering in the tail. */
+  .kit-refresh-control :global(.kit-refresh-control__btn--in-flight[aria-disabled="true"]) {
+    opacity: 1;
   }
 
-  .kit-refresh-control :global(.kit-refresh-control__btn.querying svg) {
-    animation: kit-spin 0.8s linear infinite;
+  /* Keep the tooltip trigger's box the same height whether it wraps the age
+   * label or an outcome message, so a label swap cannot flip it top/bottom. */
+  .kit-refresh-control :global(.kit-tooltip-trigger) {
+    min-height: 24px;
+    align-items: center;
+  }
+
+  .kit-refresh-control__announcement {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
   }
 
   .kit-refresh-control--sm {

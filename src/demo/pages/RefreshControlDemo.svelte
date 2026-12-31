@@ -3,16 +3,23 @@
   import DemoSection from "../DemoSection.svelte";
 
   let lastUpdatedAt = $state<number | null>(Date.now());
-  let busy = $state(false);
+  let failNext = $state(false);
+  let fastNext = $state(false);
+  let calls = $state(0);
   let lastReason = $state<RefreshReason | null>(null);
 
-  function refresh(reason: RefreshReason) {
+  async function refresh(reason: RefreshReason, signal: AbortSignal) {
+    calls++;
     lastReason = reason;
-    busy = true;
-    setTimeout(() => {
-      lastUpdatedAt = Date.now();
-      busy = false;
-    }, 800);
+    const delay = fastNext ? 300 : 800;
+    fastNext = false;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    if (signal.aborted) return;
+    if (failNext) {
+      failNext = false;
+      throw new Error("Refresh failed");
+    }
+    lastUpdatedAt = Date.now();
   }
 
   // Fixed-width section: the box reserves the widest sample so cycling
@@ -59,22 +66,24 @@
   description="Click refreshes immediately and resets the auto-refresh interval (default 5 minutes). The age label ticks forward once a minute without refetching."
   code={`<RefreshControl
   {lastUpdatedAt}
-  {busy}
   onRefresh={(reason) => refresh(reason)}
   label="Refresh usage data"
 />`}
 >
-  <RefreshControl {lastUpdatedAt} {busy} onRefresh={refresh} label="Refresh usage data" />
+  <RefreshControl {lastUpdatedAt} onRefresh={refresh} label="Refresh usage data" />
   <output data-testid="refresh-reason">{lastReason ?? "No refresh yet"}</output>
+  <span data-testid="refresh-calls">{calls}</span>
+  <Button onclick={() => (failNext = true)}>Fail next refresh</Button>
+  <Button onclick={() => (fastNext = true)}>Fast next refresh</Button>
 </DemoSection>
 
 <DemoSection
   title="Small, in a page toolbar"
   description="Use size=&quot;sm&quot; for a smaller, quieter refresh icon beside the update time in page toolbars."
-  code={`<RefreshControl size="sm" {lastUpdatedAt} {busy} onRefresh={refresh} label="Refresh" />`}
+  code={`<RefreshControl size="sm" {lastUpdatedAt} onRefresh={refresh} label="Refresh" />`}
 >
   <div data-testid="refresh-control-sm">
-    <RefreshControl size="sm" {lastUpdatedAt} {busy} onRefresh={refresh} label="Refresh" />
+    <RefreshControl size="sm" {lastUpdatedAt} onRefresh={refresh} label="Refresh" />
   </div>
 </DemoSection>
 
@@ -89,13 +98,15 @@
 >
   <div class="refresh-demo">
     <div class="refresh-demo__row" data-testid="fixed-width-row">
-      <RefreshControl
-        lastUpdatedAt={fixedAt}
-        onRefresh={() => {}}
-        label="Refresh fixed-width demo"
-        formatAge={fixedFormatAge}
-        ageWidthSamples={AGE_SAMPLES}
-      />
+      {#key ageVariant}
+        <RefreshControl
+          lastUpdatedAt={fixedAt}
+          onRefresh={() => {}}
+          label="Refresh fixed-width demo"
+          formatAge={fixedFormatAge}
+          ageWidthSamples={AGE_SAMPLES}
+        />
+      {/key}
       <span class="refresh-demo__marker" data-testid="fixed-width-marker">next control</span>
     </div>
     <div class="refresh-demo__controls" role="group" aria-label="Age variant">
