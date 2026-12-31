@@ -13,6 +13,9 @@ interface Props {
     id?: string;
     /** Disables every option. */
     disabled?: boolean;
+    /** Guard changes while saving without removing focus. */
+    busy?: boolean;
+    busyLabel?: string;
     /** Native constraint validation: the form won't submit with no choice. */
     required?: boolean;
     /** Points at hint/error text elsewhere in the form. */

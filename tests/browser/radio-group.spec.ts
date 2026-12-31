@@ -163,3 +163,19 @@ test("keyboard focus draws the ring on the mark", async ({ page }) => {
   await expect(channels.getByRole("radio", { name: "Stable" })).toBeFocused();
   await expect(mark).not.toHaveCSS("outline-style", "none");
 });
+
+test("busy group guards arrows and clicks with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gotoPage(page, "radio-group");
+  const controls = group(page, "Busy channel");
+  const selected = controls.getByRole("radio", { name: "Stable" });
+  await selected.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(selected).toBeFocused();
+  await expect(selected).toBeChecked();
+  await controls.getByRole("radio", { name: "Beta" }).click({ force: true });
+  await expect(selected).toBeChecked();
+  await expect(selected).toHaveAttribute("aria-disabled", "true");
+  await expect(selected).not.toHaveAttribute("disabled");
+  await expect(selected).not.toHaveAttribute("aria-busy");
+});

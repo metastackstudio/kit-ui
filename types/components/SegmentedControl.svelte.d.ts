@@ -22,6 +22,9 @@ interface Props {
      * selection. */
     variant?: "boxed" | "borderless";
     disabled?: boolean;
+    /** Guard changes while saving without removing focus. */
+    busy?: boolean;
+    busyLabel?: string;
     class?: string;
 }
 declare const SegmentedControl: import("svelte").Component<Props, {}, "">;

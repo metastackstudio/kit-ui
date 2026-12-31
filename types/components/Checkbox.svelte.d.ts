@@ -6,6 +6,10 @@ interface Props {
      * Purely visual on top of `checked`; the consumer owns clearing it. */
     indeterminate?: boolean;
     disabled?: boolean;
+    /** Guard changes while saving without removing focus. */
+    busy?: boolean;
+    /** Visible progress text. */
+    busyLabel?: string;
     /** Label text after the box; use `children` for rich label content. */
     label?: string | undefined;
     id?: string;

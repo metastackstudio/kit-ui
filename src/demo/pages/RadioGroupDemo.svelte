@@ -125,6 +125,14 @@
   </form>
 </DemoSection>
 
+<DemoSection
+  title="Saving a choice"
+  description="A guarded choice keeps its value and focus while saving."
+  code={`<RadioGroup legend="Busy channel" options={channels} value="stable" busy />`}
+>
+  <RadioGroup legend="Busy channel" options={channels} value="stable" busy />
+</DemoSection>
+
 <style>
   .col {
     display: flex;
