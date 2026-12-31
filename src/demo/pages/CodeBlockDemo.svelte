@@ -67,12 +67,13 @@ bun run check    # svelte-check — must stay at 0 errors / 0 warnings`;
 
 <DemoSection
   title="Localized labels"
-  description="Every button label is a prop. copiedLabel is the copy button's label and tooltip after a copy, so it follows the app language too."
+  description="Every button label is a prop. copiedLabel is the copy button's label and tooltip after a copy, and copiedLabel and failedLabel are the announcements, so they follow the app language too."
   code={`<CodeBlock
   code={source}
   language="ts"
   copyLabel="Code kopieren"
   copiedLabel="Kopiert"
+  failedLabel="Kopieren fehlgeschlagen"
   wrapLabel="Zeilenumbruch umschalten"
 />`}
 >
@@ -82,6 +83,7 @@ bun run check    # svelte-check — must stay at 0 errors / 0 warnings`;
       language="ts"
       copyLabel="Code kopieren"
       copiedLabel="Kopiert"
+      failedLabel="Kopieren fehlgeschlagen"
       wrapLabel="Zeilenumbruch umschalten"
     />
   </div>

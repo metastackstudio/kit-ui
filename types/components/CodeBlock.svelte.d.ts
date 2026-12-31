@@ -18,8 +18,10 @@ interface Props {
      */
     maxHeight?: string;
     copyLabel?: string;
-    /** Copy button label and tooltip once the code is copied. */
+    /** Copy button label and tooltip once the code is copied; also its announcement. */
     copiedLabel?: string;
+    /** Announcement when copying the code fails. */
+    failedLabel?: string;
     wrapLabel?: string;
     class?: string;
 }

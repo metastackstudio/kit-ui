@@ -682,6 +682,8 @@
               text={activeFile.path}
               ariaLabel={`Copy file path ${activeFile.path}`}
               copiedAriaLabel={`Copied file path ${activeFile.path}`}
+              copiedLabel={`Copied file path ${activeFile.path}`}
+              failedLabel="Couldn't copy file path"
               title="Copy file path"
               copiedTitle="Copied"
             />
