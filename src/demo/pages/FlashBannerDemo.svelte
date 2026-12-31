@@ -13,10 +13,10 @@
 
   const tones: FlashTone[] = ["info", "success", "warning", "danger"];
   const toneMessages: Record<string, string> = {
-    info: "View updated",
-    success: "Preference selected",
-    warning: "Preview only",
-    danger: "Preview unavailable",
+    info: "Rebase started in the background",
+    success: "Merge complete",
+    warning: "2 sessions need your attention",
+    danger: "Deploy failed — rolling back",
   };
 </script>
 
