@@ -22,6 +22,9 @@
 
   let pinned = $state(false);
   let activationCount = $state(0);
+  let busy = $state(false);
+  let busyActivations = $state(0);
+  let rowActivations = $state(0);
 </script>
 
 <DemoSection
@@ -112,6 +115,33 @@
       activations: <code data-testid="activation-count">{activationCount}</code>
     </span>
   </div>
+</DemoSection>
+
+<DemoSection
+  title="Busy action"
+  description="A busy action stays focused and ignores repeat activation. Set busyLabel to include the original action name."
+  code={`<IconButton ariaLabel="Refresh" busy={refreshing} busyLabel="Refresh, refreshing…" onclick={refresh}>
+  <RefreshCwIcon size="14" aria-hidden="true" />
+</IconButton>`}
+>
+  <div class="row" onclick={() => (rowActivations += 1)} role="presentation" data-testid="busy-row">
+    <IconButton
+      ariaLabel="Refresh example"
+      {busy}
+      busyLabel="Refresh example, refreshing…"
+      onclick={() => {
+        busyActivations += 1;
+        busy = true;
+      }}
+    >
+      <RefreshCwIcon size="14" aria-hidden="true" />
+    </IconButton>
+    <span class="readout">
+      action: <code data-testid="busy-count">{busyActivations}</code>; row:
+      <code data-testid="row-count">{rowActivations}</code>
+    </span>
+  </div>
+  <button type="button" onclick={() => (busy = false)}>Finish refresh</button>
 </DemoSection>
 
 <DemoSection
