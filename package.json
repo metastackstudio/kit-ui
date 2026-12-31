@@ -148,6 +148,10 @@
       "types": "./types/utils/scroll-fade.d.ts",
       "default": "./src/lib/utils/scroll-fade.ts"
     },
+    "./utils/pending-action": {
+      "types": "./types/utils/pending-action.d.ts",
+      "default": "./src/lib/utils/pending-action.ts"
+    },
     "./utils/refresh": {
       "types": "./types/utils/refresh.d.ts",
       "default": "./src/lib/utils/refresh.ts"
