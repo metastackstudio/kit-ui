@@ -16,11 +16,15 @@
 
 <DemoSection
   title="Self-managed"
-  description="Pass text and the button copies it and flashes a check mark on its own."
+  description="Pass text and the button copies it, flashes a check mark, and announces the result."
   code={`<CopyButton text="example-id-123" />`}
 >
   <span>example-id-123</span>
-  <CopyButton text="example-id-123" />
+  <CopyButton
+    text="example-id-123"
+    copiedLabel="Example ID copied"
+    failedLabel="Could not copy example ID"
+  />
 </DemoSection>
 
 <DemoSection

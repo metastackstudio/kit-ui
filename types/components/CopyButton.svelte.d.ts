@@ -6,6 +6,8 @@ interface Props {
     copied?: boolean;
     ariaLabel?: string;
     copiedAriaLabel?: string;
+    copiedLabel?: string;
+    failedLabel?: string;
     title?: string;
     copiedTitle?: string;
     /** Hide until the parent is hovered (requires the parent to reveal
