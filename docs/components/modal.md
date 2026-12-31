@@ -1,5 +1,11 @@
 # Modal
 
+Set `busy` during a bounded foreground save to block Escape, backdrop and the
+built-in X from calling `onclose`. The X stays focusable. Supply visible
+progress and a timeout, and guard custom footer or body close controls with the
+same policy; the component cannot guard callbacks owned by those snippets.
+When the app removes the modal after completion, focus returns to its opener.
+
 Dialog primitive: overlay + panel + header + scrollable body + optional footer.
 Consolidates the `.modal-overlay`/`.modal-panel` pattern shared by both apps.
 
@@ -104,6 +110,7 @@ edge; otherwise they follow `--border-popover`.
 | `title`               | `string`                                                    | —                                  | Header text; header renders if `title` or `closable`                                                                                                                                                                                                                                                                      |
 | `tone`                | `"neutral" \| "info" \| "success" \| "warning" \| "danger"` | `"neutral"`                        | Header accent: neutral is a plain inset band; the others tint the band, the title, and the band's entire border area — top, side edges, and the divider below — with the semantic accent, so the band never sits against a grey line (pick the tone matching the primary action — e.g. `danger` for destructive confirms) |
 | `onclose`             | `() => void`                                                | —                                  | Dismiss callback                                                                                                                                                                                                                                                                                                          |
+| `busy`                | `boolean`                                                   | `false`                            | Block built-in dismissal while a bounded save runs                                                                                                                                                                                                                                                                        |
 | `closable`            | `boolean`                                                   | `!footer`                          | Show the X button                                                                                                                                                                                                                                                                                                         |
 | `closeLabel`          | `string`                                                    | `"Close"`                          | Accessible label for the X button; localize this in non-English interfaces                                                                                                                                                                                                                                                |
 | `closeOnOverlayClick` | `boolean`                                                   | `true`                             |                                                                                                                                                                                                                                                                                                                           |

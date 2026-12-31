@@ -11,6 +11,8 @@
     title?: string;
     /** Called when the user dismisses via Escape, overlay click, or the close button. */
     onclose?: () => void;
+    /** Block built-in dismissal while a bounded foreground action runs. */
+    busy?: boolean;
     /** Panel width; clamped to the viewport. */
     width?: string;
     /** Render the X button in the header (default true). */
@@ -37,6 +39,7 @@
   let {
     title = undefined,
     onclose = undefined,
+    busy = false,
     width = "min(560px, 100vw)",
     closable = true,
     closeOnOverlayClick = true,
@@ -54,7 +57,9 @@
 
   pauseAppShortcuts(`kit-detail-drawer-${uid}`, () => pauseShortcuts);
 
-  const close = () => onclose?.();
+  const close = () => {
+    if (!busy) onclose?.();
+  };
   let drawerEl = $state<HTMLDivElement>();
 </script>
 
@@ -87,7 +92,8 @@
             class="kit-detail-drawer__close"
             title={closeTitle}
             ariaLabel={closeAriaLabel}
-            onclick={() => onclose?.()}
+            ariaDisabled={busy}
+            onclick={close}
           >
             <XIcon size="14" strokeWidth="2" aria-hidden="true" />
           </IconButton>
