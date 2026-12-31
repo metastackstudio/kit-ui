@@ -6,14 +6,17 @@ export interface FlashAction {
     onclick: () => void;
 }
 export interface FlashOptions {
-    durationMs?: number;
+    /** Null keeps this non-critical acknowledgement until dismissed. */
+    durationMs?: number | null;
+    /** Set false when another surface already announces this message. */
+    announce?: boolean;
     /** Semantic accent for the banner (neutral default). */
     tone?: FlashTone;
     action?: FlashAction;
 }
 export interface FlashState {
     message: string;
-    durationMs: number;
+    durationMs: number | null;
     /** Optional on the public shape (external mocks/wrappers predate it);
      * consumers should read it as `tone ?? "neutral"`. */
     tone?: FlashTone;
@@ -29,6 +32,8 @@ export declare function showFlash(msg: string, options?: FlashOptions): number;
 /** Run a flash's action and dismiss it. A flash that has already been
  * dismissed (timer, X, or the stack cap) does nothing. */
 export declare function runFlashAction(id: number): void;
+/** Current transient announcement, read by the mounted banner. */
+export declare function getFlashAnnouncement(): FlashState | null;
 /** All currently visible flashes, oldest first. */
 export declare function getFlashes(): FlashState[];
 /** The most recent flash (or null). Kept for single-flash consumers. */
