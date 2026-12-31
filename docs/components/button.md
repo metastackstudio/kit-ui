@@ -25,7 +25,7 @@ variants. Extracted from Forge's `ActionButton`.
 | `type`                                                                 | `"button" \| "submit" \| "reset"`                            | `"button"`  |                                                                                                         |
 | `disabled`                                                             | `boolean`                                                    | `false`     | Ignored while `busy` is set                                                                             |
 | `focusableWhenDisabled`                                                | `boolean`                                                    | `false`     | Keep a disabled button focusable and block activation                                                   |
-| `busy`                                                                 | `boolean`                                                    | `false`     | Spinner above the button; ignores activation (see [Busy state](#busy-state))                            |
+| `busy`                                                                 | `boolean`                                                    | `false`     | Spinner over the hidden label; ignores activation (see [Busy state](#busy-state))                       |
 | `busyLabel`                                                            | `string`                                                     | —           | Accessible name while busy; falls back to `ariaLabel`, then `label`                                     |
 | `title`, `ariaLabel`, `ariaDescribedby`, `ariaExpanded`, `ariaCurrent` |                                                              | —           | Accessibility passthroughs                                                                              |
 | `class`                                                                | `string`                                                     | `""`        | Extra classes                                                                                           |
@@ -60,9 +60,16 @@ Set `busy` while the button's action runs:
 <Button label="Refresh" busy={refreshing} busyLabel="Refresh, refreshing…" onclick={refresh} />
 ```
 
-- The button keeps its width, height, position, focus, and readable label and
-  icons. A decorative spinner appears above its end edge; avoid clipping it.
-  Do not set `position: static` on a busy button.
+- The button keeps its resting width, height, and position, so neighbors never
+  move. The label and any icons stay in place but are hidden, and a
+  [`Spinner`](spinner.md) sits over them at the button's center (10px for
+  `sm`, 12px for `md`, 16px for `lg`) in the button's full text color. The
+  spinner is centered in the button's box, so its place does not depend on the
+  font, the line height, or a consumer rule that changes the button's
+  `display` or padding. The spinner is positioned against the button, so do
+  not set `position: static` on a busy button.
+- The button keeps its full colors: no disabled dimming, and no hover or press
+  feedback.
 - `busy` takes precedence over `disabled`. While both are set the button
   stays focusable; when `busy` clears it becomes disabled.
 - It sets `aria-disabled`, not `aria-busy`. Pointer and keyboard activation

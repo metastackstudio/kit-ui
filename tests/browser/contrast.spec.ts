@@ -355,31 +355,3 @@ test("the edge of an unchecked checkbox and radio reaches 3:1 in every theme", a
     .map(({ at, ratio }) => `${at}: ${ratio.toFixed(2)}`);
   expect(faint).toEqual([]);
 });
-
-for (const mode of MODES) {
-  test(`busy button content retains contrast · ${mode.name}`, async ({ page }) => {
-    await gotoPage(page, "button");
-    await applyMode(page, mode);
-    await page.getByRole("switch", { name: "All busy" }).check();
-    await page.evaluate(() => {
-      for (const animation of document.getAnimations()) {
-        if (animation instanceof CSSTransition) animation.finish();
-      }
-    });
-    const buttons = page.locator("[data-busy-tone] .kit-button--busy");
-    await expect(buttons).toHaveCount(15);
-    for (const button of await buttons.all()) {
-      expect(await contrastOf(button.locator(".kit-button__label-text"))).toBeGreaterThanOrEqual(
-        4.5,
-      );
-      const colors = await button.locator(".kit-spinner").evaluate((spinner) => ({
-        arc: getComputedStyle(spinner).borderTopColor,
-        background: getComputedStyle(spinner.parentElement!).backgroundColor,
-      }));
-      expect(
-        colorContrast(colors.arc, colors.background),
-        JSON.stringify(colors),
-      ).toBeGreaterThanOrEqual(3);
-    }
-  });
-}

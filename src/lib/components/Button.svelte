@@ -384,20 +384,34 @@
     cursor: progress;
   }
 
-  /* Outside the label box so the indicator never obscures the text or icons. */
+  /* Every child but the spinner hides in place, keeping its space so the
+   * button keeps its width. Bare text nodes, such as a trailing arrow, are
+   * not elements, so they hide through the text fill instead; each element
+   * child resets the fill so its text is not hidden twice. The spinner draws
+   * with borders and keeps the full currentColor. */
+  .kit-button--busy {
+    -webkit-text-fill-color: transparent;
+  }
+  .kit-button--busy
+    > :global(:not(.kit-button__busy, .kit-button__children:has(> .kit-button__children-text > *))),
+  .kit-button--busy > .kit-button__children > .kit-button__children-text > :global(*) {
+    opacity: 0;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  /* Fills the button's padding box and centers the spinner there, so its
+   * place depends on neither the label's line box nor the button's display
+   * or padding. */
   .kit-button__busy {
     position: absolute;
-    inset-block-end: 100%;
-    inset-inline-end: 0;
+    inset: 0;
     display: flex;
-    padding: 2px;
-    border-radius: 50%;
-    background: var(--bg-surface);
-    color: var(--text-primary);
+    align-items: center;
+    justify-content: center;
     pointer-events: none;
   }
 
-  /* The indicator uses the surface ink against its own backing. */
+  /* The spinner takes the button's ink so it reads on every surface. */
   .kit-button__busy :global(.kit-spinner) {
     border-color: color-mix(in srgb, currentColor 25%, transparent);
     border-top-color: currentColor;

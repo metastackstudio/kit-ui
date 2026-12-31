@@ -30,12 +30,27 @@
   let unavailable = $state(true);
   let submissions = $state(0);
 
+  const taskTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
   function runTask(key: string) {
     busyRuns += 1;
-    runningKeys = [...runningKeys, key];
-    setTimeout(() => {
-      runningKeys = runningKeys.filter((running) => running !== key);
-    }, 2000);
+    runningKeys = [...runningKeys.filter((running) => running !== key), key];
+    const existing = taskTimers.get(key);
+    if (existing !== undefined) clearTimeout(existing);
+    taskTimers.set(
+      key,
+      setTimeout(() => {
+        taskTimers.delete(key);
+        runningKeys = runningKeys.filter((running) => running !== key);
+      }, 2000),
+    );
+  }
+
+  function cancelTasks() {
+    allBusy = false;
+    runningKeys = [];
+    for (const timer of taskTimers.values()) clearTimeout(timer);
+    taskTimers.clear();
   }
 
   let structuralSelected = $state(false);
@@ -128,7 +143,7 @@
 
 <DemoSection
   title="Busy state"
-  description="Set busy while a button's action runs. The label and icons stay readable and a spinner appears above the button, so the button keeps its size and its neighbors stay put. A busy button keeps focus and full color but ignores clicks, even when it is also disabled; busyLabel names it for assistive technology. Click a button to run a two-second task."
+  description="Set busy while a button's action runs. The label and icons hide in place and a spinner sits over them at the button's center, so the button keeps its size and its neighbors stay put. A busy button keeps focus and full color but ignores activation, even when it is also disabled; busyLabel names it for assistive technology. Click a button to run a two-second task."
   code={`<Button label="Refresh" busy={refreshing} busyLabel="Refresh, refreshing…" onclick={refresh} />
 <Button label="Save changes" tone="info" surface="solid" busy={saving} onclick={save} />
 <Button ariaLabel="Merge" tone="success" surface="soft" busy={merging} onclick={merge}>
@@ -150,7 +165,7 @@
             onclick={() => runTask(key)}
           />
         {/each}
-        <Button label="Cancel" class="busy-demo__neighbor" />
+        <Button label="Cancel" class="busy-demo__neighbor" onclick={cancelTasks} />
       </div>
     {/each}
     <div class="busy-demo__row" data-busy-sizes>
@@ -165,7 +180,7 @@
           onclick={() => runTask(key)}
         />
       {/each}
-      <Button label="Cancel" class="busy-demo__neighbor" />
+      <Button label="Cancel" class="busy-demo__neighbor" onclick={cancelTasks} />
     </div>
     <div class="busy-demo__row" data-busy-shapes>
       <Button
@@ -193,7 +208,7 @@
       >
         {#snippet trailing()}&rarr;{/snippet}
       </Button>
-      <Button label="Cancel" class="busy-demo__neighbor" />
+      <Button label="Cancel" class="busy-demo__neighbor" onclick={cancelTasks} />
     </div>
     <div class="busy-demo__row" data-busy-disabled>
       <Button label="Publish" tone="info" surface="solid" disabled busy={allBusy} />
