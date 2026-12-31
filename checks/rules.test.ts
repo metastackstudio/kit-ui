@@ -206,6 +206,18 @@ describe("hand-rolled components", () => {
     expect(checkSource(src, "A.svelte", ["hand-rolled-spinner"])).toHaveLength(1);
   });
 
+  test("progress: native and custom bars", () => {
+    for (const markup of [
+      '<progress value="3" max="5"></progress>',
+      '<div role="progressbar"></div>',
+    ]) {
+      expect(checkSource(svelte("", markup), "A.svelte", ["hand-rolled-progress"])).toHaveLength(1);
+    }
+    expect(
+      checkSource(svelte("", '<Progress label="Upload" />'), "A.svelte", ["hand-rolled-progress"]),
+    ).toHaveLength(0);
+  });
+
   test("clipboard: direct writeText", () => {
     const src = svelte(
       ``,
