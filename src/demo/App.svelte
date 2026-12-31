@@ -86,6 +86,7 @@
   import SelectDropdownDemo from "./pages/SelectDropdownDemo.svelte";
   import SettingsLayoutDemo from "./pages/SettingsLayoutDemo.svelte";
   import SidebarDemo from "./pages/SidebarDemo.svelte";
+  import ProgressDemo from "./pages/ProgressDemo.svelte";
   import SpinnerDemo from "./pages/SpinnerDemo.svelte";
   import SplitResizeHandleDemo from "./pages/SplitResizeHandleDemo.svelte";
   import StatusBarDemo from "./pages/StatusBarDemo.svelte";
@@ -200,6 +201,7 @@
     { id: "select-dropdown", label: "SelectDropdown", component: SelectDropdownDemo },
     { id: "settings-layout", label: "SettingsLayout", component: SettingsLayoutDemo },
     { id: "sidebar", label: "CollapsibleSidebar", component: SidebarDemo },
+    { id: "progress", label: "Progress", component: ProgressDemo },
     { id: "spinner", label: "Spinner", component: SpinnerDemo },
     { id: "split-resize", label: "SplitResizeHandle", component: SplitResizeHandleDemo },
     { id: "status-bar", label: "StatusBar", component: StatusBarDemo },
