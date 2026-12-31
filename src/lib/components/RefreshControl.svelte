@@ -254,6 +254,13 @@
     opacity: 1;
   }
 
+  /* Keep the tooltip trigger's box the same height whether it wraps the age
+   * label or an outcome message, so a label swap cannot flip it top/bottom. */
+  .kit-refresh-control :global(.kit-tooltip-trigger) {
+    min-height: 24px;
+    align-items: center;
+  }
+
   .kit-refresh-control__announcement {
     font-size: var(--font-size-xs);
     color: var(--text-secondary);

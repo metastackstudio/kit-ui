@@ -232,6 +232,8 @@ test("age label opens its tooltip on hover and keeps the reserved layout", async
   await expect(tooltip).toContainText("Top sessions");
   await expect(tooltip).toContainText("2 s");
   expect(await leftOf(marker)).toBeCloseTo(markerBefore, 1);
+  const ageTooltipY = (await tooltip.boundingBox())!.y;
+  const ageTrigger = await row.locator(".kit-tooltip-trigger").boundingBox();
 
   await page.mouse.move(0, 0);
   await expect(page.getByRole("tooltip")).toHaveCount(0);
@@ -240,9 +242,13 @@ test("age label opens its tooltip on hover and keeps the reserved layout", async
   const status = row.getByRole("status");
   await expect(status).toHaveText("Refreshed, no changes");
   await expect(row.locator(".kit-refresh-control__age")).toHaveCount(0);
+  const statusTrigger = await row.locator(".kit-tooltip-trigger").boundingBox();
+  expect(statusTrigger!.y).toBeCloseTo(ageTrigger!.y, 1);
+  expect(statusTrigger!.height).toBeCloseTo(ageTrigger!.height, 1);
   await status.hover();
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toContainText("Top sessions");
+  expect((await tooltip.boundingBox())!.y).toBeCloseTo(ageTooltipY, 1);
   await page.mouse.move(0, 0);
   await expect(page.getByRole("tooltip")).toHaveCount(0);
 });
