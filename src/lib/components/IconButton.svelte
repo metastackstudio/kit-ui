@@ -7,6 +7,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { Attachment } from "svelte/attachments";
+  import { isComposingKey } from "../utils/ime.js";
 
   interface Props {
     /** Accessible name — required, an icon carries no text of its own. */
@@ -19,6 +20,7 @@
     tone?: IconButtonTone;
     /** Outline row actions; ghost is suited to toolbars. */
     surface?: IconButtonSurface;
+    /** Ignored while `busy` is set so the focused action stays focusable. */
     disabled?: boolean;
     /** Keep the action focusable and block activation while work is in progress. */
     busy?: boolean;
@@ -83,7 +85,11 @@
   }
 
   function guardKey(event: KeyboardEvent) {
-    if (event.key === "Enter" || event.key === " ") guardActivation(event);
+    if (event.key !== "Enter" && event.key !== " ") return;
+    if (ariaDisabled || busy || event.repeat || isComposingKey(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
   }
 </script>
 
@@ -99,7 +105,7 @@
     busy && "kit-icon-button--busy",
     className,
   ]}
-  {disabled}
+  disabled={disabled && !busy}
   title={title ?? ariaLabel}
   aria-label={busy ? (busyLabel ?? `${ariaLabel}, working…`) : ariaLabel}
   aria-expanded={ariaExpanded}
@@ -111,8 +117,8 @@
   onclickcapture={guardActivation}
   onpointerdown={guardActivation}
   onpointerup={guardActivation}
-  onkeydown={guardKey}
-  onkeyup={guardKey}
+  onkeydowncapture={guardKey}
+  onkeyupcapture={guardKey}
   {onclick}
 >
   {#if busy}
@@ -206,6 +212,7 @@
   @media (prefers-reduced-motion: reduce) {
     .kit-icon-button__spinner {
       animation: none;
+      border-color: currentColor;
     }
   }
 
