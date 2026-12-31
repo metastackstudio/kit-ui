@@ -12,8 +12,26 @@ test("the copy button announces the localized copied label", async ({ page, cont
   await copy.click();
   const copied = block.getByRole("button", { name: "Kopiert" });
   await expect(copied).toHaveAttribute("title", "Kopiert");
+  await expect(block.getByRole("status")).toHaveText("Kopiert");
   await expect(block.getByRole("button", { name: "Copied" })).toHaveCount(0);
   expect(await readClipboard()).toContain("interface Session");
+});
+
+test("the copy button announces the localized failed label", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error("denied")) },
+    });
+    document.execCommand = () => false;
+  });
+  await gotoPage(page, "code-block");
+
+  const block = page.getByTestId("code-block-localized");
+  await block.getByRole("button", { name: "Code kopieren" }).click();
+  await expect(block.getByRole("status")).toHaveText("Kopieren fehlgeschlagen");
+  await expect(block.getByRole("button", { name: "Copied" })).toHaveCount(0);
+  await expect(block.locator(".lucide-check")).toHaveCount(0);
 });
 
 // Mounts one CodeBlock and returns its scrolling body.

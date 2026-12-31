@@ -27,8 +27,10 @@
      */
     maxHeight?: string;
     copyLabel?: string;
-    /** Copy button label and tooltip once the code is copied. */
+    /** Copy button label and tooltip once the code is copied; also its announcement. */
     copiedLabel?: string;
+    /** Announcement when copying the code fails. */
+    failedLabel?: string;
     wrapLabel?: string;
     class?: string;
   }
@@ -44,6 +46,7 @@
     maxHeight = undefined,
     copyLabel = "Copy code",
     copiedLabel = "Copied",
+    failedLabel = "Couldn't copy",
     wrapLabel = "Toggle line wrap",
     class: className = "",
   }: Props = $props();
@@ -118,6 +121,8 @@
             title={copyLabel}
             copiedAriaLabel={copiedLabel}
             copiedTitle={copiedLabel}
+            {copiedLabel}
+            {failedLabel}
           />
         {/if}
       </div>
