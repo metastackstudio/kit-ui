@@ -123,3 +123,27 @@ test("a flash can defer announcement to another owner", async ({ page }) => {
   await expect(page.locator(".kit-flash-banner", { hasText: "Already announced" })).toBeVisible();
   await expect(page.locator('.kit-sr-only[role="status"]')).toBeEmpty();
 });
+
+test("a silent flash leaves pending and existing announcements intact", async ({ page }) => {
+  await gotoPage(page, "flash-banner");
+  const status = page.locator('.kit-sr-only[role="status"]');
+  const silent = page.getByRole("button", { name: "Show silent flash" });
+
+  // Same update: the normal flash's announcement is still pending its tick().
+  await page.evaluate(() => {
+    const show = (label: string) =>
+      [...document.querySelectorAll("button")].find(
+        (button) => button.textContent?.trim() === label,
+      )!;
+    show("Show flash").click();
+    show("Show silent flash").click();
+  });
+  await expect(page.locator(".kit-flash-banner", { hasText: "Already announced" })).toBeVisible();
+  await expect(status).toHaveText("Hello from kit-ui!");
+
+  // While a normal flash is already announced.
+  await page.getByRole("button", { name: "Show flash", exact: true }).click();
+  await expect(status).toHaveText("Hello from kit-ui!");
+  await silent.click();
+  await expect(status).toHaveText("Hello from kit-ui!");
+});

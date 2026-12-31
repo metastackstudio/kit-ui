@@ -75,9 +75,9 @@ export function showFlash(msg: string, opts: number | FlashOptions = {}): number
   }
   const flash = { message: msg, durationMs, tone, action, id };
   flashes = [...flashes, flash];
-  const version = ++announcementVersion;
-  announcement = null;
   if (announce) {
+    const version = ++announcementVersion;
+    announcement = null;
     void tick().then(() => {
       if (version === announcementVersion) announcement = flash;
     });
