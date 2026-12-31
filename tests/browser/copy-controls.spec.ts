@@ -138,3 +138,88 @@ test("hover and focus leave both controls and their neighbors in place", async (
     expect(await boxes()).toEqual(rest);
   }
 });
+
+test.describe("CopyButton announcements", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const state = window as unknown as {
+        writes: Array<{ resolve: () => void; reject: () => void }>;
+      };
+      state.writes = [];
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: () =>
+            new Promise<void>((resolve, reject) => state.writes.push({ resolve, reject })),
+        },
+      });
+      document.execCommand = () => false;
+    });
+    await gotoPage(page, "copy-button");
+    await page.evaluate(async () => {
+      const [{ mountReactive }, { default: Fixture }] = await Promise.all([
+        import("/tests/browser/fixtures/mount-reactive.svelte.ts"),
+        import("/tests/browser/fixtures/CopyButtonFixture.svelte"),
+      ]);
+      const host = document.createElement("div");
+      document.body.replaceChildren(host);
+      mountReactive(Fixture, host, {});
+    });
+  });
+
+  test("announces success, repeats, and failure", async ({ page }) => {
+    const button = page.locator(".kit-copy-btn");
+    const status = page.getByRole("status");
+    await expect(status).toHaveText("");
+    await expect(status.locator("xpath=preceding-sibling::button[1]")).toHaveCount(1);
+    await page.evaluate(() => {
+      const status = document.querySelector('[role="status"]')!;
+      const state = window as unknown as { updates: string[] };
+      state.updates = [];
+      new MutationObserver(() => state.updates.push(status.textContent ?? "")).observe(status, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    });
+    await button.click();
+    await page.evaluate(() =>
+      (window as unknown as { writes: Array<{ resolve: () => void }> }).writes[0]!.resolve(),
+    );
+    await expect(status).toHaveText("Example copied");
+    await expect(button.locator(".lucide-check")).toBeVisible();
+    await button.click();
+    await page.evaluate(() =>
+      (window as unknown as { writes: Array<{ resolve: () => void }> }).writes[1]!.resolve(),
+    );
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { updates: string[] }).updates))
+      .toEqual(["Example copied", "", "Example copied"]);
+    await button.click();
+    await page.evaluate(() =>
+      (window as unknown as { writes: Array<{ reject: () => void }> }).writes[2]!.reject(),
+    );
+    await expect(status).toHaveText("Copy failed");
+    await expect(button.locator(".lucide-check")).toHaveCount(0);
+  });
+
+  test("ignores stale results and pending work after unmount", async ({ page }) => {
+    const button = page.locator(".kit-copy-btn");
+    const status = page.getByRole("status");
+    await button.click();
+    await button.click();
+    await page.evaluate(() =>
+      (window as unknown as { writes: Array<{ resolve: () => void }> }).writes[1]!.resolve(),
+    );
+    await expect(status).toHaveText("Example copied");
+    await page.evaluate(() =>
+      (window as unknown as { writes: Array<{ reject: () => void }> }).writes[0]!.reject(),
+    );
+    await expect(status).toHaveText("Example copied");
+    await button.click();
+    await page.getByRole("button", { name: "Unmount" }).click();
+    await page.evaluate(() =>
+      (window as unknown as { writes: Array<{ resolve: () => void }> }).writes[2]!.resolve(),
+    );
+    await expect(status).toHaveCount(0);
+  });
+});

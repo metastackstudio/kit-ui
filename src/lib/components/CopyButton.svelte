@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import CheckIcon from "@lucide/svelte/icons/check";
   import CopyIcon from "@lucide/svelte/icons/copy";
   import { copyToClipboard } from "../utils/clipboard.js";
@@ -11,6 +12,8 @@
     copied?: boolean;
     ariaLabel?: string;
     copiedAriaLabel?: string;
+    copiedLabel?: string;
+    failedLabel?: string;
     title?: string;
     copiedTitle?: string;
     /** Hide until the parent is hovered (requires the parent to reveal
@@ -25,6 +28,8 @@
     copied = false,
     ariaLabel = "Copy",
     copiedAriaLabel = "Copied",
+    copiedLabel = "Copied",
+    failedLabel = "Couldn't copy",
     title = "Copy",
     copiedTitle = "Copied",
     revealOnHover = false,
@@ -33,19 +38,38 @@
   }: Props = $props();
 
   let internalCopied = $state(false);
+  let announcement = $state("");
+  let generation = 0;
   let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
   const showCopied = $derived(text !== undefined ? internalCopied : copied);
 
+  $effect(() => {
+    void text;
+    generation++;
+    internalCopied = false;
+    announcement = "";
+    return () => {
+      generation++;
+      clearTimeout(resetTimer);
+    };
+  });
+
   async function handleClick(event: MouseEvent): Promise<void> {
     if (text !== undefined) {
+      const request = ++generation;
       const ok = await copyToClipboard(text);
-      if (ok) {
-        internalCopied = true;
-        if (resetTimer !== undefined) clearTimeout(resetTimer);
-        resetTimer = setTimeout(() => {
-          internalCopied = false;
-        }, 1500);
+      if (request === generation) {
+        clearTimeout(resetTimer);
+        internalCopied = ok;
+        if (ok) {
+          resetTimer = setTimeout(() => {
+            internalCopied = false;
+          }, 1500);
+        }
+        announcement = "";
+        await tick();
+        if (request === generation) announcement = ok ? copiedLabel : failedLabel;
       }
     }
     await onclick?.(event);
@@ -70,6 +94,7 @@
     <CopyIcon size="14" strokeWidth="2" aria-hidden="true" />
   {/if}
 </button>
+<span class="kit-sr-only" role="status">{announcement}</span>
 
 <style>
   .kit-copy-btn {
