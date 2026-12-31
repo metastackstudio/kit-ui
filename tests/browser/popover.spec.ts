@@ -88,7 +88,7 @@ test("a busy popover stays open until the app closes it", async ({ page }) => {
   const panel = page.getByRole("dialog", { name: "Note", exact: true });
   const save = panel.getByRole("button", { name: "Save" });
   await save.click();
-  await expect(save).toHaveAttribute("aria-busy", "true");
+  await expect(save).toHaveAttribute("aria-disabled", "true");
 
   await page.keyboard.press("Escape");
   await expect(save).toBeFocused();

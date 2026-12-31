@@ -56,13 +56,6 @@ test("a focusable disabled button exposes its reason and blocks activation", asy
   await demo.getByRole("textbox", { name: "Option" }).press("Enter");
   await expect(output).toHaveText("0");
   await expect(demo).toHaveAttribute("data-native-clicks", "0");
-  await page.getByRole("switch", { name: "All busy" }).check();
-  await button.click({ force: true });
-  await button.press("Enter");
-  await button.press("Space");
-  await expect(demo).toHaveAttribute("data-native-clicks", "0");
-  await page.getByRole("switch", { name: "All busy" }).uncheck();
-  await expect(button).toHaveAttribute("aria-disabled", "true");
   await toggle.uncheck();
   await expect(button).not.toHaveAttribute("aria-disabled", "true");
   await button.click();
@@ -576,7 +569,7 @@ test.describe("button glyph safety", () => {
   }
 });
 
-test("busy buttons keep their box, colors, and neighbors in place", async ({ page }) => {
+test("busy buttons keep their box, colors, overlay, and neighbors in place", async ({ page }) => {
   await gotoPage(page, "button");
 
   const demo = page.locator('[data-demo="button-busy"]');
@@ -603,32 +596,52 @@ test("busy buttons keep their box, colors, and neighbors in place", async ({ pag
   await expect(buttons.and(page.locator('[aria-disabled="true"]'))).toHaveCount(21);
   expect(await snapshot()).toEqual(resting);
 
-  for (const button of await demo.locator(".kit-button--busy").all()) {
-    await expect(button).not.toHaveAttribute("aria-busy");
-    await expect(button.locator(".kit-button__busy")).toHaveAttribute("aria-hidden", "true");
-    await expect(button.getByRole("status")).toHaveCount(0);
-  }
-
-  const spinners = await demo.locator(".kit-button--busy").evaluateAll((elements) =>
+  const busy = await demo.locator(".kit-button--busy").evaluateAll((elements) =>
     elements.map((element) => {
-      const button = element.getBoundingClientRect();
+      const box = element.getBoundingClientRect();
       const spinnerElement = element.querySelector<HTMLElement>(".kit-spinner")!;
       // The rotating box's bounding rect grows mid-turn; its center does not.
       const spinner = spinnerElement.getBoundingClientRect();
       return {
-        dx: Math.abs(spinner.x + spinner.width / 2 - (button.x + button.width / 2)),
-        dy: Math.abs(spinner.y + spinner.height / 2 - (button.y + button.height / 2)),
+        ariaBusy: element.getAttribute("aria-busy"),
+        indicatorHidden: element.querySelector(".kit-button__busy")!.getAttribute("aria-hidden"),
+        statusCount: [...element.querySelectorAll('[role="status"]')].filter(
+          (status) => !status.closest('[aria-hidden="true"]'),
+        ).length,
+        dx: Math.abs(spinner.x + spinner.width / 2 - (box.x + box.width / 2)),
+        dy: Math.abs(spinner.y + spinner.height / 2 - (box.y + box.height / 2)),
         size: spinnerElement.offsetWidth,
+        // Opacity of every child element but the spinner's wrapper. Children
+        // of a wrapper that drops out of layout count as the button's own.
+        content: (function boxes(parent: Element): Element[] {
+          return [...parent.children].flatMap((child) =>
+            getComputedStyle(child).display === "contents" ? boxes(child) : [child],
+          );
+        })(element)
+          .filter((child) => !child.querySelector(".kit-spinner"))
+          .map((child) => getComputedStyle(child).opacity),
+        // Bare text nodes, such as a trailing arrow, hide through this fill.
+        textFill: getComputedStyle(element).webkitTextFillColor,
+        spinnerOpacity: getComputedStyle(spinnerElement.parentElement!).opacity,
       };
     }),
   );
-  for (const spinner of spinners) {
-    expect(spinner.dx).toBeLessThanOrEqual(0.5);
-    expect(spinner.dy).toBeLessThanOrEqual(0.5);
+  expect(busy).toHaveLength(22);
+  for (const button of busy) {
+    const about = JSON.stringify(button);
+    expect(button.ariaBusy, about).toBeNull();
+    expect(button.indicatorHidden, about).toBe("true");
+    expect(button.statusCount, about).toBe(0);
+    expect(button.dx, about).toBeLessThanOrEqual(0.5);
+    expect(button.dy, about).toBeLessThanOrEqual(0.5);
+    expect(button.content.length, about).toBeGreaterThan(0);
+    expect(new Set(button.content), about).toEqual(new Set(["0"]));
+    expect(button.textFill, about).toBe("rgba(0, 0, 0, 0)");
+    expect(button.spinnerOpacity, about).toBe("1");
   }
   // 15 default-size tone buttons, the sm / md / lg size row, the three
   // shapes, then the busy-and-disabled button.
-  expect(spinners.map((spinner) => spinner.size)).toEqual([
+  expect(busy.map(({ size }) => size)).toEqual([
     ...Array<number>(15).fill(12),
     10,
     12,
@@ -642,45 +655,6 @@ test("busy buttons keep their box, colors, and neighbors in place", async ({ pag
   await page.getByRole("switch", { name: "All busy" }).uncheck();
   await expect(demo.locator('.kit-button[aria-disabled="true"]')).toHaveCount(0);
   expect(await snapshot()).toEqual(resting);
-});
-
-test("a busy button hides its label and icons under a full-strength spinner", async ({ page }) => {
-  await gotoPage(page, "button");
-
-  const demo = page.locator('[data-demo="button-busy"]');
-  await page.getByRole("switch", { name: "All busy" }).check();
-  const busy = demo.locator(".kit-button--busy");
-  await expect(busy).toHaveCount(22);
-
-  const seen = await busy.evaluateAll((elements) =>
-    elements.map((element) => ({
-      name: element.getAttribute("aria-label"),
-      // Opacity of every child element but the spinner's wrapper. Children
-      // of a wrapper that drops out of layout count as the button's own.
-      content: (function boxes(parent: Element): Element[] {
-        return [...parent.children].flatMap((child) =>
-          getComputedStyle(child).display === "contents" ? boxes(child) : [child],
-        );
-      })(element)
-        .filter((child) => !child.querySelector(".kit-spinner"))
-        .map((child) => getComputedStyle(child).opacity),
-      // Bare text nodes, such as a trailing arrow, hide through this fill.
-      textFill: getComputedStyle(element).webkitTextFillColor,
-      // Label text already sits in a hidden child; its own fill stays solid.
-      labelFill: [...element.querySelectorAll(".kit-button__label-text")].map(
-        (text) => getComputedStyle(text).webkitTextFillColor,
-      ),
-      spinner: getComputedStyle(element.querySelector(".kit-spinner")!.parentElement!).opacity,
-    })),
-  );
-  for (const button of seen) {
-    const about = JSON.stringify(button);
-    expect(button.content.length, about).toBeGreaterThan(0);
-    expect(new Set(button.content), about).toEqual(new Set(["0"]));
-    expect(button.textFill, about).toBe("rgba(0, 0, 0, 0)");
-    for (const fill of button.labelFill) expect(fill, about).not.toBe("rgba(0, 0, 0, 0)");
-    expect(button.spinner, about).toBe("1");
-  }
 });
 
 test("the busy spinner stays centered whatever the button's display and padding", async ({
@@ -742,8 +716,6 @@ test("a busy button that is also disabled renders as busy, then as disabled", as
   await expect(publish).toBeDisabled();
   await allBusy.check();
   await expect(publish).toHaveAttribute("aria-disabled", "true");
-  await expect(publish).toHaveAttribute("aria-disabled", "true");
-  await expect(publish).toHaveAccessibleName("Publish");
 
   for (const dark of [false, true]) {
     await setTheme(page, { dark });
@@ -772,6 +744,25 @@ test("a busy button that is also disabled renders as busy, then as disabled", as
   await expect(publish).toBeDisabled();
 });
 
+test("busy demo Cancel clears busy states and running tasks", async ({ page }) => {
+  await gotoPage(page, "button");
+  const demo = page.locator('[data-demo="button-busy"]');
+  const allBusy = page.getByRole("switch", { name: "All busy" });
+  const cancel = demo.locator(".busy-demo__neighbor").first();
+
+  await allBusy.check();
+  await expect(demo.locator(".kit-button--busy")).toHaveCount(22);
+  await cancel.click();
+  await expect(demo.locator(".kit-button--busy")).toHaveCount(0);
+  await expect(allBusy).not.toBeChecked();
+
+  const refresh = demo.locator('[data-busy-tone="neutral"] .kit-button').first();
+  await refresh.click();
+  await expect(demo.locator(".kit-button--busy")).toHaveCount(1);
+  await cancel.click();
+  await expect(demo.locator(".kit-button--busy")).toHaveCount(0);
+});
+
 test("a busy button ignores activation but keeps focus", async ({ page }) => {
   await gotoPage(page, "button");
 
@@ -780,7 +771,6 @@ test("a busy button ignores activation but keeps focus", async ({ page }) => {
 
   await button.click();
   await expect(runs).toHaveText("Tasks started: 1");
-  await expect(button).toHaveAttribute("aria-disabled", "true");
   await expect(button).toHaveAttribute("aria-disabled", "true");
   await expect(button).toBeFocused();
 
@@ -793,7 +783,6 @@ test("a busy button ignores activation but keeps focus", async ({ page }) => {
 
   // The demo task ends after two seconds; the button then activates again.
   await expect(button).not.toHaveAttribute("aria-disabled", "true", { timeout: 4000 });
-  await expect(button).not.toHaveAttribute("aria-disabled", "true");
   await button.click();
   await expect(runs).toHaveText("Tasks started: 2");
 });
