@@ -490,6 +490,12 @@ export function checkRoundedSideStripe(source: any, filename: any): {
 /** Flag sticky or low-z positioned wrappers that trap Kit UI floating overlays
  * behind overlay scrollbars (`z-index: 3`). */
 export function checkStickyPopoverTrap(source: any, filename: any): any[];
+/** An empty status/alert pair is commonly an app-shell announcement host. */
+export function checkHandRolledLiveOutcome(source: any, filename: any): {
+    rule: string;
+    line: number;
+    message: string;
+}[];
 /** @typedef {{ rule: string, line: number, message: string }} Finding */
 /** Run all (or the selected) rules on one file's source.
  * @param {string} source
@@ -512,6 +518,7 @@ export const SPACING_LADDER: number[];
 /** Rules a kit-ui-check-ignore marker or --disable cannot turn off. */
 export const UNSUPPRESSIBLE_RULES: Set<string>;
 export const ALL_RULES: {
+    "hand-rolled-live-outcome": typeof checkHandRolledLiveOutcome;
     "nonstandard-breakpoint": typeof checkBreakpoints;
     "raw-color": typeof checkRawColors;
     "hand-rolled-disabled-state": typeof checkHandRolledDisabledState;

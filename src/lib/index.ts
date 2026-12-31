@@ -72,6 +72,13 @@ export {
   type GroupDiffFilesOptions,
 } from "./components/diff-viewer.js";
 export { default as EmptyState } from "./components/EmptyState.svelte";
+export { default as LiveOutcomeHost } from "./components/LiveOutcomeHost.svelte";
+export {
+  createLiveOutcome,
+  type LiveOutcome,
+  type LiveOutcomeKind,
+  type LiveOutcomeMessages,
+} from "./components/live-outcome.js";
 export { default as LoadError } from "./components/LoadError.svelte";
 export { default as FilterDropdown } from "./components/FilterDropdown.svelte";
 export type { FilterDropdownItem, FilterDropdownSection } from "./components/filter-dropdown.js";
