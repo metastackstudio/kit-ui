@@ -23,7 +23,7 @@
     border: 2px solid var(--border-default);
     border-top-color: var(--accent-blue);
     border-radius: 50%;
-    /* kit-spin comes from theme.css (shared with RefreshControl). */
+    /* kit-spin comes from theme.css. */
     animation: kit-spin 0.8s linear infinite;
     flex-shrink: 0;
   }
