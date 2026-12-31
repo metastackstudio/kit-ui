@@ -61,3 +61,5 @@ each row has its own X and its own countdown.
 
 Every banner shows a thin countdown bar along its bottom edge indicating time
 until auto-dismiss; it freezes (full) under `prefers-reduced-motion`.
+
+For persistent action outcomes and migration from a FlashBanner-only mount, see [LiveOutcomeHost](live-outcome-host.md). Avoid announcing the same result in both places.

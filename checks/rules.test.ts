@@ -2203,3 +2203,16 @@ describe("no-math-random", () => {
     expect(checkSource(src, "backoff.ts", ["no-math-random"])).toHaveLength(0);
   });
 });
+
+describe("hand-rolled-live-outcome", () => {
+  test("flags an empty app-shell pair but leaves an inline error alone", () => {
+    expect(
+      checkSource('<div role="status"></div><div role="alert"></div>', "App.svelte", [
+        "hand-rolled-live-outcome",
+      ]),
+    ).toHaveLength(1);
+    expect(
+      checkSource('<div role="alert">{error}</div>', "Form.svelte", ["hand-rolled-live-outcome"]),
+    ).toHaveLength(0);
+  });
+});

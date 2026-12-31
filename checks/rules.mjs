@@ -2501,7 +2501,23 @@ export const UNSUPPRESSIBLE_RULES = new Set([
   "unsorted-table-header",
 ]);
 
+/** An empty status/alert pair is commonly an app-shell announcement host. */
+export function checkHandRolledLiveOutcome(source, filename) {
+  if (!filename.endsWith(".svelte")) return [];
+  const status = /<([a-z][\w-]*)\b[^>]*\brole=["']status["'][^>]*>\s*<\/\1>/i.exec(source);
+  const alert = /<([a-z][\w-]*)\b[^>]*\brole=["']alert["'][^>]*>\s*<\/\1>/i.exec(source);
+  if (!status || !alert) return [];
+  return [
+    {
+      rule: "hand-rolled-live-outcome",
+      line: lineOfIndex(source, status.index),
+      message: "Use LiveOutcomeHost for an app-shell status and alert pair",
+    },
+  ];
+}
+
 export const ALL_RULES = {
+  "hand-rolled-live-outcome": checkHandRolledLiveOutcome,
   "nonstandard-breakpoint": checkBreakpoints,
   "raw-color": checkRawColors,
   "hand-rolled-disabled-state": checkHandRolledDisabledState,
