@@ -19,3 +19,5 @@ Use `Progress` in a persistent job or upload entry to show ongoing work. Give it
 Reset progress and stale errors at the start of every attempt, and ignore updates from older attempts. Keep a job or upload entry and its final state available after navigation. Use text for states such as queued, running, succeeded, or failed; do not rely on color. The progress bar is the indicator: do not add a second spinner or duplicate live announcement. Announce important outcomes once in a persistent result surface.
 
 The indeterminate indicator becomes static with reduced motion. The component owns no timers or job state.
+
+For job and upload state, cancellation, persistence, and bulk composition, see [JobEntry](job-entry.md).

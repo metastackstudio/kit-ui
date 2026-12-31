@@ -2228,3 +2228,20 @@ describe("hand-rolled-live-outcome", () => {
     ).toHaveLength(0);
   });
 });
+
+describe("hand-rolled-job-entry", () => {
+  test("finds named upload entries with progress", () => {
+    expect(
+      checkSource(
+        '<article class="upload-entry"><Progress label="Upload" /></article>',
+        "A.svelte",
+        ["hand-rolled-job-entry"],
+      ),
+    ).toHaveLength(1);
+    expect(
+      checkSource('<JobEntry name="Upload" state="running" />', "A.svelte", [
+        "hand-rolled-job-entry",
+      ]),
+    ).toHaveLength(0);
+  });
+});
