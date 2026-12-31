@@ -79,6 +79,49 @@ test("manual refresh retains focus, guards repeats and reports success and failu
   await expect(button).toBeFocused();
 });
 
+test("a fast manual refresh keeps its revealed spinner for the dwell tail", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-01-15T08:00:00Z") });
+  await gotoPage(page, "refresh-control");
+  await page.clock.pauseAt(new Date("2026-01-15T08:01:00Z"));
+  const button = page.locator(".kit-refresh-control__btn").first();
+  const control = button.locator("..");
+  const status = control.getByRole("status");
+  const spinner = button.locator(".kit-icon-button__spinner");
+  await page.getByRole("button", { name: "Fast next refresh" }).click();
+  await button.click();
+  await page.clock.fastForward(150);
+  await expect(spinner).toBeVisible();
+  await expect(button).toHaveAccessibleName("Refresh usage data, refreshing…");
+  await page.clock.fastForward(150);
+  // The 300 ms request completes inside the 150–450 ms dwell window.
+  await expect(status).toHaveText("Refreshed, no changes");
+  await expect(button).not.toHaveAttribute("aria-disabled");
+  await expect(button).toHaveAccessibleName("Refresh usage data");
+  await expect(spinner).toBeVisible();
+  await page.clock.fastForward(149);
+  await expect(spinner).toBeVisible();
+  await page.clock.fastForward(1);
+  await expect(spinner).toHaveCount(0);
+});
+
+test("a fast failed refresh drops its revealed spinner immediately", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-01-15T08:00:00Z") });
+  await gotoPage(page, "refresh-control");
+  await page.clock.pauseAt(new Date("2026-01-15T08:01:00Z"));
+  const button = page.locator(".kit-refresh-control__btn").first();
+  const status = button.locator("..").getByRole("status");
+  const spinner = button.locator(".kit-icon-button__spinner");
+  await page.getByRole("button", { name: "Fail next refresh" }).click();
+  await page.getByRole("button", { name: "Fast next refresh" }).click();
+  await button.click();
+  await page.clock.fastForward(150);
+  await expect(spinner).toBeVisible();
+  await page.clock.fastForward(150);
+  await expect(status).toHaveText("Could not refresh. Try again.");
+  await expect(button).not.toHaveAttribute("aria-disabled");
+  await expect(spinner).toHaveCount(0);
+});
+
 test("automatic refresh stays silent and reduced motion keeps the indicator static", async ({
   page,
 }) => {

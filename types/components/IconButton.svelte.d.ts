@@ -18,6 +18,9 @@ interface Props {
     busy?: boolean;
     /** Busy accessible name; include the original action name. */
     busyLabel?: string;
+    /** Show the decorative spinner without busy semantics, for a pending-action
+     * dwell tail. Does not change the accessible name, aria-disabled or activation. */
+    indicator?: boolean;
     /** Keep the button focusable while exposing and enforcing an unavailable state. */
     ariaDisabled?: boolean;
     /** For menu/popover triggers. */

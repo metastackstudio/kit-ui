@@ -1,6 +1,6 @@
 <script lang="ts">
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
-  import { onMount, untrack, type Snippet } from "svelte";
+  import { onMount, tick as nextTick, untrack, type Snippet } from "svelte";
   import IconButton from "./IconButton.svelte";
   import Tooltip from "./Tooltip.svelte";
   import { createPendingActions, type PendingKey } from "../utils/pending-action.js";
@@ -93,6 +93,7 @@
   let inFlight = $state(false);
   let visible = $state(false);
   let status = $state("");
+  let statusGeneration = 0;
   let autoController: AbortController | undefined;
   let mounted = true;
   const unsubscribe = pending.subscribe(() => {
@@ -100,6 +101,13 @@
     inFlight = state.inFlight;
     visible = state.visible;
   });
+
+  async function announceStatus(message: string): Promise<void> {
+    const generation = ++statusGeneration;
+    status = "";
+    await nextTick();
+    if (mounted && generation === statusGeneration) status = message;
+  }
 
   async function refresh(reason: RefreshReason) {
     if (reason === "auto") {
@@ -118,17 +126,19 @@
     if (inFlight) return;
     autoController?.abort();
     autoController = undefined;
+    statusGeneration++;
     status = "";
     const outcome = await pending.run(key, (signal) => Promise.resolve(onRefresh(reason, signal)), {
       hideOnError: true,
       onSuccess: (message) => {
-        status = message || completionMessage;
+        void announceStatus(message || completionMessage);
       },
     });
     if (!mounted || outcome === "ignored") return;
-    if (outcome === "error") status = errorMessage;
-    // A lingering spinner would imply work is still running and obscure retry.
-    pending.clearIndicator(key);
+    if (outcome === "error") void announceStatus(errorMessage);
+    // On success the pending helper owns the decorative indicator's dwell tail.
+    // The button and status are already unlocked here; on error hideOnError
+    // removes the indicator immediately.
   }
 
   const scheduler = createRefreshScheduler(
@@ -171,9 +181,12 @@
 <div class={["kit-refresh-control", size === "sm" && "kit-refresh-control--sm"]}>
   <IconButton
     {size}
-    class="kit-refresh-control__btn"
+    class={inFlight
+      ? "kit-refresh-control__btn kit-refresh-control__btn--in-flight"
+      : "kit-refresh-control__btn"}
     onclick={() => scheduler.refreshNow("manual")}
     busy={inFlight && visible}
+    indicator={visible}
     ariaDisabled={inFlight}
     busyLabel={busyLabel ?? `${label}, refreshing…`}
     title={title ?? label}
@@ -217,6 +230,13 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
+  }
+
+  /* Guarded as soon as the request starts; only the decorative spinner waits
+   * for the pending-action reveal, so the button must not dim in the meantime. */
+  .kit-refresh-control :global(.kit-refresh-control__btn--in-flight[aria-disabled="true"]) {
+    opacity: 1;
+    cursor: progress;
   }
 
   .kit-refresh-control__announcement {

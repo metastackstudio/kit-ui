@@ -4,13 +4,16 @@
 
   let lastUpdatedAt = $state<number | null>(Date.now());
   let failNext = $state(false);
+  let fastNext = $state(false);
   let calls = $state(0);
   let lastReason = $state<RefreshReason | null>(null);
 
   async function refresh(reason: RefreshReason, signal: AbortSignal) {
     calls++;
     lastReason = reason;
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    const delay = fastNext ? 300 : 800;
+    fastNext = false;
+    await new Promise((resolve) => setTimeout(resolve, delay));
     if (signal.aborted) return;
     if (failNext) {
       failNext = false;
@@ -71,6 +74,7 @@
   <output data-testid="refresh-reason">{lastReason ?? "No refresh yet"}</output>
   <span data-testid="refresh-calls">{calls}</span>
   <Button onclick={() => (failNext = true)}>Fail next refresh</Button>
+  <Button onclick={() => (fastNext = true)}>Fast next refresh</Button>
 </DemoSection>
 
 <DemoSection

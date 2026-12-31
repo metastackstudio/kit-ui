@@ -25,6 +25,7 @@ the outlined surface suits row actions. An accessible name is required.
 | `tone`             | `"neutral" \| "success" \| "danger" \| "info" \| "workflow"`     | `"neutral"`                | Accent applied on hover + pressed; rest state stays muted                                                                                                        |
 | `busy`             | `boolean`                                                        | `false`                    | Keeps focus and blocks repeat activation while showing a decorative spinner                                                                                      |
 | `busyLabel`        | `string`                                                         | `ariaLabel + ", working…"` | Busy accessible name; include the original action name, e.g. `Refresh, refreshing…`                                                                              |
+| `indicator`        | `boolean`                                                        | `false`                    | Shows the decorative spinner without busy semantics, for a pending-action dwell tail; keeps the accessible name, `aria-disabled` and activation unchanged        |
 | `disabled`         | `boolean`                                                        | `false`                    |                                                                                                                                                                  |
 | `ariaDisabled`     | `boolean`                                                        | `false`                    | Renders `aria-disabled="true"`, remains focusable, and suppresses click and keyboard activation                                                                  |
 | `ariaExpanded`     | `boolean`                                                        | —                          | Expanded state for menu/popover triggers                                                                                                                         |
@@ -45,6 +46,7 @@ the outlined surface suits row actions. An accessible name is required.
 - When wrapping in [Tooltip](tooltip.md), pass `title=""` to suppress the
   native title so hover doesn't show both.
 - Use `busy` for an in-flight action; keep the request guard in the action handler as well, including for shortcuts and direct calls. The spinner is decorative and static under reduced motion. Announce results separately when needed.
+- Use `indicator` (driven by the pending-action `visible` state) to keep that decorative spinner for a minimum dwell after the action finishes, while `busy` and `ariaDisabled` follow the request state. The tail keeps the normal accessible name, stays out of the way of a retry, and is removed when the dwell ends or the component unmounts.
 - Use `ariaDisabled` instead of `disabled` when keyboard users still need to
   encounter the unavailable action in the tab order. The component prevents
   its `onclick` callback from running.
