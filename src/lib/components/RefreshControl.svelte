@@ -194,17 +194,19 @@
   >
     <RefreshCwIcon size={size === "sm" ? 12 : 14} strokeWidth="2" aria-hidden="true" />
   </IconButton>
-  <div class="kit-refresh-control__status">
-    {#if ageTooltip}
-      <Tooltip content={ageTooltip} focusable class="kit-refresh-control__tooltip">
-        {@render ageBox(undefined)}
-      </Tooltip>
-    {:else}
-      {@render ageBox(
-        lastUpdatedAt === null ? undefined : new Date(lastUpdatedAt).toLocaleString(locale),
-      )}
-    {/if}
-  </div>
+  {#if status === ""}
+    <div class="kit-refresh-control__status">
+      {#if ageTooltip}
+        <Tooltip content={ageTooltip} focusable class="kit-refresh-control__tooltip">
+          {@render ageBox(undefined)}
+        </Tooltip>
+      {:else}
+        {@render ageBox(
+          lastUpdatedAt === null ? undefined : new Date(lastUpdatedAt).toLocaleString(locale),
+        )}
+      {/if}
+    </div>
+  {/if}
   <span class="kit-refresh-control__announcement" role="status">{status}</span>
 </div>
 

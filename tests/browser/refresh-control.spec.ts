@@ -98,6 +98,7 @@ test("a fast manual refresh keeps its revealed spinner for the dwell tail", asyn
   await page.clock.fastForward(150);
   // The 300 ms request completes inside the 150–450 ms dwell window.
   await expect(status).toHaveText("Refreshed, no changes");
+  await expect(control.locator(".kit-refresh-control__age")).toHaveCount(0);
   await expect(button).not.toHaveAttribute("aria-disabled");
   await expect(button).toHaveCSS("cursor", "pointer");
   await expect(button).toHaveAccessibleName("Refresh usage data");
@@ -113,7 +114,8 @@ test("a fast failed refresh drops its revealed spinner immediately", async ({ pa
   await gotoPage(page, "refresh-control");
   await page.clock.pauseAt(new Date("2026-01-15T08:01:00Z"));
   const button = page.locator(".kit-refresh-control__btn").first();
-  const status = button.locator("..").getByRole("status");
+  const control = button.locator("..");
+  const status = control.getByRole("status");
   const spinner = button.locator(".kit-icon-button__spinner");
   await page.getByRole("button", { name: "Fail next refresh" }).click();
   await page.getByRole("button", { name: "Fast next refresh" }).click();
@@ -122,6 +124,7 @@ test("a fast failed refresh drops its revealed spinner immediately", async ({ pa
   await expect(spinner).toBeVisible();
   await page.clock.fastForward(150);
   await expect(status).toHaveText("Could not refresh. Try again.");
+  await expect(control.locator(".kit-refresh-control__age")).toHaveCount(0);
   await expect(button).not.toHaveAttribute("aria-disabled");
   await expect(spinner).toHaveCount(0);
 });
