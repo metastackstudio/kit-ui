@@ -187,3 +187,5 @@ The menu is `position: fixed` via `floatingPopoverStyle` (shared popover
 contract): it escapes overflow-hidden ancestors, repositions on
 scroll/resize/result changes, flips above the field near the viewport bottom,
 and pins to the field's width.
+
+See [action feedback](../action-feedback.md) for composing these primitives.

@@ -125,6 +125,8 @@ shiki → DOMPurify; peers `marked@^18`/`shiki@^4`/`dompurify@^3`),
 [theming guide](docs/theming.md#breakpoints)), and the design tokens
 ([theming guide](docs/theming.md)).
 
+[Action feedback](docs/action-feedback.md) connects the shipped busy, refresh, outcome, and job primitives.
+
 [Escape](docs/escape.md) is the rule every Kenn app follows for the Escape key:
 what it closes, and how typed text is kept.
 

@@ -22,3 +22,5 @@ States are `queued`, `running`, `succeeded`, `failed`, `cancelled`, `needs-atten
 Reset progress and stale errors at the start of each attempt and ignore stale updates using an attempt identifier. Keep selection and drafts for failed items. For bulk operations show one aggregate summary naming failures, keep item states readable, and retry only failed or unprocessed items. Announce the aggregate once through a [LiveOutcomeHost](live-outcome-host.md) mounted in the shell, not once per item or from a dialog that will unmount. The host is not a job history: keep results in the persistent queue as well. `Progress` must be the only progress indicator. If content updates automatically for long periods, provide a separate pause, hide, or update-frequency control where needed.
 
 See [Progress](progress.md) for value semantics and [action UX timing](../action-ux-timing.md) for pending feedback.
+
+See [action feedback](../action-feedback.md) for composing these primitives.

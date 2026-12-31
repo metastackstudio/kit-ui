@@ -70,3 +70,5 @@ color will sit on. Measure the pick with the
 <ColorInput bind:value={ink} invalid={ratio < WCAG_AA_TEXT} ariaDescribedby="ink-hint" />
 <p id="ink-hint">{ratio.toFixed(1)}:1 on white</p>
 ```
+
+See [action feedback](../action-feedback.md) for composing these primitives.

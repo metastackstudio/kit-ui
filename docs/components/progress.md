@@ -21,3 +21,5 @@ Reset progress and stale errors at the start of every attempt, and ignore update
 The indeterminate indicator becomes static with reduced motion. The component owns no timers or job state.
 
 For job and upload state, cancellation, persistence, and bulk composition, see [JobEntry](job-entry.md).
+
+See [action feedback](../action-feedback.md) for composing these primitives.

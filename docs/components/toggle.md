@@ -29,6 +29,9 @@ track).
 - `disabled`, `id`, `ariaLabel`, `ariaDescribedby`, `onchange(checked)`,
   `class`.
 
+- `busy` — guard changes while retaining focus and the current value.
+- `busyLabel` — visible decorative progress text; defaults to `Saving…`.
+
 ## Changes that can fail
 
 A switch moves as soon as it is pressed. To show only what the app has saved,
@@ -102,3 +105,5 @@ helper to guard the handler immediately, including any delayed busy reveal.
 On failure restore or reconcile the saved value only if the request still owns
 the result, and show an associated error with one persistent live owner that
 says what failed and how to retry. Clear the error on retry.
+
+See [action feedback](../action-feedback.md) for composing these primitives.

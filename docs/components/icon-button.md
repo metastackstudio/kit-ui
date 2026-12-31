@@ -57,3 +57,5 @@ the outlined surface suits row actions. An accessible name is required.
 
 Checker: `hand-rolled-icon-button` flags `icon-btn` / `icon-button` class
 names in consuming projects.
+
+See [action feedback](../action-feedback.md) for composing these primitives.

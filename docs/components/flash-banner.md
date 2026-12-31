@@ -79,3 +79,5 @@ regions. Set `announce: false` when an inline status or another live owner
 already announces the same information, including CopyButton's own feedback.
 `durationMs: null` opts out of the timer and countdown; dismiss manually or
 with `dismissFlash`. Invalid numeric durations still use the default.
+
+See [action feedback](../action-feedback.md) for composing these primitives.

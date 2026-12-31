@@ -73,3 +73,5 @@ second question shown in the same dialog. The click event is passed to
 | `onconfirm`       | `(event: MouseEvent) => void`     | required       |                                                                                                    |
 | `oncancel`        | `() => void`                      | required       |                                                                                                    |
 | `children`        | `Snippet`                         | —              | Details or choices, between the message and the hint                                               |
+
+See [action feedback](../action-feedback.md) for composing these primitives.
