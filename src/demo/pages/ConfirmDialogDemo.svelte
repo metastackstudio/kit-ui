@@ -6,6 +6,7 @@
   let revoking = $state(false);
   let revokeError = $state<string>();
   let attempts = $state(0);
+  let requestTimer: ReturnType<typeof setTimeout> | undefined;
 
   let discardOpen = $state(false);
   let mergeOpen = $state(false);
@@ -14,6 +15,7 @@
 
   // Stands in for a request: it runs until one of the buttons below ends it.
   function finishRevoke(failure?: string): void {
+    clearTimeout(requestTimer);
     revoking = false;
     revokeError = failure;
     if (failure) return;
@@ -31,7 +33,7 @@
   message="Requests that use this token fail immediately."
   hint="Other tokens keep working."
   confirmLabel="Revoke token"
-  busyLabel="Revoking token"
+  busyLabel="Revoke token, revoking…"
   busy={revoking}
   error={revokeError}
   onconfirm={revoke}
@@ -51,13 +53,17 @@
     message="Requests that use this token fail immediately."
     hint="Other tokens keep working."
     confirmLabel="Revoke token"
-    busyLabel="Revoking token"
+    busyLabel="Revoke token, revoking…"
     busy={revoking}
     error={revokeError}
     onconfirm={() => {
       attempts += 1;
       revokeError = undefined;
       revoking = true;
+      requestTimer = setTimeout(
+        () => finishRevoke("The result is unknown. Check the token before retrying."),
+        10000,
+      );
     }}
     oncancel={() => (revokeOpen = false)}
   >

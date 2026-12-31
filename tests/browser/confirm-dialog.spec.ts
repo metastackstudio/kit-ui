@@ -43,7 +43,7 @@ test("nothing closes or repeats a running action, and a failure can be retried",
   const dialog = await openRevoke(page);
   const attempts = page.getByTestId("confirm-attempts");
   await dialog.getByRole("button", { name: "Revoke token" }).click();
-  const confirm = dialog.getByRole("button", { name: "Revoking token" });
+  const confirm = dialog.getByRole("button", { name: "Revoke token, revoking…" });
   const cancel = dialog.getByRole("button", { name: "Cancel" });
   await expect(confirm).toBeFocused();
   await expect(cancel).toBeDisabled();
@@ -58,6 +58,10 @@ test("nothing closes or repeats a running action, and a failure can be retried",
 
   await dialog.getByRole("button", { name: "Let it fail" }).click();
   await expect(dialog.getByRole("alert")).toContainText("The server did not answer.");
+  await expect(dialog.getByRole("alert")).toHaveCount(1);
+  await expect(
+    dialog.locator('[role="alert"] [aria-live], [role="alert"] [role="status"]'),
+  ).toHaveCount(0);
   await expect(cancel).toBeEnabled();
 
   await dialog.getByRole("button", { name: "Revoke token" }).click();
@@ -71,6 +75,17 @@ test("Escape works again after a failure", async ({ page }) => {
   const dialog = await openRevoke(page);
   await dialog.getByRole("button", { name: "Revoke token" }).click();
   await dialog.getByRole("button", { name: "Let it fail" }).click();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("a timed-out request unlocks the dialog with an uncertain result", async ({ page }) => {
+  await page.clock.install();
+  const dialog = await openRevoke(page);
+  await dialog.getByRole("button", { name: "Revoke token" }).click();
+  await page.clock.fastForward(10000);
+  await expect(dialog.getByRole("alert")).toContainText("The result is unknown");
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeEnabled();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });

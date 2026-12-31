@@ -3,6 +3,8 @@ interface Props {
     title?: string;
     /** Called when the user dismisses via Escape, overlay click, or the close button. */
     onclose?: () => void;
+    /** Block built-in dismissal while a bounded foreground action runs. */
+    busy?: boolean;
     /** Panel width; clamped to the viewport. */
     width?: string;
     /** Render the X button in the header (default true). */

@@ -1,6 +1,31 @@
 import { expect, test } from "@playwright/test";
 import { gotoPage } from "./helpers.js";
 
+for (const [pageName, openerName] of [
+  ["modal", "Open saving modal"],
+  ["detail-drawer", "Open saving drawer"],
+] as const) {
+  test(`${pageName} guards every built-in close path while saving`, async ({ page }) => {
+    await gotoPage(page, pageName);
+    const opener = page.getByRole("button", { name: openerName });
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: "Save changes" });
+    await dialog.getByRole("button", { name: "Save", exact: true }).click();
+    const save = dialog.getByRole("button", { name: "Save, saving…" });
+    await expect(save).toBeFocused();
+    await page.keyboard.press("Escape");
+    await page.mouse.click(5, 5);
+    await expect(save).toBeFocused();
+    await dialog.getByRole("button", { name: "Close" }).dispatchEvent("click");
+    await dialog.getByRole("button", { name: "Cancel" }).dispatchEvent("click");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Finish save" }).click();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+}
+
 test("a narrow modal wraps its footer instead of pushing it past the edge", async ({ page }) => {
   await gotoPage(page, "modal");
   for (const width of [320, 390, 1024]) {

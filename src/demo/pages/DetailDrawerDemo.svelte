@@ -10,6 +10,15 @@
   let stackOpen = $state(false);
   let innerConfirmOpen = $state(false);
   let outerConfirmOpen = $state(false);
+  let savingOpen = $state(false);
+  let saving = $state(false);
+  let saveError = $state(false);
+  let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function finishSave(): void {
+    clearTimeout(saveTimer);
+    saving = false;
+  }
 </script>
 
 <DemoSection
@@ -35,6 +44,47 @@
           views (diffs, timelines, comment threads) work without extra wiring.
         </p>
       </div>
+    </DetailDrawer>
+  {/if}
+</DemoSection>
+
+<DemoSection
+  title="Saving in a drawer"
+  description="Built-in dismissal waits for the foreground request."
+  code={`<DetailDrawer title="Save changes" busy={saving} onclose={close}>…</DetailDrawer>`}
+>
+  <Button label="Open saving drawer" onclick={() => (savingOpen = true)} />
+  {#if savingOpen}
+    <DetailDrawer title="Save changes" busy={saving} onclose={() => (savingOpen = false)}>
+      <div class="drawer-demo-body">
+        <p>
+          {saveError
+            ? "The result is unknown. Check before retrying."
+            : "Save in progress: wait for the request to finish."}
+        </p>
+      </div>
+      {#snippet footer()}
+        <Button
+          label="Cancel"
+          disabled={saving}
+          focusableWhenDisabled
+          onclick={() => (savingOpen = false)}
+        />
+        <Button
+          label="Save"
+          busyLabel="Save, saving…"
+          busy={saving}
+          onclick={() => {
+            saveError = false;
+            saving = true;
+            saveTimer = setTimeout(() => {
+              saveError = true;
+              finishSave();
+            }, 10000);
+          }}
+        />
+        <Button label="Finish save" onclick={finishSave} />
+      {/snippet}
     </DetailDrawer>
   {/if}
 </DemoSection>
