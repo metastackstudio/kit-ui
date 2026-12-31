@@ -3,6 +3,10 @@ interface Props {
     /** On/off state (bindable). */
     checked?: boolean;
     disabled?: boolean;
+    /** Guard changes while saving without removing focus. */
+    busy?: boolean;
+    /** Visible progress text. */
+    busyLabel?: string;
     /** Label text after the switch; use `children` for rich content. */
     label?: string | undefined;
     id?: string;

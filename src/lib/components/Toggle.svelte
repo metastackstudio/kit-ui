@@ -5,6 +5,10 @@
     /** On/off state (bindable). */
     checked?: boolean;
     disabled?: boolean;
+    /** Guard changes while saving without removing focus. */
+    busy?: boolean;
+    /** Visible progress text. */
+    busyLabel?: string;
     /** Label text after the switch; use `children` for rich content. */
     label?: string | undefined;
     id?: string;
@@ -25,6 +29,8 @@
   let {
     checked = $bindable(false),
     disabled = false,
+    busy = false,
+    busyLabel = "Saving…",
     label = undefined,
     id = undefined,
     name = undefined,
@@ -61,6 +67,19 @@
     {name}
     {value}
     {required}
+    aria-disabled={busy ? "true" : undefined}
+    onclick={(event) => {
+      if (busy) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }}
+    onkeydown={(event) => {
+      if (busy && event.key === " ") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }}
     aria-label={ariaLabel}
     aria-describedby={ariaDescribedby}
     onchange={(event) => {
@@ -77,6 +96,7 @@
       {#if children}{@render children()}{/if}
     </span>
   {/if}
+  {#if busy}<span aria-hidden="true">{busyLabel}</span>{/if}
 </label>
 
 <style>

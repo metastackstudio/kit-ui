@@ -72,6 +72,14 @@
   </form>
 </DemoSection>
 
+<DemoSection
+  title="Saving a choice"
+  description="A guarded choice keeps its value and focus while saving."
+  code={`<Toggle checked busy label="Busy switch" />`}
+>
+  <Toggle checked busy label="Busy switch" />
+</DemoSection>
+
 <style>
   .col {
     display: flex;

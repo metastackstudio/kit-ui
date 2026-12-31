@@ -20,6 +20,9 @@
     id?: string;
     /** Disables every option. */
     disabled?: boolean;
+    /** Guard changes while saving without removing focus. */
+    busy?: boolean;
+    busyLabel?: string;
     /** Native constraint validation: the form won't submit with no choice. */
     required?: boolean;
     /** Points at hint/error text elsewhere in the form. */
@@ -37,6 +40,8 @@
     name = undefined,
     id = undefined,
     disabled = false,
+    busy = false,
+    busyLabel = "Saving…",
     required = false,
     ariaDescribedby = undefined,
     onchange = undefined,
@@ -60,6 +65,10 @@
     set value(next) {
       // A form reset writes null; syncOnReset reads the restored choice. An
       // early choice in another group of the same name writes undefined.
+      if (busy) {
+        void tick().then(showChoice);
+        return;
+      }
       if (next === null || next === undefined || next === value) return;
       // Each radio that an early choice changed writes it, one right after the
       // other, and the app may have corrected the first.
@@ -98,6 +107,10 @@
         const next = fieldset.querySelector<HTMLInputElement>(
           ".kit-radio-group__input:checked",
         )?.value;
+        if (busy) {
+          showChoice();
+          return;
+        }
         if (next === value) return;
         value = next;
         onchange?.(next);
@@ -121,7 +134,10 @@
   aria-describedby={ariaDescribedby}
   {@attach syncOnReset}
 >
-  <legend class="kit-radio-group__legend">{legend}</legend>
+  <legend class="kit-radio-group__legend">
+    {legend}
+    {#if busy}<span aria-hidden="true">{busyLabel}</span>{/if}
+  </legend>
   {#each options as option (option.value)}
     <label
       class="kit-radio-group__option"
@@ -136,6 +152,22 @@
         defaultChecked={option.value === initialValue}
         disabled={option.disabled}
         {required}
+        aria-disabled={busy ? "true" : undefined}
+        onclick={(event) => {
+          if (busy) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
+        onkeydown={(event) => {
+          if (
+            busy &&
+            [" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)
+          ) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
       />
       <span class="kit-radio-group__mark" aria-hidden="true"></span>
       <span class="kit-radio-group__label">{option.label}</span>

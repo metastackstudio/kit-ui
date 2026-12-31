@@ -28,6 +28,9 @@
      * selection. */
     variant?: "boxed" | "borderless";
     disabled?: boolean;
+    /** Guard changes while saving without removing focus. */
+    busy?: boolean;
+    busyLabel?: string;
     class?: string;
   }
 
@@ -40,13 +43,15 @@
     block = false,
     variant = "boxed",
     disabled = false,
+    busy = false,
+    busyLabel = "Saving…",
     class: className = "",
   }: Props = $props();
 
   let groupEl = $state<HTMLDivElement>();
 
   function select(option: SegmentedControlOption): void {
-    if (disabled || option.disabled) return;
+    if (disabled || busy || option.disabled) return;
     if (option.value !== value) onchange(option.value);
   }
 
@@ -62,6 +67,14 @@
   // Roving focus: all four arrows move the selection like a radio group,
   // stepping from the focused segment and wrapping past disabled ones.
   function handleKeydown(event: KeyboardEvent, from: SegmentedControlOption): void {
+    if (
+      busy &&
+      [" ", "Enter", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     const delta = STEPS[event.key];
     if (delta === undefined) return;
     event.preventDefault();
@@ -101,7 +114,15 @@
       tabindex={option.value === tabStop ? 0 : -1}
       title={option.title}
       disabled={disabled || option.disabled}
-      onclick={() => select(option)}
+      aria-disabled={busy ? "true" : undefined}
+      onclick={(event) => {
+        if (busy) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        select(option);
+      }}
       onkeydown={(event) => handleKeydown(event, option)}
     >
       {#if segment}
@@ -111,6 +132,7 @@
       {/if}
     </button>
   {/each}
+  {#if busy}<span aria-hidden="true">{busyLabel}</span>{/if}
 </div>
 
 <style>

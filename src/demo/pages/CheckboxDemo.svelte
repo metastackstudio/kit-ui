@@ -2,6 +2,20 @@
   import { Button, Checkbox } from "../../lib/index.js";
   import DemoSection from "../DemoSection.svelte";
 
+  let saving = $state(false);
+  let savedChoice = $state(false);
+  let saveError = $state("");
+  function rejectChoice(next: boolean) {
+    if (saving) return;
+    saving = true;
+    savedChoice = next;
+    saveError = "";
+    setTimeout(() => {
+      savedChoice = false;
+      saving = false;
+      saveError = "Could not save. The choice was restored; try again.";
+    }, 1200);
+  }
   let subscribed = $state(true);
   let terms = $state(false);
 
@@ -81,6 +95,22 @@
     </div>
     <span class="form-result" data-testid="checkbox-form-result">{submitted}</span>
   </form>
+</DemoSection>
+
+<DemoSection
+  title="Saving a choice"
+  description="A guarded choice keeps its value and focus while saving."
+  code={`<Checkbox checked busy label="Busy checkbox" />`}
+>
+  <Checkbox checked busy label="Busy checkbox" />
+  <Checkbox
+    checked={savedChoice}
+    busy={saving}
+    label="Save digest"
+    ariaDescribedby="digest-error"
+    onchange={rejectChoice}
+  />
+  <span id="digest-error" role="alert">{saveError}</span>
 </DemoSection>
 
 <style>
