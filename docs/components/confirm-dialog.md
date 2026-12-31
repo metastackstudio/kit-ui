@@ -11,7 +11,7 @@ or for more than two answers, use Modal.
   message={`Delete the preset ‘${deleting?.name}’?`}
   hint="The repositories stay selected."
   confirmLabel="Delete preset"
-  busyLabel="Deleting preset"
+  busyLabel="Delete preset, deleting…"
   busy={pending}
   error={failure}
   onconfirm={deletePreset}
@@ -21,6 +21,13 @@ or for more than two answers, use Modal.
 
 The parent owns `open`. Neither answer closes the dialog by itself, so it can
 stay open while a request runs and show why it failed.
+
+Use busy only for a short foreground request with visible progress and a defined
+timeout. The app owns the timeout: on expiry clear `busy` and show an error
+explaining that the outcome may be unknown and how to check it before retrying.
+For longer work, close on acceptance and show progress on a persistent job
+surface. The demo uses a 10-second timeout. The `busyLabel` must contain the
+visible `confirmLabel` text so voice control can find the button.
 
 ## Escape and cancel
 

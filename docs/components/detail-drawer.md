@@ -1,5 +1,11 @@
 # DetailDrawer
 
+Set `busy` during a bounded foreground save to block Escape, backdrop and the
+built-in X from calling `onclose`. The X stays focusable. Supply visible
+progress and a timeout, and guard custom header, footer or body close controls
+with the same policy; the component cannot guard callbacks in those snippets.
+When the app removes the drawer after completion, focus returns to its opener.
+
 Right-side slide-in detail panel over a dimmed overlay — the "click a row,
 inspect the item" pattern. Ported from Forge's `DetailDrawer`,
 genericized: content comes in via snippets instead of hard-wired detail
@@ -35,6 +41,7 @@ conditionally — rendering it means it is open:
 | --------------------- | ------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`               | `string`     | —                                                        | Text in the default header row                                                                                                                                                                                                              |
 | `onclose`             | `() => void` | —                                                        | Called on Escape, overlay click, or close button                                                                                                                                                                                            |
+| `busy`                | `boolean`    | `false`                                                  | Block built-in dismissal while a bounded save runs                                                                                                                                                                                          |
 | `width`               | `string`     | `"min(560px, 100vw)"`                                    | Panel width (any CSS length)                                                                                                                                                                                                                |
 | `closable`            | `boolean`    | `true`                                                   | Render the X button in the default header                                                                                                                                                                                                   |
 | `closeOnOverlayClick` | `boolean`    | `true`                                                   | Dismiss on backdrop click                                                                                                                                                                                                                   |

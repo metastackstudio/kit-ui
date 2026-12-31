@@ -9,6 +9,15 @@
   let toneOpen = $state<ModalTone | null>(null);
   let tallOpen = $state(false);
   let statusOpen = $state(false);
+  let savingOpen = $state(false);
+  let saving = $state(false);
+  let saveError = $state(false);
+  let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function finishSave(): void {
+    clearTimeout(saveTimer);
+    saving = false;
+  }
 
   const allRows = ["alpha", "beta", "gamma", "delta", "epsilon"];
   let rows = $state([...allRows]);
@@ -60,6 +69,45 @@
       onclose={() => (basicOpen = false)}
     >
       <p>Shared Svelte 5 components consolidated from Forge and agentsview.</p>
+    </Modal>
+  {/if}
+</DemoSection>
+
+<DemoSection
+  title="Saving in a modal"
+  description="While saving, the built-in close paths and Cancel wait for the request to finish."
+  code={`<Modal title="Save changes" busy={saving} onclose={close}>…</Modal>`}
+>
+  <Button label="Open saving modal" onclick={() => (savingOpen = true)} />
+  {#if savingOpen}
+    <Modal title="Save changes" closable busy={saving} onclose={() => (savingOpen = false)}>
+      <p>
+        {saveError
+          ? "The result is unknown. Check before retrying."
+          : "Save in progress: wait for the request to finish."}
+      </p>
+      {#snippet footer()}
+        <Button
+          label="Cancel"
+          disabled={saving}
+          focusableWhenDisabled
+          onclick={() => (savingOpen = false)}
+        />
+        <Button
+          label="Save"
+          busyLabel="Save, saving…"
+          busy={saving}
+          onclick={() => {
+            saveError = false;
+            saving = true;
+            saveTimer = setTimeout(() => {
+              saveError = true;
+              finishSave();
+            }, 10000);
+          }}
+        />
+        <Button label="Finish save" onclick={finishSave} />
+      {/snippet}
     </Modal>
   {/if}
 </DemoSection>

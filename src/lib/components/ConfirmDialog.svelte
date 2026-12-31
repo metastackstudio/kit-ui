@@ -82,7 +82,7 @@
 </script>
 
 {#if open}
-  <Modal {title} {tone} {maxWidth} onclose={cancel}>
+  <Modal {title} {tone} {maxWidth} {busy} onclose={cancel}>
     {#if message || children || hint || error}
       <div class="kit-confirm-dialog">
         {#if message}<p class="kit-confirm-dialog__message">{message}</p>{/if}

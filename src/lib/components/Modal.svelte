@@ -20,6 +20,8 @@
     tone?: ModalTone;
     /** Called when the user dismisses via Escape, overlay click, or the close button. */
     onclose?: () => void;
+    /** Block built-in dismissal while a bounded foreground action runs. */
+    busy?: boolean;
     /** Render the X button in the header. Defaults to true without a footer
      * and false with one: a footer carries its own way out, such as Cancel,
      * and a second control that does the same is noise. Escape and the
@@ -48,6 +50,7 @@
     title = undefined,
     tone = "neutral",
     onclose = undefined,
+    busy = false,
     closable = undefined,
     closeLabel = "Close",
     closeOnOverlayClick = true,
@@ -64,7 +67,9 @@
 
   pauseAppShortcuts(`kit-modal-${uid}`, () => pauseShortcuts);
 
-  const close = () => onclose?.();
+  const close = () => {
+    if (!busy) onclose?.();
+  };
   const showClose = $derived(closable ?? !footer);
   let panelEl = $state<HTMLDivElement>();
 
@@ -113,7 +118,8 @@
             size="sm"
             class="kit-modal-close"
             ariaLabel={closeLabel}
-            onclick={() => onclose?.()}
+            ariaDisabled={busy}
+            onclick={close}
           >
             <XIcon size="14" strokeWidth="2" aria-hidden="true" />
           </IconButton>
