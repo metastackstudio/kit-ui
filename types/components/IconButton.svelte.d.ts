@@ -13,7 +13,12 @@ interface Props {
     tone?: IconButtonTone;
     /** Outline row actions; ghost is suited to toolbars. */
     surface?: IconButtonSurface;
+    /** Ignored while `busy` is set so the focused action stays focusable. */
     disabled?: boolean;
+    /** Keep the action focusable and block activation while work is in progress. */
+    busy?: boolean;
+    /** Busy accessible name; include the original action name. */
+    busyLabel?: string;
     /** Keep the button focusable while exposing and enforcing an unavailable state. */
     ariaDisabled?: boolean;
     /** For menu/popover triggers. */

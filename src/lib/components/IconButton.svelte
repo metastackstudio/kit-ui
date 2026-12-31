@@ -19,7 +19,12 @@
     tone?: IconButtonTone;
     /** Outline row actions; ghost is suited to toolbars. */
     surface?: IconButtonSurface;
+    /** Ignored while `busy` is set so the focused action stays focusable. */
     disabled?: boolean;
+    /** Keep the action focusable and block activation while work is in progress. */
+    busy?: boolean;
+    /** Busy accessible name; include the original action name. */
+    busyLabel?: string;
     /** Keep the button focusable while exposing and enforcing an unavailable state. */
     ariaDisabled?: boolean;
     /** For menu/popover triggers. */
@@ -51,6 +56,8 @@
     tone = "neutral",
     surface = "ghost",
     disabled = false,
+    busy = false,
+    busyLabel = undefined,
     ariaDisabled = false,
     ariaExpanded = undefined,
     ariaHaspopup = undefined,
@@ -66,14 +73,22 @@
 
   // Until the page's code runs, nothing can stop the click on an unavailable
   // button that stays focusable, so the server sends one that does nothing.
-  const inertOnServer = $derived(typeof window === "undefined" && ariaDisabled);
+  const inertOnServer = $derived(typeof window === "undefined" && (ariaDisabled || busy));
 
   // Runs in the capture phase, so no listener on this button or on a parent
   // sees the click of an unavailable button.
-  function guardClick(event: MouseEvent) {
-    if (!ariaDisabled) return;
+  function guardActivation(event: Event) {
+    if (!ariaDisabled && !busy) return;
     event.preventDefault();
     event.stopPropagation();
+  }
+
+  function guardKey(event: KeyboardEvent) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    if (ariaDisabled || busy || event.repeat) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
   }
 </script>
 
@@ -86,21 +101,30 @@
     `kit-icon-button--${size}`,
     `kit-icon-button--${tone}`,
     `kit-icon-button--${surface}`,
+    busy && "kit-icon-button--busy",
     className,
   ]}
-  {disabled}
+  disabled={disabled && !busy}
   title={title ?? ariaLabel}
-  aria-label={ariaLabel}
+  aria-label={busy ? (busyLabel ?? `${ariaLabel}, working…`) : ariaLabel}
   aria-expanded={ariaExpanded}
   aria-haspopup={ariaHaspopup}
   aria-controls={ariaControls}
   aria-keyshortcuts={ariaKeyshortcuts}
   aria-pressed={ariaPressed}
-  aria-disabled={ariaDisabled || undefined}
-  onclickcapture={guardClick}
+  aria-disabled={ariaDisabled || busy || undefined}
+  onclickcapture={guardActivation}
+  onpointerdown={guardActivation}
+  onpointerup={guardActivation}
+  onkeydowncapture={guardKey}
+  onkeyupcapture={guardKey}
   {onclick}
 >
-  {@render children()}
+  {#if busy}
+    <span class="kit-icon-button__spinner" aria-hidden="true"></span>
+  {:else}
+    {@render children()}
+  {/if}
 </button>
 
 <style>
@@ -162,6 +186,33 @@
   .kit-icon-button[aria-disabled="true"] {
     opacity: var(--opacity-disabled);
     cursor: default;
+  }
+
+  .kit-icon-button--busy[aria-disabled="true"] {
+    opacity: 1;
+  }
+
+  .kit-icon-button__spinner {
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: kit-icon-button-spin 0.8s linear infinite;
+  }
+
+  @keyframes kit-icon-button-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kit-icon-button__spinner {
+      animation: none;
+      border-color: currentColor;
+    }
   }
 
   .kit-icon-button--success:hover:not(:disabled):not([aria-disabled="true"]) {
