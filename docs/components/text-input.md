@@ -1,5 +1,51 @@
 # TextInput / SearchInput
 
+## Locking a form while saving
+
+Snapshot form values before starting a save, guard the submit handler against
+repeats, and pass `readonly={saving}` to TextInput, SearchInput and NumberInput.
+Read-only text remains focusable, selectable and copyable; do not use native
+`disabled` as a progress state. Unlock on failure and retain the draft. Show
+progress on the Save button and report the error once beside the form. Other
+forms remain usable. The gallery includes a simulated failure example.
+
+```svelte
+<script lang="ts">
+  let name = $state("North");
+  let saving = $state(false);
+  let error = $state("");
+
+  async function save() {
+    if (saving) return;
+    const snapshot = { name };
+    saving = true;
+    error = "";
+    try {
+      await saveSettings(snapshot);
+    } catch {
+      error = "Couldn't save. Your changes are still here; try again.";
+    } finally {
+      saving = false;
+    }
+  }
+</script>
+
+<form
+  onsubmit={(event) => {
+    event.preventDefault();
+    void save();
+  }}
+>
+  <TextInput bind:value={name} readonly={saving} ariaLabel="Name" />
+  <Button type="submit" label="Save" busy={saving} busyLabel="Save, saving…" />
+  <p role="status">{error}</p>
+</form>
+```
+
+`saveSettings` is the application's request function. For a short operation,
+use the [pending-action helper](../utilities.md) to delay the decorative
+indicator while guarding the handler immediately.
+
 The bordered text-field primitives. `TextInput` is the base: a wrapper that
 carries all chrome (border, focus, invalid state) around a chromeless input,
 sized to the shared toolbar control heights. `SearchInput` is TextInput

@@ -34,6 +34,8 @@
     /** sm = 24px, md = 28px tall, matching TextInput. */
     size?: ColorInputSize;
     disabled?: boolean;
+    /** Lock all color choices while a form save is in flight. */
+    busy?: boolean;
     /** id of the hex text field, for an external `<label for>`. */
     id?: string;
     class?: string;
@@ -50,6 +52,7 @@
     ariaDescribedby = undefined,
     size = "md",
     disabled = false,
+    busy = false,
     id = undefined,
     class: className = "",
   }: Props = $props();
@@ -69,6 +72,10 @@
   let pickerEl = $state<HTMLInputElement>();
 
   function commit(next: string): void {
+    if (busy) {
+      if (pickerEl) pickerEl.value = normalized;
+      return;
+    }
     const parsed = parseHexColor(next);
     if (parsed === null) {
       draftRejected = true;
@@ -81,6 +88,12 @@
     }
     // The app's binding may have refused the color.
     draft = normalized;
+  }
+
+  function guardBusy(event: Event): void {
+    if (!busy) return;
+    event.preventDefault();
+    event.stopPropagation();
   }
 
   // A hex code typed into a server-rendered field may never get its change
@@ -107,6 +120,11 @@
       bind:value={() => normalized, commit}
       defaultValue={initialColor}
       {disabled}
+      aria-disabled={busy ? "true" : undefined}
+      onclickcapture={guardBusy}
+      onkeydowncapture={(event) => {
+        if (event.key !== "Tab") guardBusy(event);
+      }}
       aria-label={pickerLabel}
       aria-invalid={invalid ? "true" : undefined}
       aria-describedby={ariaDescribedby}
@@ -118,6 +136,7 @@
     {id}
     value={draft}
     {disabled}
+    readonly={busy}
     invalid={invalid || draftRejected}
     ariaLabel={hexLabel ?? (id === undefined ? "Hex color" : undefined)}
     {ariaDescribedby}
@@ -141,7 +160,11 @@
             title={swatch.label}
             aria-pressed={swatchColor === normalized}
             {disabled}
-            onclick={() => commit(swatchColor)}
+            aria-disabled={busy ? "true" : undefined}
+            onclick={(event) => {
+              if (busy) guardBusy(event);
+              else commit(swatchColor);
+            }}
           ></button>
         {/if}
       {/each}
@@ -150,6 +173,10 @@
 </div>
 
 <style>
+  .kit-color-input__swatch.kit-color-input__swatch[aria-disabled="true"] {
+    opacity: 1;
+    cursor: default;
+  }
   .kit-color-input {
     display: inline-flex;
     flex-wrap: wrap;

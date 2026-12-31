@@ -19,6 +19,7 @@ interface BaseProps {
     placeholder?: string;
     rows?: number;
     disabled?: boolean;
+    readonly?: boolean;
     ariaLabel?: string;
     ariaDescribedby?: string;
     maxResults?: number;

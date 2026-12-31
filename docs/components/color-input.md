@@ -1,5 +1,9 @@
 # ColorInput
 
+During a form save pass `busy={saving}`. The hex field becomes read-only and
+the picker and swatches refuse changes while retaining focus. Show progress
+and errors once on the form's Save action or status channel; unlock on failure.
+
 Color field with three ways in: a well that opens the platform color picker,
 a hex text field, and optional quick-pick swatches. Use it wherever users
 choose a color, instead of a bare `<input type="color">`, which renders
@@ -34,6 +38,7 @@ unthemed platform chrome and offers no hex entry (`kit-ui-check` flags it as
 | `ariaDescribedby` | `string`                      | —                     | Points the well and the field at the app's explanation                                          |
 | `size`            | `"sm" \| "md"`                | `"md"`                | 24px or 28px tall, matching TextInput                                                           |
 | `disabled`        | `boolean`                     | `false`               |                                                                                                 |
+| `busy`            | `boolean`                     | `false`               | Guards color choices and makes the hex field read-only.                                         |
 | `id`              | `string`                      | —                     | id of the hex field, for an external `<label for>`                                              |
 | `class`           | `string`                      | —                     | Passthrough                                                                                     |
 
