@@ -3,6 +3,7 @@
   import {
     dismissFlash,
     getFlashes,
+    getFlashAnnouncement,
     runFlashAction,
     type FlashTone,
   } from "../stores/flash.svelte.js";
@@ -37,8 +38,17 @@
   }
 
   const flashes = $derived(getFlashes());
+  const announcement = $derived(getFlashAnnouncement());
   let stackEl = $state<HTMLDivElement>();
 </script>
+
+<div class="kit-sr-only" role="status" aria-atomic="true">
+  {#if announcement}{toneLabel(announcement.tone ?? "neutral")}{toneLabel(
+      announcement.tone ?? "neutral",
+    )
+      ? ": "
+      : ""}{announcement.message}{/if}
+</div>
 
 {#if flashes.length > 0}
   <!-- width: max-content on the stack + width: 100% on each banner makes
@@ -50,11 +60,7 @@
     >
       {#each flashes as flash (flash.id)}
         {@const tone = flash.tone ?? "neutral"}
-        <div
-          class="kit-flash-banner"
-          data-kit-tone={tone === "neutral" ? undefined : tone}
-          role="status"
-        >
+        <div class="kit-flash-banner" data-kit-tone={tone === "neutral" ? undefined : tone}>
           <span class="kit-flash-banner__text">
             <!-- Non-color tone signal for assistive tech (tone must never be
                  color-only); visually hidden, announced as a severity prefix. -->
@@ -79,11 +85,13 @@
           >
             <XIcon size="14" strokeWidth="2" aria-hidden="true" />
           </IconButton>
-          <div
-            class="kit-flash-banner__progress"
-            style:animation-duration="{flash.durationMs}ms"
-            aria-hidden="true"
-          ></div>
+          {#if flash.durationMs !== null}
+            <div
+              class="kit-flash-banner__progress"
+              style:animation-duration="{flash.durationMs}ms"
+              aria-hidden="true"
+            ></div>
+          {/if}
         </div>
       {/each}
     </div>

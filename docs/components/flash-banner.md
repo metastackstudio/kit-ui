@@ -20,8 +20,9 @@ import { showFlash, dismissFlash } from "@kenn-io/kit-ui";
 
 showFlash("Copied to clipboard"); // auto-dismiss after 4s
 showFlash("Still working…", 10_000); // custom duration
-showFlash("Merge complete", { tone: "success" }); // semantic accent
-showFlash("Deploy failed", { tone: "danger", durationMs: 8000 });
+showFlash("Preference selected", { tone: "success" }); // semantic accent
+showFlash("Preview only", { durationMs: null }); // dismiss manually
+showFlash("Already announced", { announce: false });
 showFlash("Archived", { durationMs: 8000, action: { label: "Undo", onclick: restore } });
 dismissFlash(); // programmatic dismiss
 ```
@@ -63,3 +64,18 @@ Every banner shows a thin countdown bar along its bottom edge indicating time
 until auto-dismiss; it freezes (full) under `prefers-reduced-motion`.
 
 For persistent action outcomes and migration from a FlashBanner-only mount, see [LiveOutcomeHost](live-outcome-host.md). Avoid announcing the same result in both places.
+
+## Announcement ownership and persistence
+
+Use FlashBanner only for transient, non-critical acknowledgements. Important
+completion, failure and uncertain outcomes belong in the persistent
+[LiveOutcomeHost](live-outcome-host.md), an inline error, or a job/result
+surface that retains the information. A flash can be dismissed or evicted by
+the stack cap even with `durationMs: null`; it is not a durable record.
+
+The banner mounts one polite status region before messages and updates it in
+place, clearing before repeated messages. Banners themselves are not live
+regions. Set `announce: false` when an inline status or another live owner
+already announces the same information, including CopyButton's own feedback.
+`durationMs: null` opts out of the timer and countdown; dismiss manually or
+with `dismissFlash`. Invalid numeric durations still use the default.

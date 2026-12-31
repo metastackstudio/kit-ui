@@ -1,7 +1,14 @@
 <script lang="ts">
-  import { Button, showFlash, type FlashTone } from "../../lib/index.js";
+  import {
+    Button,
+    createLiveOutcome,
+    LiveOutcomeHost,
+    showFlash,
+    type FlashTone,
+  } from "../../lib/index.js";
 
   let archived = $state(0);
+  const outcome = createLiveOutcome();
   import DemoSection from "../DemoSection.svelte";
 
   const tones: FlashTone[] = ["info", "success", "warning", "danger"];
@@ -36,14 +43,14 @@ showFlash("Long-lived message", 10000);`}
   description="Concurrent messages stack below each other; the widest one sets the width for the whole stack. Each dismisses on its own timer (or its own X)."
   code={`showFlash("Copied");
 showFlash("Deploy started — watching logs for build 4821…", 8000);
-showFlash("2 sessions need your attention", 6000);`}
+showFlash("Preview only", 6000);`}
 >
   <Button
     label="Show three flashes"
     onclick={() => {
       showFlash("Copied");
       showFlash("Deploy started — watching logs for build 4821…", 8000);
-      showFlash("2 sessions need your attention", 6000);
+      showFlash("Preview only", 6000);
     }}
   />
 </DemoSection>
@@ -51,8 +58,8 @@ showFlash("2 sessions need your attention", 6000);`}
 <DemoSection
   title="Tones"
   description="tone tints the banner with a semantic accent (band, ink, and countdown bar) following the Modal header recipe; neutral stays the plain surface. The duration-only second argument still works."
-  code={`showFlash("Merge complete", { tone: "success" });
-showFlash("Deploy failed — rolling back", { tone: "danger", durationMs: 8000 });`}
+  code={`showFlash("Preference selected", { tone: "success" });
+showFlash("Preview unavailable", { tone: "danger", durationMs: 8000 });`}
 >
   {#each tones as tone (tone)}
     <Button label={tone} onclick={() => showFlash(toneMessages[tone] ?? tone, { tone })} />
@@ -78,4 +85,26 @@ showFlash("Deploy failed — rolling back", { tone: "danger", durationMs: 8000 }
     }}
   />
   <span data-testid="flash-archived">Archived: {archived}</span>
+</DemoSection>
+
+<DemoSection
+  title="Transient and persistent feedback"
+  description="Use flashes for non-critical acknowledgements. Important outcomes remain in the live outcome host until cleared or replaced."
+  code={`showFlash("View updated", { durationMs: null });
+await outcome.announce("status", "Changes saved.");`}
+>
+  <Button
+    label="Show persistent flash"
+    onclick={() => showFlash("View updated", { durationMs: null })}
+  />
+  <Button
+    label="Show silent flash"
+    onclick={() => showFlash("Already announced", { announce: false })}
+  />
+  <Button
+    label="Show durable outcome"
+    onclick={() => outcome.announce("status", "Changes saved.")}
+  />
+  <Button label="Clear durable outcome" onclick={() => outcome.clear("status")} />
+  <LiveOutcomeHost {outcome} />
 </DemoSection>
