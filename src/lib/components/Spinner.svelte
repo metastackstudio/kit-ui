@@ -27,4 +27,21 @@
     animation: kit-spin 0.8s linear infinite;
     flex-shrink: 0;
   }
+
+  /* Matches MEDIA.reducedMotion in breakpoints.ts. A stationary ring remains
+   * recognizable as a loading indicator without relying on motion. A complete
+   * ring avoids looking like a letter C when several indicators appear together. */
+  @media (prefers-reduced-motion: reduce) {
+    .kit-spinner {
+      animation: none;
+      border-color: currentColor;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .kit-spinner {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+    }
+  }
 </style>

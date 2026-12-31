@@ -94,7 +94,8 @@ test("automatic refresh stays silent and reduced motion keeps the indicator stat
   await page.clock.fastForward(800);
   await button.click();
   await page.clock.fastForward(150);
-  await expect(button.locator(".kit-icon-button__spinner")).toHaveCSS("animation-name", "none");
+  await expect(button.locator(".kit-icon-button__spinner")).toBeHidden();
+  await expect(button.locator(".kit-icon-button__icon")).toHaveCSS("visibility", "visible");
 });
 
 test("age box keeps one width across the narrowest, widest, and overlong labels", async ({

@@ -79,6 +79,9 @@ Set `busy` while the button's action runs:
 - Its accessible name is `busyLabel`, falling back to `ariaLabel`, then `label`.
   Include the visible label in `busyLabel`, for example “Save, saving…”.
   The spinner is hidden from assistive technology.
+- When reduced motion is requested, the spinner overlay is omitted and the
+  button keeps its label and icons visible; its busy name and `aria-disabled`
+  still convey the state.
 
 Prefer `busy` over swapping the label text (which resizes the button). There
 is no need to also set `disabled` to block clicks: `busy` already ignores them.

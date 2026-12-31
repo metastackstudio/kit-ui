@@ -41,7 +41,8 @@ test("busy action preserves focus and geometry and consumes activation", async (
   // The initial activation bubbles; the busy activations must not.
   await expect(page.getByTestId("row-count")).toHaveText("1");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(spinner).toHaveCSS("animation-name", "none");
+  await expect(spinner).toBeHidden();
+  await expect(action.locator(".kit-icon-button__icon")).toHaveCSS("visibility", "visible");
 });
 
 test("the busy demo finishes after its chosen duration", async ({ page }) => {

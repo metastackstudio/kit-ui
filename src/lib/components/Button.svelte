@@ -417,6 +417,27 @@
     border-top-color: currentColor;
   }
 
+  /* With reduced motion, keep the button's label and icons visible instead of
+   * drawing the spinner overlay. The busy name and aria-disabled still convey
+   * the guarded state without a stationary ring that reads as a letter. */
+  @media (prefers-reduced-motion: reduce) {
+    .kit-button--busy {
+      -webkit-text-fill-color: currentColor;
+    }
+
+    .kit-button--busy
+      > :global(
+        :not(.kit-button__busy, .kit-button__children:has(> .kit-button__children-text > *))
+      ),
+    .kit-button--busy > .kit-button__children > .kit-button__children-text > :global(*) {
+      opacity: 1;
+    }
+
+    .kit-button__busy {
+      display: none;
+    }
+  }
+
   /* Forced colors paint every border side one system color, so the ring
    * would not visibly turn. Keep the arc distinct from the track. */
   @media (forced-colors: active) {
