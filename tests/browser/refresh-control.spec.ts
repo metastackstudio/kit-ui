@@ -187,6 +187,37 @@ test("age box keeps one width across the narrowest, widest, and overlong labels"
   expect(markerAtOverlong).toBeCloseTo(markerAtNarrow, 1);
 });
 
+test("changing the fixed-width age variant clears the prior refresh message", async ({ page }) => {
+  await gotoPage(page, "refresh-control");
+  const row = page.getByTestId("fixed-width-row");
+  const control = row.locator(".kit-refresh-control");
+  await row.getByRole("button", { name: "Refresh fixed-width demo" }).click();
+  await expect(control.getByRole("status")).toHaveText("Refreshed, no changes");
+  await expect(control.locator(".kit-refresh-control__age")).toHaveCount(0);
+  await page.getByRole("button", { name: "Age: 3m ago" }).click();
+  await expect(
+    control.locator(".kit-refresh-control__age > .kit-refresh-control__text"),
+  ).toHaveText("Updated 3m ago");
+  await expect(control.getByRole("status")).toBeEmpty();
+});
+
+test("an automatic refresh clears a prior manual outcome", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-01-15T08:00:00Z") });
+  await gotoPage(page, "refresh-control");
+  await page.clock.pauseAt(new Date("2026-01-15T08:01:00Z"));
+  const button = page.locator(".kit-refresh-control__btn").first();
+  const control = button.locator("..");
+  await button.click();
+  await page.clock.fastForward(800);
+  await expect(control.getByRole("status")).toHaveText("Refreshed, no changes");
+  await page.clock.fastForward(300_000 - 800);
+  await page.clock.fastForward(800);
+  await expect(control.getByRole("status")).toBeEmpty();
+  await expect(
+    control.locator(".kit-refresh-control__age > .kit-refresh-control__text"),
+  ).toHaveText("Updated just now");
+});
+
 test("age label opens its tooltip on hover and keeps the reserved layout", async ({ page }) => {
   await gotoPage(page, "refresh-control");
   const row = page.getByTestId("tooltip-row");

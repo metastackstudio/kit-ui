@@ -92,7 +92,7 @@
   const key: PendingKey = ["refresh-control", "refresh", "manual"];
   let inFlight = $state(false);
   let visible = $state(false);
-  let status = $state("");
+  let outcome = $state<{ message: string; lastUpdatedAt: number | null } | null>(null);
   let statusGeneration = 0;
   let autoController: AbortController | undefined;
   let mounted = true;
@@ -102,11 +102,19 @@
     visible = state.visible;
   });
 
+  // Outcome text belongs to the lastUpdatedAt it was announced for. A newer
+  // successful fetch supersedes it, returning the control to the age label.
+  const visibleStatus = $derived(
+    outcome !== null && outcome.lastUpdatedAt === lastUpdatedAt ? outcome.message : "",
+  );
+
   async function announceStatus(message: string): Promise<void> {
     const generation = ++statusGeneration;
-    status = "";
+    outcome = null;
     await nextTick();
-    if (mounted && generation === statusGeneration) status = message;
+    if (mounted && generation === statusGeneration) {
+      outcome = { message, lastUpdatedAt };
+    }
   }
 
   async function refresh(reason: RefreshReason) {
@@ -127,15 +135,15 @@
     autoController?.abort();
     autoController = undefined;
     statusGeneration++;
-    status = "";
-    const outcome = await pending.run(key, (signal) => Promise.resolve(onRefresh(reason, signal)), {
+    outcome = null;
+    const result = await pending.run(key, (signal) => Promise.resolve(onRefresh(reason, signal)), {
       hideOnError: true,
       onSuccess: (message) => {
         void announceStatus(message || completionMessage);
       },
     });
-    if (!mounted || outcome === "ignored") return;
-    if (outcome === "error") void announceStatus(errorMessage);
+    if (!mounted || result === "ignored") return;
+    if (result === "error") void announceStatus(errorMessage);
     // On success the pending helper owns the decorative indicator's dwell tail.
     // The button and status are already unlocked here; on error hideOnError
     // removes the indicator immediately.
@@ -194,7 +202,7 @@
   >
     <RefreshCwIcon size={size === "sm" ? 12 : 14} strokeWidth="2" aria-hidden="true" />
   </IconButton>
-  {#if status === ""}
+  {#if visibleStatus === ""}
     <div class="kit-refresh-control__status">
       {#if ageTooltip}
         <Tooltip content={ageTooltip} focusable class="kit-refresh-control__tooltip">
@@ -207,7 +215,7 @@
       {/if}
     </div>
   {/if}
-  <span class="kit-refresh-control__announcement" role="status">{status}</span>
+  <span class="kit-refresh-control__announcement" role="status">{visibleStatus}</span>
 </div>
 
 {#snippet ageBox(title: string | undefined)}

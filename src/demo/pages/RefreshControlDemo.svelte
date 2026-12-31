@@ -98,13 +98,15 @@
 >
   <div class="refresh-demo">
     <div class="refresh-demo__row" data-testid="fixed-width-row">
-      <RefreshControl
-        lastUpdatedAt={fixedAt}
-        onRefresh={() => {}}
-        label="Refresh fixed-width demo"
-        formatAge={fixedFormatAge}
-        ageWidthSamples={AGE_SAMPLES}
-      />
+      {#key ageVariant}
+        <RefreshControl
+          lastUpdatedAt={fixedAt}
+          onRefresh={() => {}}
+          label="Refresh fixed-width demo"
+          formatAge={fixedFormatAge}
+          ageWidthSamples={AGE_SAMPLES}
+        />
+      {/key}
       <span class="refresh-demo__marker" data-testid="fixed-width-marker">next control</span>
     </div>
     <div class="refresh-demo__controls" role="group" aria-label="Age variant">
