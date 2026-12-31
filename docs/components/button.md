@@ -25,7 +25,7 @@ variants. Extracted from Forge's `ActionButton`.
 | `type`                                                                 | `"button" \| "submit" \| "reset"`                            | `"button"`  |                                                                                                         |
 | `disabled`                                                             | `boolean`                                                    | `false`     | Ignored while `busy` is set                                                                             |
 | `focusableWhenDisabled`                                                | `boolean`                                                    | `false`     | Keep a disabled button focusable and block activation                                                   |
-| `busy`                                                                 | `boolean`                                                    | `false`     | Spinner over the dimmed label; ignores clicks (see [Busy state](#busy-state))                           |
+| `busy`                                                                 | `boolean`                                                    | `false`     | Spinner over the hidden label; ignores activation (see [Busy state](#busy-state))                       |
 | `busyLabel`                                                            | `string`                                                     | —           | Accessible name while busy; falls back to `ariaLabel`, then `label`                                     |
 | `title`, `ariaLabel`, `ariaDescribedby`, `ariaExpanded`, `ariaCurrent` |                                                              | —           | Accessibility passthroughs                                                                              |
 | `class`                                                                | `string`                                                     | `""`        | Extra classes                                                                                           |
@@ -50,20 +50,18 @@ Set `focusableWhenDisabled` with `disabled` when keyboard users need to reach
 an explanation, such as text referenced by `ariaDescribedby`. The button uses
 `aria-disabled`, keeps its disabled appearance, and blocks clicks and the form
 submission they trigger, also in server-rendered HTML before the page's code has
-loaded. While the button is not busy, clicks do not propagate
-to ancestors. A direct `form.requestSubmit()` still submits the form. When
-`busy` is set, the busy state takes precedence and clicks propagate.
+loaded. Clicks do not propagate to ancestors. A direct `form.requestSubmit()` still submits the form.
 
 ## Busy state
 
 Set `busy` while the button's action runs:
 
 ```svelte
-<Button label="Refresh" busy={refreshing} busyLabel="Refreshing" onclick={refresh} />
+<Button label="Refresh" busy={refreshing} busyLabel="Refresh, refreshing…" onclick={refresh} />
 ```
 
 - The button keeps its resting width, height, and position, so neighbors never
-  move. The label and any icons stay in place at 35% opacity, and a
+  move. The label and any icons stay in place but are hidden, and a
   [`Spinner`](spinner.md) sits over them at the button's center (10px for
   `sm`, 12px for `md`, 16px for `lg`) in the button's full text color. The
   spinner is centered in the button's box, so its place does not depend on the
@@ -73,13 +71,14 @@ Set `busy` while the button's action runs:
 - The button keeps its full colors: no disabled dimming, and no hover or press
   feedback.
 - `busy` takes precedence over `disabled`. While both are set the button
-  renders as busy and stays focusable; when `busy` clears it becomes disabled.
-- It sets `aria-busy` and `aria-disabled` and ignores clicks, including the
-  form submission a click on a `type="submit"` button triggers. Clicks still
-  propagate to ancestors, and a direct `form.requestSubmit()` still submits.
-  It stays focusable, so keyboard focus is not lost.
-- Its accessible name while busy is `busyLabel`, falling back to `ariaLabel`,
-  then `label`.
+  stays focusable; when `busy` clears it becomes disabled.
+- It sets `aria-disabled`, not `aria-busy`. Pointer and keyboard activation
+  are consumed, including clicks that would submit a form or reach a row.
+  A direct `form.requestSubmit()` still submits; guard the action handler too,
+  including shortcuts and programmatic calls.
+- Its accessible name is `busyLabel`, falling back to `ariaLabel`, then `label`.
+  Include the visible label in `busyLabel`, for example “Save, saving…”.
+  The spinner is hidden from assistive technology.
 
 Prefer `busy` over swapping the label text (which resizes the button). There
 is no need to also set `disabled` to block clicks: `busy` already ignores them.
