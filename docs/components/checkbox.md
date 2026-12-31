@@ -30,7 +30,9 @@ focusable and carries the shared focus ring on the drawn box.
 - Form contract: `name`, `value` (submitted when checked, native default
   "on"), `required` (native constraint validation), `id` — the underlying
   element is a real `<input type="checkbox">`, so submission, validation,
-  and form association via the surrounding `<form>` behave natively.
+  and form association via the surrounding `<form>` behave natively. A form
+  reset returns to the checked state at mount and reports the restored value
+  through the binding and `onchange`.
 - `disabled`, `ariaLabel` (for boxes with no visible label),
   `ariaDescribedby` (hint/error text), `onchange(checked)`, `class`.
 

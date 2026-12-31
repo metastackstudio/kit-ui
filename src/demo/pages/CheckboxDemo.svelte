@@ -99,18 +99,23 @@
 
 <DemoSection
   title="Saving a choice"
-  description="A guarded choice keeps its value and focus while saving."
+  description="A guarded choice keeps its value and focus while saving, even if the form is reset."
   code={`<Checkbox checked busy label="Busy checkbox" />`}
 >
-  <Checkbox checked busy label="Busy checkbox" />
-  <Checkbox
-    checked={savedChoice}
-    busy={saving}
-    label="Save digest"
-    ariaDescribedby="digest-error"
-    onchange={rejectChoice}
-  />
-  <span id="digest-error" role="alert">{saveError}</span>
+  <form class="col">
+    <Checkbox checked busy label="Busy checkbox" />
+    <Checkbox
+      checked={savedChoice}
+      busy={saving}
+      label="Save digest"
+      ariaDescribedby="digest-error"
+      onchange={rejectChoice}
+    />
+    <div>
+      <Button type="reset" size="sm" label="Reset" />
+    </div>
+    <span id="digest-error" role="alert">{saveError}</span>
+  </form>
 </DemoSection>
 
 <style>

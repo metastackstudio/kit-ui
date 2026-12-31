@@ -25,7 +25,9 @@ track).
 - Form contract: `name` + `value` submit natively when on, `required`
   blocks submission while off (the element is a real checkbox input with
   `role="switch"`, so constraint validation and form association via the
-  surrounding `<form>` behave natively).
+  surrounding `<form>` behave natively). A form reset returns to the checked
+  state at mount and reports the restored value through the binding and
+  `onchange`.
 - `disabled`, `id`, `ariaLabel`, `ariaDescribedby`, `onchange(checked)`,
   `class`.
 

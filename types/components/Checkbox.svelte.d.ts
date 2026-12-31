@@ -1,4 +1,4 @@
-import type { Snippet } from "svelte";
+import { type Snippet } from "svelte";
 interface Props {
     /** Checked state (bindable). */
     checked?: boolean;
@@ -22,6 +22,7 @@ interface Props {
     ariaLabel?: string;
     /** Points at hint/error text elsewhere in the form. */
     ariaDescribedby?: string;
+    /** Called with the new checked state. A form reset also calls it. */
     onchange?: (checked: boolean) => void;
     class?: string;
     children?: Snippet;

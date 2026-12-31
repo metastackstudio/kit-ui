@@ -122,6 +122,33 @@ test("busy checkbox and switch keep focus and value", async ({ page }) => {
     await expect(control).toHaveAttribute("aria-disabled", "true");
     await expect(control).not.toHaveAttribute("disabled");
     await expect(control).not.toHaveAttribute("aria-busy");
+    // A change event that bypasses the pointer and key guards is refused too.
+    await control.evaluate((input: HTMLInputElement) => {
+      input.checked = !input.checked;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await expect(control).toBeChecked();
+  }
+});
+
+test("a form reset during a save keeps the saved choice", async ({ page }) => {
+  for (const [demo, role] of [
+    ["checkbox", "checkbox"],
+    ["toggle", "switch"],
+  ] as const) {
+    await gotoPage(page, demo);
+    const control = page.getByRole(role, { name: "Save digest" });
+    await control.focus();
+    await page.keyboard.press("Space");
+    await expect(control).toBeChecked();
+    await expect(control).toHaveAttribute("aria-disabled", "true");
+    await page.getByRole("button", { name: "Reset" }).click();
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    await expect(control).toBeChecked();
+    await expect(control).toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByRole("alert")).toHaveText("");
   }
 });
 
