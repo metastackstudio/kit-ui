@@ -297,6 +297,24 @@ export function checkHandRolledSpinner(source, filename) {
   return findings;
 }
 
+/** Flag raw progress bars in component markup. */
+export function checkHandRolledProgress(source, filename) {
+  if (!filename.endsWith(".svelte")) return [];
+  const markup = source.replace(
+    /<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi,
+    (text) => text.replace(/[^\n]/g, " "),
+  );
+  const findings = [];
+  const re = /<progress\b|<[^>]+\brole\s*=\s*["']progressbar["']/g;
+  for (const match of markup.matchAll(re))
+    findings.push({
+      rule: "hand-rolled-progress",
+      line: lineOfIndex(source, match.index),
+      message: "raw progress bar — use Progress from @kenn-io/kit-ui",
+    });
+  return findings;
+}
+
 /** The popover card chrome (border-default + radius-md + shadow-lg on one
  * rule) is the library's floating-surface identity — theme.css ships it as
  * .kit-popover-card, so a hand-written copy should use the class instead.
@@ -2510,6 +2528,7 @@ export const ALL_RULES = {
   "native-confirm": checkNativeConfirm,
   "hand-rolled-popover": checkHandRolledPopover,
   "hand-rolled-spinner": checkHandRolledSpinner,
+  "hand-rolled-progress": checkHandRolledProgress,
   "hand-rolled-clipboard": checkClipboard,
   "hand-rolled-dropdown": checkCombobox,
   "hand-rolled-kbd": checkKbd,

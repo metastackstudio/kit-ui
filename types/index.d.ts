@@ -107,6 +107,7 @@ export type { SettingsCategory } from "./components/settings-layout.js";
 export { default as SettingsSection } from "./components/SettingsSection.svelte";
 export { default as SidebarToggle } from "./components/SidebarToggle.svelte";
 export type { SidebarToggleState } from "./components/sidebar-toggle.js";
+export { default as Progress } from "./components/Progress.svelte";
 export { default as Spinner } from "./components/Spinner.svelte";
 export { default as SplitResizeHandle } from "./components/SplitResizeHandle.svelte";
 export type { SplitResizeEvent, SplitResizeOrientation } from "./components/split-resize.js";
