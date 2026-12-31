@@ -7,6 +7,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { AriaAttributes } from "svelte/elements";
+  import { isComposingKey } from "../utils/ime.js";
   import Spinner from "./Spinner.svelte";
 
   interface Props {
@@ -96,7 +97,7 @@
   function guardKey(event: KeyboardEvent) {
     if (
       (event.key === "Enter" || event.key === " ") &&
-      (busy || (disabled && focusableWhenDisabled) || event.repeat)
+      (busy || (disabled && focusableWhenDisabled) || event.repeat || isComposingKey(event))
     ) {
       event.preventDefault();
       event.stopPropagation();
@@ -415,6 +416,15 @@
   .kit-button__busy :global(.kit-spinner) {
     border-color: color-mix(in srgb, currentColor 25%, transparent);
     border-top-color: currentColor;
+  }
+
+  /* Under reduced motion the spinner stays as a static complete ring so the
+   * busy state remains visible without rotation. */
+  @media (prefers-reduced-motion: reduce) {
+    .kit-button__busy :global(.kit-spinner) {
+      animation: none;
+      border-color: currentColor;
+    }
   }
 
   /* Forced colors paint every border side one system color, so the ring
