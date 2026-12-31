@@ -2550,7 +2550,65 @@ export function checkHandRolledLiveOutcome(source, filename) {
   ];
 }
 
+/** Narrow action-busy checks: inspect explicit markup, not inferred control flow. */
+function checkActionBusy(source, filename) {
+  if (!filename.endsWith(".svelte")) return [];
+  const markup = source.replace(
+    /<!--[^]*?-->|<script\b[^>]*>[^]*?<\/script>|<style\b[^>]*>[^]*?<\/style>/g,
+    (m) => m.replace(/[^\n]/g, " "),
+  );
+  const findings = [];
+  const tags = /<(Button|IconButton|button|input|select|textarea)\b/g;
+  let match;
+  while ((match = tags.exec(markup))) {
+    const end = tagEnd(markup, match.index);
+    const attrs = parseAttrs(markup.slice(match.index + match[0].length, end - 1));
+    const add = (rule, message) =>
+      findings.push({ rule, line: lineOfIndex(source, match.index), message });
+    if (attrs.has("aria-busy") && literal(attrs.get("aria-busy")) !== "false") {
+      add(
+        "action-control-aria-busy",
+        "Put aria-busy on the updating content region, not the control",
+      );
+    }
+    const close = markup.indexOf(`</${match[1]}>`, end);
+    const children = close < 0 ? "" : markup.slice(end, close);
+    const disabled = attrs.get("disabled");
+    if (
+      (match[1] === "Button" || match[1] === "button") &&
+      typeof disabled === "string" &&
+      /^\{\s*(?:is)?(?:saving|submitting|refreshing|loading|pending)\s*\}$/i.test(disabled) &&
+      !attrs.has("busy") &&
+      /\b(?:saving|submitting|refreshing|loading|adding)\s*(?:\.{3}|…)/i.test(children)
+    ) {
+      add(
+        "action-disabled-busy",
+        "Use the button busy state instead of disabling and swapping its label",
+      );
+    }
+    if (
+      (match[1] === "Button" || match[1] === "IconButton") &&
+      !markup.slice(match.index, end).endsWith("/>") &&
+      /<(?:Spinner|(?:span|div|svg)\b[^>]*class=["'][^"']*\b(?:spinner|loading-spinner)\b)/i.test(
+        children,
+      )
+    ) {
+      add("action-button-spinner", "Use the button busy prop instead of a nested spinner");
+    }
+    tags.lastIndex = end;
+  }
+  return findings;
+}
+
+function actionBusyRule(name) {
+  return (source, filename) =>
+    checkActionBusy(source, filename).filter((finding) => finding.rule === name);
+}
+
 export const ALL_RULES = {
+  "action-control-aria-busy": actionBusyRule("action-control-aria-busy"),
+  "action-disabled-busy": actionBusyRule("action-disabled-busy"),
+  "action-button-spinner": actionBusyRule("action-button-spinner"),
   "hand-rolled-live-outcome": checkHandRolledLiveOutcome,
   "nonstandard-breakpoint": checkBreakpoints,
   "raw-color": checkRawColors,

@@ -530,6 +530,9 @@ export const SPACING_LADDER: number[];
 /** Rules a kit-ui-check-ignore marker or --disable cannot turn off. */
 export const UNSUPPRESSIBLE_RULES: Set<string>;
 export const ALL_RULES: {
+    "action-control-aria-busy": (source: any, filename: any) => any[];
+    "action-disabled-busy": (source: any, filename: any) => any[];
+    "action-button-spinner": (source: any, filename: any) => any[];
     "hand-rolled-live-outcome": typeof checkHandRolledLiveOutcome;
     "nonstandard-breakpoint": typeof checkBreakpoints;
     "raw-color": typeof checkRawColors;

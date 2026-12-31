@@ -25,6 +25,9 @@ markdown pipeline or debounce util lives in `.ts`, not markup.
 
 | Rule                         | Flags                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Use instead                                                                                                                             |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `action-button-spinner`      | A `Spinner` or explicitly named spinner element inside `Button` or `IconButton`                                                                                                                                                                                                                                                                                                                                                                                                                     | The button's `busy` and `busyLabel` props                                                                                               |
+| `action-disabled-busy`       | A button disabled by a plainly named pending flag and containing a progress label such as `Saving…`                                                                                                                                                                                                                                                                                                                                                                                                 | The button's `busy` and `busyLabel` props                                                                                               |
+| `action-control-aria-busy`   | `aria-busy` on a native form control, `Button`, or `IconButton`                                                                                                                                                                                                                                                                                                                                                                                                                                     | Put `aria-busy` on the updating content region                                                                                          |
 | `hand-rolled-live-outcome`   | Empty status and alert region pair in a Svelte component                                                                                                                                                                                                                                                                                                                                                                                                                                            | [LiveOutcomeHost](components/live-outcome-host.md) for an app shell; durable inline live results may remain local                       |
 | `hand-rolled-disabled-state` | literal opacity on a control's `:disabled` or `[aria-disabled]` rule                                                                                                                                                                                                                                                                                                                                                                                                                                | `kit-control-states` or `var(--opacity-disabled)`                                                                                       |
 | `hand-rolled-press-state`    | custom `transform` on a control's `:active` rule                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `kit-control-states` or `var(--press-transform)`                                                                                        |
@@ -221,3 +224,33 @@ validation, not one big-bang switch:
    (note: colors shift from the old consumer `repoColor`), `initTheme`.
 6. **Enforce**: burn down the remaining findings per rule
    (`--rules raw-color`, etc.), then drop `--warn` so the checker blocks.
+
+## Action busy checks and limits
+
+These rules are review prompts, not control-flow analysis. The disabled-label
+rule deliberately requires both a simple pending variable and an explicit
+progress label: `disabled={busy}` can legitimately lock a Cancel button or a
+field, and `loading` can describe an initial load. Spinner detection is scoped
+to button children. An ignore marker can suppress a finding when the local
+context warrants it.
+
+The checker cannot reliably establish whether an arbitrary async handler guards
+repeat activation, whether an updating region is missing `aria-busy`, whether
+live regions are nested or duplicated across components, or whether a row
+handler ignores interactive targets. Review those behaviors manually along with
+label swaps and disabled-only patterns outside the narrow match above.
+
+A 2026-12-30 scan of the six local Kenn app trees with these three rules found:
+
+| App        | Files scanned | Findings                   |
+| ---------- | ------------: | -------------------------- |
+| docbank    |           351 | 4 nested button spinners   |
+| agentsview |          1094 | 0                          |
+| Forge      |          2265 | 9 nested button spinners   |
+| msgvault   |          1614 | 0                          |
+| roborev    |           410 | 0                          |
+| kata       |           963 | 1 control with `aria-busy` |
+
+These are candidates, not an audit of every action. The earlier broad
+`disabled={busy}`/`disabled={loading}` experiment also reported Cancel and
+unrelated controls; it was narrowed before these results were recorded.
