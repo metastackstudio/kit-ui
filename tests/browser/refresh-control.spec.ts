@@ -43,8 +43,58 @@ test("onRefresh receives manual clicks and automatic ticks", async ({ page }) =>
 
   await page.getByRole("button", { name: "Refresh usage data", exact: true }).click();
   await expect(reason).toHaveText("manual");
-  await page.clock.fastForward(300_000);
+  await page.clock.fastForward(800);
+  await page.clock.fastForward(299_200);
   await expect(reason).toHaveText("auto");
+});
+
+test("manual refresh retains focus, guards repeats and reports success and failure", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await gotoPage(page, "refresh-control");
+  const button = page.locator(".kit-refresh-control__btn").first();
+  const control = button.locator("..");
+  const status = control.getByRole("status");
+  const width = await widthOf(button);
+  await button.focus();
+  await button.press("Enter");
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAttribute("aria-disabled", "true");
+  await expect(button).not.toHaveAttribute("disabled");
+  await expect(button).not.toHaveAttribute("aria-busy");
+  await button.press("Enter");
+  await expect(page.getByTestId("refresh-calls")).toHaveText("1");
+  await page.clock.fastForward(150);
+  await expect(button.locator(".kit-icon-button__spinner")).toBeVisible();
+  expect(await widthOf(button)).toBe(width);
+  await page.clock.fastForward(650);
+  await expect(status).toHaveText("Refreshed, no changes");
+  await expect(button).toBeFocused();
+  await expect(button).not.toHaveAttribute("aria-disabled");
+  await page.getByRole("button", { name: "Fail next refresh" }).click();
+  await button.click();
+  await page.clock.fastForward(800);
+  await expect(status).toHaveText("Could not refresh. Try again.");
+  await expect(button).toBeFocused();
+});
+
+test("automatic refresh stays silent and reduced motion keeps the indicator static", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await gotoPage(page, "refresh-control");
+  const button = page.locator(".kit-refresh-control__btn").first();
+  const status = button.locator("..").getByRole("status");
+  await page.clock.fastForward(300_000);
+  await expect(page.getByTestId("refresh-reason")).toHaveText("auto");
+  await expect(button).not.toHaveAttribute("aria-disabled");
+  await expect(status).toBeEmpty();
+  await page.clock.fastForward(800);
+  await button.click();
+  await page.clock.fastForward(150);
+  await expect(button.locator(".kit-icon-button__spinner")).toHaveCSS("animation-name", "none");
 });
 
 test("age box keeps one width across the narrowest, widest, and overlong labels", async ({

@@ -587,7 +587,7 @@ svg.lucide:where(.lucide-ellipsis, .lucide-ellipsis-vertical):where(:not([stroke
 }
 
 /* One spin animation for every rotating indicator (Spinner, the
- * RefreshControl busy icon); scoped styles reference the name directly. */
+ * other loading indicators); scoped styles reference the name directly. */
 @keyframes kit-spin {
   to {
     transform: rotate(360deg);

@@ -3,10 +3,14 @@ import { type RefreshReason } from "../utils/refresh.js";
 interface Props {
     /** Epoch ms of the last successful fetch, or null before the first load. */
     lastUpdatedAt: number | null;
-    /** Spins the icon and disables the button while a refresh is in flight. */
-    busy?: boolean;
-    /** Refetches the data; identifies a button click or an automatic tick. */
-    onRefresh: (reason: RefreshReason) => void;
+    /** Refetch data. Return an optional completion message; honor the signal before applying results. */
+    onRefresh: (reason: RefreshReason, signal: AbortSignal) => void | string | Promise<void | string>;
+    /** Accessible busy name; include the action label. */
+    busyLabel?: string;
+    /** Default manual completion message, including unchanged results. */
+    completionMessage?: string;
+    /** Manual failure message with a retry instruction. */
+    errorMessage?: string;
     /** Accessible name for the button (aria-label). */
     label?: string;
     /** Tooltip text; defaults to `label` when omitted. */

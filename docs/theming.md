@@ -445,10 +445,8 @@ viewport-centered fixed stack.
 (Caveat as always: a transformed/filtered ancestor re-parents fixed
 descendants.)
 
-**Disabled**: controls set `opacity: var(--opacity-disabled)`. Two
-deliberate exceptions: Calendar's disabled day _cells_ stay lighter (0.35 —
-a month of them at 0.5 is heavy) and RefreshControl's busy button stays at
-0.75 so the spinner remains visible.
+**Disabled**: controls set `opacity: var(--opacity-disabled)`. Calendar's disabled day _cells_ stay lighter (0.35 — a month of them at 0.5
+is heavy). Busy controls remain at full opacity.
 
 ## Semantic tones (`data-kit-tone`)
 
