@@ -9,19 +9,57 @@
   import SettingsIcon from "@lucide/svelte/icons/settings";
   import Trash2Icon from "@lucide/svelte/icons/trash-2";
   import XIcon from "@lucide/svelte/icons/x";
+  import { onDestroy } from "svelte";
   import {
+    Button,
     IconButton,
     Menu,
     MenuContent,
     MenuItem,
     MenuTrigger,
+    SelectDropdown,
     Toggle,
     showFlash,
   } from "../../lib/index.js";
   import DemoSection from "../DemoSection.svelte";
 
+  const refreshDurations = [
+    { value: "1000", label: "1000ms" },
+    { value: "unlimited", label: "Unlimited" },
+  ];
+
   let pinned = $state(false);
   let activationCount = $state(0);
+  let busy = $state(false);
+  let busyActivations = $state(0);
+  let rowActivations = $state(0);
+  let busyDuration = $state("unlimited");
+  let finishTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function startRefresh() {
+    busyActivations += 1;
+    busy = true;
+    clearFinishTimer();
+    if (busyDuration !== "unlimited") {
+      finishTimer = setTimeout(() => {
+        busy = false;
+        finishTimer = undefined;
+      }, Number(busyDuration));
+    }
+  }
+
+  function finishRefresh() {
+    clearFinishTimer();
+    busy = false;
+  }
+
+  function clearFinishTimer() {
+    if (finishTimer === undefined) return;
+    clearTimeout(finishTimer);
+    finishTimer = undefined;
+  }
+
+  onDestroy(clearFinishTimer);
 </script>
 
 <DemoSection
@@ -110,6 +148,47 @@
     </IconButton>
     <span class="readout">
       activations: <code data-testid="activation-count">{activationCount}</code>
+    </span>
+  </div>
+</DemoSection>
+
+<DemoSection
+  title="Busy action"
+  description="A busy action stays focused and ignores repeat activation. Set busyLabel to include the original action name. Choose how long the demo stays busy; Unlimited keeps it busy until you press Finish refresh."
+  code={`<IconButton ariaLabel="Refresh" busy={refreshing} busyLabel="Refresh, refreshing…" onclick={refresh}>
+  <RefreshCwIcon size="14" aria-hidden="true" />
+</IconButton>`}
+>
+  <div class="row">
+    <div
+      class="row"
+      onclick={() => (rowActivations += 1)}
+      role="presentation"
+      data-testid="busy-row"
+    >
+      <IconButton
+        ariaLabel="Refresh example"
+        {busy}
+        busyLabel="Refresh example, refreshing…"
+        onclick={startRefresh}
+      >
+        <RefreshCwIcon size="14" aria-hidden="true" />
+      </IconButton>
+    </div>
+    <span class="sep" aria-hidden="true"></span>
+    <SelectDropdown
+      value={busyDuration}
+      title="Refresh duration"
+      options={refreshDurations}
+      disabled={busy}
+      onchange={(value) => (busyDuration = value)}
+    />
+    {#if busyDuration === "unlimited"}
+      <Button label="Finish refresh" disabled={!busy} onclick={finishRefresh} />
+    {/if}
+    <span class="readout">
+      action: <code data-testid="busy-count">{busyActivations}</code>; row:
+      <code data-testid="row-count">{rowActivations}</code>
     </span>
   </div>
 </DemoSection>
