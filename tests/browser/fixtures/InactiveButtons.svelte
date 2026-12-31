@@ -6,14 +6,22 @@
   // attachment or action on a clickable row does.
   let submits = $state(0);
   let rowClicks = $state(0);
+  let rowKeys = $state(0);
 
   function row(node: HTMLElement) {
     const listener = (event: MouseEvent) => {
       rowClicks++;
       event.stopPropagation();
     };
+    const keyListener = () => rowKeys++;
     node.addEventListener("click", listener);
-    return () => node.removeEventListener("click", listener);
+    node.addEventListener("keydown", keyListener);
+    node.addEventListener("keyup", keyListener);
+    return () => {
+      node.removeEventListener("click", listener);
+      node.removeEventListener("keydown", keyListener);
+      node.removeEventListener("keyup", keyListener);
+    };
   }
 </script>
 
@@ -31,3 +39,4 @@
 </form>
 <output data-testid="inactive-submits">{submits}</output>
 <output data-testid="inactive-row-clicks">{rowClicks}</output>
+<output data-testid="inactive-row-keys">{rowKeys}</output>
