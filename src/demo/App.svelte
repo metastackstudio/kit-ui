@@ -40,6 +40,7 @@
   import DetailDrawerDemo from "./pages/DetailDrawerDemo.svelte";
   import DiffViewerDemo from "./pages/DiffViewerDemo.svelte";
   import DraftsDemo from "./pages/DraftsDemo.svelte";
+  import PendingActionsDemo from "./pages/PendingActionsDemo.svelte";
   import DisclosureDemo from "./pages/DisclosureDemo.svelte";
   import EmptyStateDemo from "./pages/EmptyStateDemo.svelte";
   import FilterDropdownDemo from "./pages/FilterDropdownDemo.svelte";
@@ -155,6 +156,7 @@
     { id: "diff-viewer", label: "DiffViewer", component: DiffViewerDemo },
     { id: "disclosure", label: "Disclosure", component: DisclosureDemo },
     { id: "drafts", label: "Drafts", component: DraftsDemo },
+    { id: "pending-actions", label: "Pending actions", component: PendingActionsDemo },
     { id: "empty-state", label: "EmptyState", component: EmptyStateDemo },
     { id: "filter-dropdown", label: "FilterDropdown", component: FilterDropdownDemo },
     { id: "find-bar", label: "FindBar", component: FindBarDemo },

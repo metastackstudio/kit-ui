@@ -158,6 +158,77 @@ Both formatters accept `null`/`undefined` and return `"—"`.
 
 `truncate` never splits a letter or emoji. Its limit is in UTF-16 units and includes the `…`.
 
+## Pending actions
+
+`createPendingActions()` owns request state for a view. Keys are tuples of scope,
+action and target; use stable IDs so independent rows do not block each other.
+It is a Svelte store, so `$pending` triggers updates in Svelte 5. Destroy the
+owner on unmount; `remove(key)` does the same for a removed row. Both abort the
+signal and ignore late completions. The helper does no work at module load and
+is safe to create during server rendering.
+
+```svelte
+<script lang="ts">
+  import { onDestroy } from "svelte";
+  import { createPendingActions, pendingKey, type PendingKey } from "@kenn-io/kit-ui";
+  const pending = createPendingActions();
+  onDestroy(() => pending.destroy());
+  let rows = $state([
+    { id: "42", name: "North" },
+    { id: "43", name: "South" },
+  ]);
+  let announcement = $state("");
+  const key = (id: string): PendingKey => ["projects", "save", id];
+  async function save(id: string, name: string) {
+    await pending.run(key(id), (signal) => api.save(id, name, { signal }), {
+      onSuccess: (row) => {
+        rows = rows.map((old) => (old.id === id ? row : old));
+        announcement = "Project saved.";
+      },
+      hideOnError: true,
+    });
+    // Render and announce the error once from the keyed state, immediately.
+  }
+</script>
+
+{#each rows as row (row.id)}
+  {@const state = $pending.get(pendingKey(key(row.id)))}
+  <button aria-disabled={state?.inFlight ?? false} onclick={() => save(row.id, row.name)}>
+    Save {row.name}
+    {#if state?.visible}<span aria-hidden="true">●</span>{/if}
+  </button>
+  {#if state?.error}<p>Could not save. Try again.</p>{/if}
+{/each}
+<div role="status">{announcement}</div>
+```
+
+The handler guard is immediate, including direct calls. `inFlight` drives form
+locking and content `aria-busy`; `visible` drives only a decorative indicator.
+Do not use `visible` for `busy`, `busyLabel`, `aria-busy`, announcements or
+locking: it may outlast the request. Controls such as Button and IconButton can
+use `inFlight` for their busy semantics; use a separate decorative visual for
+the delayed tail. Preserve focus, keep labels, and make an indicator static
+under reduced motion. Put the live region outside busy content and announce each
+result once. Error state is cleared on retry; the app chooses its error text and
+announcement. `hideOnError` or `clearIndicator(key)` removes a conflicting tail.
+
+The first request reveals after 150 ms if still running; a revealed indicator
+stays until 300 ms after its actual reveal. A slow request has no extra dwell.
+A retry during the tail reuses it. `single-flight` (default) ignores duplicates;
+`supersede` aborts the prior signal and ignores its reply; `coalesce` retains
+only the latest queued operation, running it after the active one. `run` returns
+`success`, `error`, or `ignored`; apply results in `onSuccess` so stale results
+cannot update the view. The request should honor its signal where possible.
+Cancellation and timeout are app-level outcomes: reject promptly and show the
+appropriate message, including uncertainty if a server may have accepted work.
+Do not rely on abort to undo a server-side mutation.
+
+For a settings document that must serialize all saves (for example, one ETag
+and conflict domain), deliberately use one shared target such as
+`["settings", "save", "document"]` for the whole form. Snapshot the form before
+calling `run`, lock its fields with `inFlight`, and keep independent documents
+on independent keys. Do not use one shared key merely for convenience.
+
 ## Refresh scheduling
 
 ```ts
