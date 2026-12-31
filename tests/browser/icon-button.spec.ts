@@ -43,3 +43,18 @@ test("busy action preserves focus and geometry and consumes activation", async (
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(spinner).toHaveCSS("animation-name", "none");
 });
+
+test("the busy demo finishes after its chosen duration", async ({ page }) => {
+  await gotoPage(page, "icon-button");
+  await page.getByRole("combobox", { name: "Refresh duration: Unlimited" }).click();
+  await page.getByRole("option", { name: "1000ms", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Finish refresh" })).toHaveCount(0);
+
+  const action = page.getByTestId("busy-row").getByRole("button");
+  await action.focus();
+  await action.press("Enter");
+  await expect(action).toHaveAccessibleName("Refresh example, refreshing…");
+  await expect(action).toHaveAccessibleName("Refresh example", { timeout: 3_000 });
+  await expect(action).toBeFocused();
+  await expect(action).not.toHaveAttribute("aria-disabled", "true");
+});
