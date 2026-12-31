@@ -1,5 +1,10 @@
 # SelectDropdown
 
+Pass `busy={saving}` during a form save. The combobox stays focusable and
+keeps its selection, exposes `aria-disabled`, and ignores selection and
+activation until unlocked. Use one Save button or status channel to explain
+progress and failure; do not use `disabled` to represent a save.
+
 Accessible single-select combobox (ARIA `combobox` + `listbox`) with full
 keyboard navigation: arrows move the highlight, Enter/Space selects, Escape
 closes and refocuses the trigger. Extracted from Forge.
@@ -34,6 +39,7 @@ longer label ellipsizes, and the open list can be wider than the trigger.
 | `onchange` | `(value: string) => void` | required  |                                                                                                                                                                                        |
 | `title`    | `string`                  | —         | Prefix for the accessible trigger label ("Sort: Newest") and tooltip                                                                                                                   |
 | `disabled` | `boolean`                 | `false`   |                                                                                                                                                                                        |
+| `busy`     | `boolean`                 | `false`   | Guards activation while preserving focus and selection                                                                                                                                 |
 | `align`    | `"start" \| "end"`        | `"start"` | Menu edge aligned with the trigger. Keep `start` — the menu already clamps to the viewport and flips above when out of room; use `end` only for triggers hugging the right screen edge |
 | `class`    | `string`                  | `""`      |                                                                                                                                                                                        |
 

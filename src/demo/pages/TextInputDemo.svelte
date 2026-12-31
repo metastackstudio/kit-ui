@@ -1,12 +1,53 @@
 <script lang="ts">
   import AtSignIcon from "@lucide/svelte/icons/at-sign";
-  import { SearchInput, TextInput } from "../../lib/index.js";
+  import {
+    Button,
+    ColorInput,
+    DatePicker,
+    DateRangePicker,
+    MentionTextarea,
+    NumberInput,
+    SearchInput,
+    SelectDropdown,
+    TextInput,
+  } from "../../lib/index.js";
+  import type { RangeSelection } from "../../lib/components/date-range.js";
   import DemoSection from "../DemoSection.svelte";
 
   let name = $state("");
   let email = $state("not-an-email");
   let query = $state("");
   let filtered = $state("");
+  let saving = $state(false);
+  let error = $state("");
+  let formName = $state("North");
+  let formSearch = $state("Find me");
+  let formNumber = $state<number | null>(5);
+  let formMention = $state("Draft");
+  let formColor = $state("#336699");
+  let formSelect = $state("one");
+  let formDate = $state<string | null>("2026-06-15");
+  let formRange = $state.raw<RangeSelection>({ mode: "relative", days: 7 });
+
+  async function save(): Promise<void> {
+    if (saving) return;
+    const snapshot = {
+      formName,
+      formSearch,
+      formNumber,
+      formMention,
+      formColor,
+      formSelect,
+      formDate,
+      formRange,
+    };
+    saving = true;
+    error = "";
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    void snapshot; // A real request sends the snapshot here.
+    saving = false;
+    error = "Could not save. Your changes are still here; try again.";
+  }
 
   const emailInvalid = $derived(email.length > 0 && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email));
 </script>
@@ -44,6 +85,58 @@
       <TextInput placeholder="disabled" disabled ariaLabel="Disabled example" />
     </div>
   </div>
+</DemoSection>
+
+<DemoSection
+  title="Saving a form"
+  description="The save locks only this form, preserves its values, and unlocks it after a simulated failure."
+>
+  <form
+    class="col"
+    onsubmit={(event) => {
+      event.preventDefault();
+      void save();
+    }}
+  >
+    <TextInput bind:value={formName} readonly={saving} ariaLabel="Form name" />
+    <SearchInput bind:value={formSearch} readonly={saving} ariaLabel="Form search" />
+    <NumberInput bind:value={formNumber} readonly={saving} ariaLabel="Form number" />
+    <MentionTextarea
+      bind:value={formMention}
+      readonly={saving}
+      ariaLabel="Form description"
+      search={() => []}
+    />
+    <ColorInput
+      bind:value={formColor}
+      busy={saving}
+      ariaLabel="Form color"
+      swatches={[{ value: "#ff0000", label: "Red" }]}
+    />
+    <SelectDropdown
+      value={formSelect}
+      busy={saving}
+      title="Form choice"
+      options={[
+        { value: "one", label: "One" },
+        { value: "two", label: "Two" },
+      ]}
+      onchange={(value) => (formSelect = value)}
+    />
+    <DatePicker
+      value={formDate}
+      busy={saving}
+      ariaLabel="Form date"
+      onchange={(value) => (formDate = value)}
+    />
+    <DateRangePicker
+      selection={formRange}
+      busy={saving}
+      onSelect={(value) => (formRange = value)}
+    />
+    <Button type="submit" label="Save form" busy={saving} busyLabel="Save form, saving…" />
+    <p role="status">{error}</p>
+  </form>
 </DemoSection>
 
 <DemoSection

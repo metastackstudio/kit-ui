@@ -54,6 +54,7 @@
     placeholder?: string;
     rows?: number;
     disabled?: boolean;
+    readonly?: boolean;
     ariaLabel?: string;
     ariaDescribedby?: string;
     maxResults?: number;
@@ -85,6 +86,7 @@
     placeholder = "",
     rows = 3,
     disabled = false,
+    readonly = false,
     ariaLabel = undefined,
     ariaDescribedby = undefined,
     maxResults = 8,
@@ -121,7 +123,7 @@
   const active = $derived(triggerList[activeIndex]);
   // With hideEmpty, an open query that matches nothing shows no menu and
   // leaves its keys to the textarea.
-  const visible = $derived(open && (!active?.hideEmpty || results.length > 0));
+  const visible = $derived(!readonly && open && (!active?.hideEmpty || results.length > 0));
 
   const uid = $props.id();
   const listId = `${uid}-mention-list`;
@@ -209,6 +211,7 @@
   }
 
   function refreshMention(): void {
+    if (readonly) return;
     if (!textarea) {
       open = false;
       return;
@@ -273,6 +276,7 @@
   }
 
   async function selectOption(item: MentionOption): Promise<void> {
+    if (readonly) return;
     if (!textarea || queryStart < 0) return;
     const text = textarea.value;
     const caret = textarea.selectionStart;
@@ -300,6 +304,10 @@
   }
 
   function handleKeydown(event: KeyboardEvent): void {
+    if (readonly) {
+      onkeydown?.(event);
+      return;
+    }
     // Enter, Tab, Escape and the arrows belong to an input method while it
     // composes, so the menu stays as it is. An Escape the shown menu would
     // have claimed stops here, so a parent overlay stays open too.
@@ -364,6 +372,7 @@
     bind:value
     class="kit-mention__textarea"
     {disabled}
+    {readonly}
     {rows}
     {placeholder}
     aria-label={ariaLabel}

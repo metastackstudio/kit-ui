@@ -1,5 +1,9 @@
 # MentionTextarea
 
+During a form save pass `readonly={saving}`. The textarea keeps its value
+and focus and the mention menu cannot insert a result. Show progress once on
+the Save action, and clear `readonly` on failure to retain an editable draft.
+
 Textarea with inline mention autocomplete: typing the trigger character at a
 word boundary opens a menu anchored under the field, the text between the
 trigger and the caret is handed to an app-provided search function, and
@@ -41,6 +45,7 @@ generalized to any trigger/search/row-rendering.
 | `placeholder`     | `string`                                                         | `""`           |                                                                                                                                                               |
 | `rows`            | `number`                                                         | `3`            |                                                                                                                                                               |
 | `disabled`        | `boolean`                                                        | `false`        |                                                                                                                                                               |
+| `readonly`        | `boolean`                                                        | `false`        | Preserves focus and text while preventing edits and mention insertion.                                                                                        |
 | `ariaLabel`       | `string`                                                         | —              |                                                                                                                                                               |
 | `ariaDescribedby` | `string`                                                         | —              | Id of help text for the field                                                                                                                                 |
 | `maxResults`      | `number`                                                         | `8`            | Results beyond this are dropped                                                                                                                               |

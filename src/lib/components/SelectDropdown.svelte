@@ -24,6 +24,8 @@
     onchange: (value: string) => void;
     title?: string;
     disabled?: boolean;
+    /** Keep the selection and focus while a form save is in flight. */
+    busy?: boolean;
     /** Menu edge to align with the trigger. Keep the default `start` —
      * the menu clamps/flips itself when the viewport runs out of room. */
     align?: "start" | "end";
@@ -36,6 +38,7 @@
     onchange,
     title,
     disabled = false,
+    busy = false,
     align = "start",
     class: className = "",
   }: Props = $props();
@@ -143,7 +146,7 @@
   }
 
   async function openDropdown(): Promise<void> {
-    if (disabled) return;
+    if (disabled || busy) return;
     open = !open;
     highlightedValue = selectedOption?.value ?? value;
     if (open) {
@@ -155,7 +158,7 @@
   }
 
   function selectOption(option: SelectDropdownOption): void {
-    if (disabled || option.disabled) return;
+    if (disabled || busy || option.disabled) return;
     open = false;
     // Before onchange, so focus that it moves elsewhere stays there.
     buttonEl?.focus();
@@ -189,6 +192,11 @@
   }
 
   function onButtonKeydown(event: KeyboardEvent): void {
+    if (busy && ["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     if (event.key === "ArrowDown") {
       event.preventDefault();
       if (!open) {
@@ -239,9 +247,17 @@
     class="kit-select-dropdown__trigger kit-control-states"
     type="button"
     role="combobox"
-    onclick={openDropdown}
+    onclick={(event) => {
+      if (busy) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      void openDropdown();
+    }}
     onkeydown={onButtonKeydown}
     aria-haspopup="listbox"
+    aria-disabled={busy ? "true" : undefined}
     aria-expanded={open}
     aria-controls={listboxID}
     aria-activedescendant={open && highlightedIndex >= 0 ? optionID(highlightedIndex) : undefined}
@@ -255,12 +271,12 @@
     {#if selectedOption?.indicator}
       {@render indicatorDot(selectedOption.indicator)}
     {/if}
-    <ChevronDownIcon
-      class="kit-select-dropdown__chevron"
-      size="12"
-      strokeWidth="2"
-      aria-hidden="true"
-    />
+    {#if busy}<span aria-hidden="true">…</span>{:else}<ChevronDownIcon
+        class="kit-select-dropdown__chevron"
+        size="12"
+        strokeWidth="2"
+        aria-hidden="true"
+      />{/if}
   </button>
 
   {#if open}
@@ -268,6 +284,7 @@
       id={listboxID}
       class="kit-select-dropdown__list kit-popover-card"
       role="listbox"
+      aria-disabled={busy ? "true" : undefined}
       style={listStyle}
       bind:this={listEl}
       {@attach scrollFade}
@@ -284,7 +301,14 @@
           role="option"
           aria-selected={option.value === value}
           disabled={disabled || option.disabled}
-          onclick={() => selectOption(option)}
+          onclick={(event) => {
+            if (busy) {
+              event.preventDefault();
+              event.stopPropagation();
+              return;
+            }
+            selectOption(option);
+          }}
           onpointermove={() => {
             highlightedValue = option.value;
           }}
@@ -376,6 +400,11 @@
   .kit-select-dropdown__trigger:disabled {
     cursor: default;
     opacity: var(--opacity-disabled);
+  }
+
+  .kit-select-dropdown__trigger.kit-select-dropdown__trigger[aria-disabled="true"] {
+    opacity: 1;
+    cursor: default;
   }
 
   /* One grid cell holds the text and the reserved row of M's, so the

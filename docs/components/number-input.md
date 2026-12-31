@@ -1,5 +1,9 @@
 # NumberInput
 
+During a form save use `readonly={saving}`, rather than `disabled`; typing,
+arrow steps and commits are guarded while the value and focus remain. Show
+progress and errors once at the form level and unlock on failure.
+
 A numeric field built on `TextInput`, so it has the same sizes, border,
 sunken fill, focus ring, and invalid and disabled states. The bound value
 is a `number`, or `null` while the field is empty; it is never a string.

@@ -22,6 +22,8 @@
     /** Dates after this are disabled (YYYY-MM-DD). */
     maxDate?: string | null;
     disabled?: boolean;
+    /** Guard selection while a form save is in flight. */
+    busy?: boolean;
     /** Popover edge alignment. Defaults to left. */
     align?: "left" | "right";
     /** Stretch the trigger to fill its container. */
@@ -50,6 +52,7 @@
     ariaLabel = "Date",
     maxDate = null,
     disabled = false,
+    busy = false,
     align = "left",
     block = false,
     dialogLabel = "Select date",
@@ -120,7 +123,7 @@
   }
 
   async function toggleOpen(): Promise<void> {
-    if (disabled) return;
+    if (disabled || busy) return;
     endKeyPress();
     open = !open;
     phrase = "";
@@ -137,6 +140,7 @@
   }
 
   function pick(date: string): void {
+    if (busy) return;
     endKeyPress();
     open = false;
     // Before onchange, so focus that it moves elsewhere stays there.
@@ -157,6 +161,13 @@
     ];
     return () => cleanups.forEach((cleanup) => cleanup());
   });
+
+  function guardBusy(event: Event): void {
+    if (!busy) return;
+    if (event instanceof KeyboardEvent && event.key === "Tab") return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
 </script>
 
 <div class="kit-date-picker" class:kit-date-picker--block={block} bind:this={containerEl}>
@@ -169,7 +180,10 @@
     aria-label={value ? `${ariaLabel}: ${label}` : ariaLabel}
     bind:this={triggerEl}
     onclick={toggleOpen}
+    onclickcapture={guardBusy}
+    onkeydowncapture={guardBusy}
     {disabled}
+    aria-disabled={busy ? "true" : undefined}
     aria-haspopup="dialog"
     aria-expanded={open}
   >
@@ -178,7 +192,7 @@
     </span>
     <span class="kit-date-picker__trigger-label">{label}</span>
     <span class="kit-date-picker__trigger-chevron" class:open aria-hidden="true">
-      <ChevronDownIcon size="11" strokeWidth="2.2" />
+      {#if busy}…{:else}<ChevronDownIcon size="11" strokeWidth="2.2" />{/if}
     </span>
   </button>
 
@@ -188,6 +202,9 @@
       style={panelStyle}
       bind:this={panelEl}
       role="dialog"
+      onclickcapture={guardBusy}
+      onkeydowncapture={guardBusy}
+      onbeforeinputcapture={guardBusy}
       aria-label={dialogLabel}
     >
       {#if textEntry}
@@ -216,6 +233,10 @@
 </div>
 
 <style>
+  .kit-date-picker__trigger.kit-date-picker__trigger[aria-disabled="true"] {
+    opacity: 1;
+    cursor: default;
+  }
   .kit-date-picker {
     position: relative;
     display: inline-flex;
