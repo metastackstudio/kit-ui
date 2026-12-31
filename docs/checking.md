@@ -227,6 +227,8 @@ validation, not one big-bang switch:
 
 ## Action busy checks and limits
 
+See [action feedback](action-feedback.md) for the shipped APIs these checks support.
+
 These rules are review prompts, not control-flow analysis. The disabled-label
 rule deliberately requires both a simple pending variable and an explicit
 progress label: `disabled={busy}` can legitimately lock a Cancel button or a

@@ -38,6 +38,8 @@ surface-colored centre dot when chosen.
 | `disabled`        | `boolean`                              | `false`     | Disables every option and dims the group, legend included                                                                                                                    |
 | `id`              | `string`                               | —           | Id of the fieldset                                                                                                                                                           |
 | `ariaDescribedby` | `string`                               | —           | Points the fieldset at hint or error text                                                                                                                                    |
+| `busy`            | `boolean`                              | `false`     | Guard changes while retaining focus and value                                                                                                                                |
+| `busyLabel`       | `string`                               | `"Saving…"` | Visible decorative progress text                                                                                                                                             |
 | `class`           | `string`                               | `""`        |                                                                                                                                                                              |
 
 `option.disabled` disables one option and dims it.
@@ -84,3 +86,5 @@ helper to guard the handler immediately, including any delayed busy reveal.
 On failure restore or reconcile the saved value only if the request still owns
 the result, and show an associated error with one persistent live owner that
 says what failed and how to retry. Clear the error on retry.
+
+See [action feedback](../action-feedback.md) for composing these primitives.

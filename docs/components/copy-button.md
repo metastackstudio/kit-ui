@@ -42,3 +42,5 @@ copying and announcing its outcome:
 
 Use [CopyCommand](copy-command.md) for shell commands and
 [CopyValue](copy-value.md) for a value inside a sentence.
+
+See [action feedback](../action-feedback.md) for composing these primitives.

@@ -155,3 +155,5 @@ The intended pairings:
 
 Solid surfaces use `var(--bg-surface)` as ink, so dark mode gets dark text on
 the brighter dark-theme accents instead of low-contrast white.
+
+See [action feedback](../action-feedback.md) for composing these primitives.

@@ -65,3 +65,5 @@ Notes:
   focus on the first `[autofocus]` descendant (else the panel), Tab cycling
   trapped inside, focus restored on close (to the nearest remaining control
   when the trigger is gone), body scroll locked while open.
+
+See [action feedback](../action-feedback.md) for composing these primitives.

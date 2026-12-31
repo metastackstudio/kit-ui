@@ -114,3 +114,5 @@ key.
 
 `kit-ui-check` flags native `type="number"` inputs
 (`hand-rolled-number-input`) and points at this component.
+
+See [action feedback](../action-feedback.md) for composing these primitives.

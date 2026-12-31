@@ -126,3 +126,5 @@ A leading status with `margin-right: auto` stays left-aligned when it wraps onto
 The footer wraps only its direct children: when you group actions in one
 wrapper, give that wrapper `flex-wrap: wrap`, as the demo does, so its buttons
 wrap too.
+
+See [action feedback](../action-feedback.md) for composing these primitives.

@@ -152,3 +152,5 @@ is bindable for app shortcut handlers that focus the field.
   pickers beat styled text fields for dates).
 - `FilterDropdown`'s search box uses `SearchInput` internally (`size="sm"
   block`).
+
+See [action feedback](../action-feedback.md) for composing these primitives.

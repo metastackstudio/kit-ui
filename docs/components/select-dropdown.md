@@ -84,3 +84,5 @@ collapse.
 **Gotcha:** unlike a native `<select>`, an unmatched `value` does not render
 blank — the trigger falls back to the first option. If you feed `options` from
 a filtered/async list, keep `value` consistent with the visible options.
+
+See [action feedback](../action-feedback.md) for composing these primitives.

@@ -160,6 +160,8 @@ Both formatters accept `null`/`undefined` and return `"—"`.
 
 ## Pending actions
 
+See [action feedback](action-feedback.md) for how this helper fits forms, refreshes and outcomes.
+
 `createPendingActions()` owns request state for a view. Keys are tuples of scope,
 action and target; use stable IDs so independent rows do not block each other.
 It is a Svelte store, so `$pending` triggers updates in Svelte 5. Destroy the
@@ -170,7 +172,7 @@ is safe to create during server rendering.
 ```svelte
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import { createPendingActions, pendingKey, type PendingKey } from "@kenn-io/kit-ui";
+  import { Button, createPendingActions, pendingKey, type PendingKey } from "@kenn-io/kit-ui";
   const pending = createPendingActions();
   onDestroy(() => pending.destroy());
   let rows = $state([
@@ -193,10 +195,12 @@ is safe to create during server rendering.
 
 {#each rows as row (row.id)}
   {@const state = $pending.get(pendingKey(key(row.id)))}
-  <button aria-disabled={state?.inFlight ?? false} onclick={() => save(row.id, row.name)}>
-    Save {row.name}
-    {#if state?.visible}<span aria-hidden="true">●</span>{/if}
-  </button>
+  <Button
+    label={`Save ${row.name}`}
+    busy={state?.inFlight ?? false}
+    busyLabel={`Save ${row.name}, saving…`}
+    onclick={() => save(row.id, row.name)}
+  />
   {#if state?.error}<p>Could not save. Try again.</p>{/if}
 {/each}
 <div role="status">{announcement}</div>

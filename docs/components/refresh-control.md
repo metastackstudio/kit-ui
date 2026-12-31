@@ -114,3 +114,5 @@ snippet's content instead of the 280px text-tooltip cap:
   {/snippet}
 </RefreshControl>
 ```
+
+See [action feedback](../action-feedback.md) for composing these primitives.

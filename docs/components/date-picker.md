@@ -70,3 +70,5 @@ It also forwards Calendar's navigation labels (`previousMonthLabel`,
 
 Dates are local-timezone calendar days. The consumer decides how a
 `YYYY-MM-DD` value maps to an instant.
+
+See [action feedback](../action-feedback.md) for composing these primitives.

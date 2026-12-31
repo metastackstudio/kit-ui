@@ -21,3 +21,5 @@ element owns the status announcement, hide the spinner from assistive technology
 | ------- | -------- | ----------- | -------------- |
 | `size`  | `number` | `24`        | Diameter in px |
 | `label` | `string` | `"Loading"` | aria-label     |
+
+See [action feedback](../action-feedback.md) for composing these primitives.

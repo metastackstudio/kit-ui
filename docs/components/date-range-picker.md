@@ -166,3 +166,5 @@ This controls the calendar columns, highlighted week, and trigger label. Pass
 the same value to `resolveRange(selection, earliestDate, weekStart)` when
 resolving a selection. `Calendar` also accepts `weekStart`; `periodBounds` and
 `monthGridDates` take it as their last argument, as does `weekdayLabels`.
+
+See [action feedback](../action-feedback.md) for composing these primitives.
