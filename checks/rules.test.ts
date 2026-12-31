@@ -2245,3 +2245,36 @@ describe("hand-rolled-job-entry", () => {
     ).toHaveLength(0);
   });
 });
+
+describe("action busy heuristics", () => {
+  const rules = ["action-control-aria-busy", "action-disabled-busy", "action-button-spinner"];
+  test.each([
+    ["<Button aria-busy={saving}>Save</Button>", "action-control-aria-busy"],
+    ["<button disabled={saving}>Saving…</button>", "action-disabled-busy"],
+    [
+      '<Button disabled={isSubmitting}>{isSubmitting ? "Submitting…" : "Save"}</Button>',
+      "action-disabled-busy",
+    ],
+    ["<Button busy={saving}><Spinner /></Button>", "action-button-spinner"],
+    ['<IconButton><span class="spinner"></span></IconButton>', "action-button-spinner"],
+  ])("flags %s", (markup, rule) => {
+    expect(checkSource(svelte("", markup), "A.svelte", rules).map((f) => f.rule)).toContain(rule);
+  });
+  test.each([
+    "<section aria-busy={refreshing}><Button busy={refreshing}>Refresh</Button></section>",
+    "<Button disabled={!valid}>Save</Button>",
+    "<Button disabled={busy}>Cancel</Button>",
+    "<button disabled={loading}>Open</button>",
+    "<Button busy={saving} disabled={saving}>Save</Button>",
+    '<Button aria-busy="false">Save</Button>',
+    "<Spinner /><Button>Save</Button>",
+    "<!-- <Button aria-busy={saving}><Spinner /></Button> -->",
+  ])("allows %s", (markup) => {
+    expect(checkSource(svelte("", markup), "A.svelte", rules)).toHaveLength(0);
+  });
+  test("ignores script strings and non-Svelte files", () => {
+    const src = svelte("", "", "const example = `<button disabled={saving}>`;");
+    expect(checkSource(src, "A.svelte", rules)).toHaveLength(0);
+    expect(checkSource("<button disabled={saving}>", "A.ts", rules)).toHaveLength(0);
+  });
+});
