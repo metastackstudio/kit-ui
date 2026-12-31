@@ -10,6 +10,8 @@ refetching.
 
 `onRefresh` receives `"manual"` for a button click and `"auto"` for an interval tick, plus an `AbortSignal`. Return a promise that settles when the refresh completes. Manual refresh guards repeat activation immediately and reveals a local indicator after 150 ms; focus and control size remain stable. A single status reports completion, including unchanged data, or failure with a retry instruction. Automatic refreshes are silent and do not show a busy control.
 
+The manual busy indicator is a static open ring when reduced motion is requested; its accessible name still describes the refresh.
+
 Keep existing content mounted during refresh. Apply results only if the signal has not been aborted; a manual refresh aborts an older automatic one, and unmount aborts owned work. The app remains responsible for guarding results from other sources. An automatic tick is skipped while another refresh is running. Do not add a second live announcement or a full-page loading indicator. If the content needs `aria-busy`, clear it before the callback resolves, and keep the status outside that region. The decorative indicator is removed immediately at completion when a tail would imply the request is still running or obscure retry.
 
 ```svelte

@@ -417,6 +417,13 @@
     border-top-color: currentColor;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .kit-button__busy :global(.kit-spinner) {
+      border-color: currentColor;
+      border-right-color: transparent;
+    }
+  }
+
   /* Forced colors paint every border side one system color, so the ring
    * would not visibly turn. Keep the arc distinct from the track. */
   @media (forced-colors: active) {

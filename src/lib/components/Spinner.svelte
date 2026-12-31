@@ -27,4 +27,23 @@
     animation: kit-spin 0.8s linear infinite;
     flex-shrink: 0;
   }
+
+  /* Matches MEDIA.reducedMotion in breakpoints.ts. A stationary open ring
+   * remains recognizable as a loading indicator without relying on motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .kit-spinner {
+      animation: none;
+      border-color: currentColor;
+      border-right-color: transparent;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .kit-spinner {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      border-right-color: transparent;
+      border-top-color: CanvasText;
+    }
+  }
 </style>

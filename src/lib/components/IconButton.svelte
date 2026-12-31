@@ -209,6 +209,14 @@
     }
   }
 
+  @media (forced-colors: active) {
+    .kit-icon-button__spinner {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      border-right-color: transparent;
+    }
+  }
+
   .kit-icon-button--success:hover:not(:disabled):not([aria-disabled="true"]) {
     color: var(--accent-green);
     background: color-mix(in srgb, var(--accent-green) 10%, transparent);
